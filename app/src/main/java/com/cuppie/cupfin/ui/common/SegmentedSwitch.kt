@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
@@ -24,6 +23,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Springs
@@ -37,16 +37,21 @@ import kotlin.math.min
  * the animated position, so the slide never recomposes.
  */
 @Composable
-fun SegmentedSwitch(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun SegmentedSwitch(
+    options: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    height: Dp = 52.dp,
+) {
     val x = remember { Animatable(selected.toFloat()) }
     val slide = Springs.spatialFast<Float>()
     LaunchedEffect(selected) { x.animateTo(selected.toFloat(), slide) }
 
     Row(
         modifier
-            .fillMaxWidth()
-            .height(52.dp)
-            .clip(RoundedCornerShape(28.dp))
+            .height(height)
+            .clip(RoundedCornerShape(height / 2))
             .drawBehind {
                 drawRect(CupFinColors.Tonal)
                 val pad = 4.dp.toPx()
@@ -58,7 +63,7 @@ fun SegmentedSwitch(options: List<String>, selected: Int, onSelect: (Int) -> Uni
                     color = CupFinColors.Accent,
                     topLeft = Offset(pad + x.value * step - stretch / 2f, pad),
                     size = Size(segW + stretch, size.height - 2 * pad),
-                    cornerRadius = CornerRadius(22.dp.toPx()),
+                    cornerRadius = CornerRadius(size.height / 2f - pad),
                 )
             }
             .padding(4.dp),
@@ -69,7 +74,7 @@ fun SegmentedSwitch(options: List<String>, selected: Int, onSelect: (Int) -> Uni
                 Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(22.dp))
+                    .clip(RoundedCornerShape(height / 2))
                     .selectable(
                         selected = i == selected,
                         onClick = { onSelect(i) },

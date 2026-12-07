@@ -18,6 +18,12 @@ import com.cuppie.cupfin.domain.defaultPeriod
 import com.cuppie.cupfin.domain.homeStats
 import com.cuppie.cupfin.domain.periodShortcuts
 import com.cuppie.cupfin.domain.range
+import com.cuppie.cupfin.data.Transaction
+import com.cuppie.cupfin.ui.add.AddFormState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import java.time.LocalTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -80,6 +86,28 @@ class AppViewModel : ViewModel() {
             list.sumOf { if (it.direction == Direction.Out && it.date in r) it.amount else 0L }
         }
     }
+
+    val form = AddFormState(today)
+
+    /** Id of the transaction just saved, until Главная has played its pop for it. */
+    var justSaved by mutableStateOf<Long?>(null)
+        private set
+
+    /**
+     * Closes the form; a non-zero amount becomes a transaction titled with its category, inserted
+     * by date. Every screen recalculates from the history (HANDOFF §9).
+     */
+    fun saveForm() {
+        val f = form
+        val sum = f.amount.toLongOrNull() ?: 0L
+        f.close()
+        if (sum <= 0L) return
+        val now = LocalTime.now().withSecond(0).withNano(0)
+        justSaved = store.add(Transaction(0, f.date, now, Categories[f.category].name, f.category, sum, f.dir))
+        f.reset()
+    }
+
+    fun popPlayed() { justSaved = null }
 
     fun selectTab(t: Tab) { _tab.value = t }
     fun selectPeriod(p: Period) { _period.value = p }

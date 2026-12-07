@@ -27,10 +27,14 @@ class FinanceStore(today: LocalDate, now: LocalTime = LocalTime.now()) {
 
     private var nextId = (_transactions.value.maxOfOrNull { it.id } ?: 0) + 1
 
-    fun add(t: Transaction) = _transactions.update { list ->
+    /** Inserts by date and time (newest first) and returns the new id. */
+    fun add(t: Transaction): Long {
         val tx = t.copy(id = nextId++)
-        val at = list.indexOfFirst { it.date < tx.date || (it.date == tx.date && it.time <= tx.time) }
-        if (at < 0) list + tx else list.toMutableList().apply { add(at, tx) }
+        _transactions.update { list ->
+            val at = list.indexOfFirst { it.date < tx.date || (it.date == tx.date && it.time <= tx.time) }
+            if (at < 0) list + tx else list.toMutableList().apply { add(at, tx) }
+        }
+        return tx.id
     }
 
     fun setLimit(slot: Int, value: Long) = _limits.update { it.toMutableList().apply { set(slot, value) } }

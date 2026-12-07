@@ -224,8 +224,9 @@ fun DayCell(
     }
 }
 
+/** 72×48 month-navigation pill on the page colour; dimmed when there is nowhere to go. */
 @Composable
-private fun NavButton(path: String, label: String, enabled: Boolean, onClick: () -> Unit) {
+fun NavButton(path: String, label: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
             .size(72.dp, 48.dp)

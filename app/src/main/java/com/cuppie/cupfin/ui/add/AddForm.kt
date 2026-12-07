@@ -1,0 +1,313 @@
+package com.cuppie.cupfin.ui.add
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import com.cuppie.cupfin.data.Categories
+import com.cuppie.cupfin.data.Direction
+import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.ui.common.CategoryToggleTile
+import com.cuppie.cupfin.ui.common.SegmentedSwitch
+import com.cuppie.cupfin.ui.theme.CupFinColors
+import com.cuppie.cupfin.ui.theme.PathIcon
+import com.cuppie.cupfin.ui.theme.Springs
+import com.cuppie.cupfin.ui.theme.cupText
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+private const val MORE_ICON = "M6 12h.01M12 12h.01M18 12h.01"
+
+/** Open progress of the form: [grow] on the default spatial spring, [fade] on effects. Shared with "+". */
+@Stable
+class FormMotion {
+    val grow = Animatable(0f)
+    val fade = Animatable(0f)
+    val active: Boolean get() = grow.value > 0.001f || fade.value > 0.001f
+}
+
+@Composable
+fun rememberFormMotion(open: Boolean): FormMotion {
+    val motion = remember { FormMotion() }
+    val spatial = Springs.spatial<Float>()
+    val effects = Springs.effects<Float>()
+    LaunchedEffect(open) {
+        val target = if (open) 1f else 0f
+        coroutineScope {
+            launch { motion.grow.animateTo(target, spatial) }
+            motion.fade.animateTo(target, effects)
+        }
+    }
+    return motion
+}
+
+/**
+ * The add form, opened by a container transform from "+" (HANDOFF §5.2, §9): the black square grows
+ * into the full page, keeping rounded corners (24 → 40), and turns page-coloured while the page
+ * behind darkens to 55 %. The form is laid out full-screen once and only clipped to the growing
+ * rectangle, so the transform never re-measures it.
+ */
+@Composable
+fun AddFormHost(form: AddFormState, motion: FormMotion, today: LocalDate, onSave: () -> Unit, modifier: Modifier = Modifier) {
+    val active by remember { derivedStateOf { motion.active } }
+    if (!form.open && !active) return
+    BackHandler(enabled = form.open, onBack = form::back)
+    val navBottom = WindowInsets.navigationBars.getBottom(LocalDensity.current).toFloat()
+
+    Box(modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().drawBehind { drawRect(CupFinColors.Accent, alpha = 0.55f * motion.fade.value.coerceIn(0f, 1f)) })
+        Box(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    val f = motion.grow.value
+                    // "+" sits 16 dp from the right and 24 dp above the navigation bar.
+                    val fl = size.width - 88.dp.toPx()
+                    val ft = size.height - navBottom - 96.dp.toPx()
+                    val fr = size.width - 16.dp.toPx()
+                    val fb = size.height - navBottom - 24.dp.toPx()
+                    val rect = RoundRect(
+                        left = fl * (1f - f),
+                        top = ft * (1f - f),
+                        right = fr + (size.width - fr) * f,
+                        bottom = fb + (size.height - fb) * f,
+                        cornerRadius = CornerRadius((24f + 16f * min(1f, f * 2f)).coerceAtLeast(0f).dp.toPx()),
+                    )
+                    shape = GenericShape { _, _ -> addRoundRect(rect) }
+                    clip = true
+                    shadowElevation = 12.dp.toPx()
+                }
+                .drawBehind { drawRect(lerp(CupFinColors.Accent, CupFinColors.Page, (motion.fade.value * 1.6f).coerceIn(0f, 1f))) }
+                // Open: swallow stray taps. Closing: nothing inside reacts any more.
+                .then(if (form.open) Modifier.pointerInput(Unit) { detectTapGestures { } } else Modifier.blockTouches()),
+        ) {
+            Box(Modifier.fillMaxSize().graphicsLayer { alpha = ((motion.fade.value - 0.25f) / 0.75f).coerceIn(0f, 1f) }) {
+                FormContent(form, today, onSave)
+            }
+        }
+    }
+}
+
+private fun Modifier.blockTouches() = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+    }
+}
+
+@Composable
+private fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Unit) {
+    val sheet = remember { SheetMotion() }
+    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(top = 2.dp)) {
+            SegmentedSwitch(
+                listOf("Расход", "Доход"),
+                form.dir.ordinal,
+                { form.setDirection(Direction.entries[it]) },
+                Modifier.padding(start = 16.dp).width(198.dp),
+                height = 44.dp,
+            )
+            AmountLine(form.amount, income = form.dir == Direction.In, Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp))
+            Text(
+                "Категория",
+                style = cupText(15, 700, lineHeight = 20),
+                color = CupFinColors.TextSecondary,
+                modifier = Modifier.padding(start = 20.dp, top = 20.dp),
+            )
+            QuickTiles(form, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
+            // The keypad sits just above Сохранить; on tall screens its keys grow (70 dp in the
+            // prototype's 844 dp frame) instead of leaving a hole above it.
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp), contentAlignment = Alignment.BottomCenter) {
+                val keyHeight = ((maxHeight - 30.dp) / 4).coerceIn(62.dp, 80.dp)
+                Keypad(keyHeight, onKey = form::type, onDelete = { form.backspace() }, modifier = Modifier.padding(horizontal = 16.dp))
+            }
+            // Room for Сохранить: 28 dp gap, the 72 dp button, 24 dp to the edge.
+            Spacer(Modifier.height(124.dp))
+        }
+        CategorySheet(form, sheet, Modifier.padding(top = top + 40.dp))
+        SaveButton(
+            onSave, sheet, enabled = !form.sheetOpen,
+            modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 16.dp, bottom = 24.dp),
+        )
+        DateField(form, today, formDateLabel(form.date, today), top = top + 2.dp)
+    }
+}
+
+/**
+ * The amount on the page background with "сум". It must never wrap: the type steps down
+ * 64 → 56 → 49 → 43 for 7, 8 and 9 digits on the fast spatial spring. The text is laid out once
+ * at 64 and scaled from its baseline in the layout phase, so a step never recomposes.
+ */
+@Composable
+private fun AmountLine(amount: String, income: Boolean, modifier: Modifier = Modifier) {
+    val target = when (amount.length) {
+        in 0..6 -> 64f
+        7 -> 56f
+        8 -> 49f
+        else -> 43f
+    }
+    val size = remember { Animatable(target) }
+    val fast = Springs.spatialFast<Float>()
+    LaunchedEffect(target) { size.animateTo(target, fast) }
+    val text = (if (income) "+" else "") + if (amount.isEmpty()) "0" else groupDigits(amount.toLong())
+
+    Row(
+        modifier.height(72.dp).semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text,
+            style = cupText(64, 800, lineHeight = 72, tabular = true).copy(letterSpacing = (-0.04).em),
+            color = if (amount.isEmpty()) CupFinColors.Disabled else CupFinColors.Accent,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier
+                .alignByBaseline()
+                .layout { measurable, constraints ->
+                    val p = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
+                    val s = size.value.coerceIn(30f, 70f) / 64f
+                    val baseline = p[FirstBaseline]
+                    layout((p.width * s).roundToInt(), p.height, mapOf(FirstBaseline to baseline)) {
+                        p.placeWithLayer(0, 0) {
+                            val k = size.value.coerceIn(30f, 70f) / 64f
+                            scaleX = k
+                            scaleY = k
+                            transformOrigin = TransformOrigin(0f, baseline.toFloat() / p.height)
+                        }
+                    }
+                },
+        )
+        Text("сум", style = cupText(20, 800), modifier = Modifier.alignByBaseline())
+    }
+}
+
+/** Seven quick tiles and "Ещё N", always two rows of four (HANDOFF §9). */
+@Composable
+private fun QuickTiles(form: AddFormState, modifier: Modifier = Modifier) {
+    val tiles = form.quickTiles
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (r in 0 until 2) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (c in 0 until 4) {
+                    val i = r * 4 + c
+                    when {
+                        i < tiles.size && i < QUICK_TILES -> key(tiles[i]) {
+                            val cat = Categories[tiles[i]]
+                            CategoryToggleTile(
+                                cat.name, cat.icon, cat.id == form.category, { form.pick(cat.id) },
+                                Modifier.weight(1f), radiusOn = 34f, role = Role.RadioButton,
+                            )
+                        }
+                        i == QUICK_TILES -> MoreTile(form.moreCount, form::openSheet, Modifier.weight(1f))
+                        else -> Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MoreTile(count: Int, onClick: () -> Unit, modifier: Modifier) {
+    Column(
+        modifier
+            .height(80.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .drawBehind {
+                val w = 2.dp.toPx()
+                drawRoundRect(
+                    CupFinColors.Disabled,
+                    topLeft = Offset(w / 2, w / 2),
+                    size = Size(size.width - w, size.height - w),
+                    cornerRadius = CornerRadius(20.dp.toPx() - w / 2),
+                    style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
+                )
+            }
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = "Ещё $count категорий" },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+    ) {
+        PathIcon(MORE_ICON, size = 26.dp, strokeWidth = 3f)
+        Text("Ещё $count", style = cupText(12, 700, lineHeight = 16), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** Where the navigation pill was. Fades and drops while the category sheet is up. */
+@Composable
+private fun SaveButton(onSave: () -> Unit, sheet: SheetMotion, enabled: Boolean, modifier: Modifier) {
+    val shape = RoundedCornerShape(36.dp)
+    Box(
+        modifier
+            .graphicsLayer {
+                val p = sheet.progress
+                alpha = 1f - (p * 2.5f).coerceIn(0f, 1f)
+                translationY = p * 60.dp.toPx()
+            }
+            .size(276.dp, 72.dp)
+            .shadow(12.dp, shape, ambientColor = CupFinColors.Accent, spotColor = CupFinColors.Accent)
+            .background(CupFinColors.Accent, shape)
+            .clip(shape)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onSave),
+        contentAlignment = Alignment.Center,
+    ) { Text("Сохранить", style = cupText(18, 800), color = Color.White) }
+}

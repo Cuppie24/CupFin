@@ -36,6 +36,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import com.cuppie.cupfin.ui.common.DropdownOverlay
 import com.cuppie.cupfin.ui.home.PeriodPanel
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.zIndex
+import com.cuppie.cupfin.ui.add.AddFormHost
+import com.cuppie.cupfin.ui.add.FormMotion
+import com.cuppie.cupfin.ui.add.rememberFormMotion
+import com.cuppie.cupfin.ui.theme.PathIcons
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
@@ -61,7 +74,6 @@ import com.cuppie.cupfin.ui.home.HomeScreen
 import com.cuppie.cupfin.ui.subscriptions.SubscriptionsScreen
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
-import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.Springs
 
 /** Padding every page uses: status bar on top, room for the floating bottom bar below. */
@@ -102,6 +114,9 @@ fun AppShell(vm: AppViewModel) {
     val scope = rememberCoroutineScope()
     var periodOpen by rememberSaveable { mutableStateOf(false) }
     var filterOpen by rememberSaveable { mutableStateOf(false) }
+    val form = vm.form
+    val formMotion = rememberFormMotion(form.open)
+    val formActive by remember { derivedStateOf { form.open || formMotion.active } }
 
     CompositionLocalProvider(LocalContentColor provides CupFinColors.Accent) {
     Box(Modifier.fillMaxSize().background(CupFinColors.Page)) {
@@ -158,11 +173,28 @@ fun AppShell(vm: AppViewModel) {
                 .padding(start = 16.dp, bottom = 24.dp),
         )
         AddButton(
-            onClick = {},
+            motion = formMotion,
+            label = when {
+                !form.open -> if (tab == Tab.Subscriptions) "Добавить подписку" else "Добавить расход"
+                form.dateOpen -> "Закрыть календарь"
+                form.sheetOpen -> "Закрыть список категорий"
+                else -> "Закрыть"
+            },
+            onClick = {
+                if (form.open) {
+                    form.back()
+                } else {
+                    periodOpen = false
+                    filterOpen = false
+                    form.show()
+                }
+            },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .navigationBarsPadding()
-                .padding(end = 16.dp, bottom = 24.dp),
+                .padding(end = 16.dp, bottom = 24.dp)
+                // Above the form while it is up; otherwise under the overlays' scrim.
+                .zIndex(if (formActive) 3f else 0f),
         )
 
         DropdownOverlay(
@@ -208,24 +240,36 @@ fun AppShell(vm: AppViewModel) {
                 onDone = { filterOpen = false },
             )
         }
+
+        AddFormHost(form, formMotion, vm.today, onSave = vm::saveForm, modifier = Modifier.zIndex(2f))
     }
     }
 }
 
-/** The 72 dp rounded-square "+" (HANDOFF §6). Later it expands into the add form. */
+/**
+ * The 72 dp rounded-square "+" (HANDOFF §6). While the form opens it stays in place, turns grey
+ * and rotates 45° into the form's X (HANDOFF §9); all of that is drawn from the form's motion.
+ */
 @Composable
-fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun AddButton(motion: FormMotion, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(24.dp)
+    val painter = rememberVectorPainter(PathIcons.vector(Glyphs.Plus, 2.6f))
     Box(
         modifier
             .size(72.dp)
             .shadow(12.dp, shape, ambientColor = CupFinColors.Accent, spotColor = CupFinColors.Accent)
             .clip(shape)
-            .background(CupFinColors.Accent)
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "Добавить" },
-        contentAlignment = Alignment.Center,
-    ) {
-        PathIcon(Glyphs.Plus, size = 28.dp, strokeWidth = 2.4f, tint = Color.White)
-    }
+            .semantics { contentDescription = label }
+            .drawBehind {
+                val ff = motion.fade.value.coerceIn(0f, 1f)
+                drawRect(lerp(CupFinColors.Accent, CupFinColors.Tonal, ff))
+                val icon = 30.dp.toPx()
+                rotate(45f * motion.grow.value) {
+                    translate((size.width - icon) / 2f, (size.height - icon) / 2f) {
+                        with(painter) { draw(Size(icon, icon), colorFilter = ColorFilter.tint(lerp(Color.White, CupFinColors.Accent, ff))) }
+                    }
+                }
+            },
+    )
 }

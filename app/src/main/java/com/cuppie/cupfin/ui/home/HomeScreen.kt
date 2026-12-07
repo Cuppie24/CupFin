@@ -37,7 +37,7 @@ fun HomeScreen(vm: AppViewModel, list: LazyListState) {
         s.last?.let { last ->
             item(key = "last") {
                 Spacer(Modifier.height(10.dp))
-                LastTransactionCard(last)
+                LastTransactionCard(last, vm.justSaved, onPopped = vm::popPlayed)
             }
         }
     }
