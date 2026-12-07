@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.data
 
+import com.cuppie.cupfin.BuildConfig
 import com.cuppie.cupfin.data.db.FinanceDao
 import com.cuppie.cupfin.data.db.toEntity
 import com.cuppie.cupfin.data.db.toModel
@@ -46,9 +47,13 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
     init {
         scope.launch {
             if (dao.limitCount() == 0) {
-                // Demo entries later today than "now" would be in the future: drop them.
-                val demo = SampleData.transactions(today).filterNot { it.date == today && it.time > now }
-                dao.seed(Categories.defaultLimits, demo.map { it.toEntity() }, SampleData.subscriptions().map { it.toEntity() })
+                if (BuildConfig.DEMO_DATA) {
+                    // Demo entries later today than "now" would be in the future: drop them.
+                    val demo = SampleData.transactions(today).filterNot { it.date == today && it.time > now }
+                    dao.seed(Categories.defaultLimits, demo.map { it.toEntity() }, SampleData.subscriptions().map { it.toEntity() })
+                } else {
+                    dao.seed(Categories.defaultLimits, emptyList(), emptyList())
+                }
             }
             // One consistent first snapshot; transactions last, since the screens wait for them.
             _subscriptions.value = dao.subscriptions().first().map { it.toModel() }

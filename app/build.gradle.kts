@@ -3,11 +3,19 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.androidx.room)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 // Schema JSON per version, committed: needed to write and test migrations later.
 room {
     schemaDirectory("$projectDir/schemas")
+}
+
+// Profiles are generated on demand (:app:generateBaselineProfile) and committed, not on every build.
+baselineProfile {
+    automaticGenerationDuringBuild = false
+    // Also lay out the dex so startup code sits together (uses the startup profile).
+    dexLayoutOptimization = true
 }
 
 android {
@@ -45,6 +53,18 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        // Demo history on first launch everywhere except the real release build: debug for working on
+        // the screens, the benchmark variants so profiles and measurements cover screens full of data.
+        variant.buildConfigFields?.put(
+            "DEMO_DATA",
+            com.android.build.api.variant.BuildConfigField("boolean", (variant.buildType != "release").toString(), "Seed demo data"),
+        )
     }
 }
 
@@ -54,6 +74,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
 

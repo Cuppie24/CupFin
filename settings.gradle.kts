@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "CupFin"
 include(":app")
+include(":baselineprofile")

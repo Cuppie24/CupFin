@@ -6,9 +6,9 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Debug builds only: deterministic demo history from [HISTORY_START] to today, ported from the
- * prototype's generator, written into an empty database on first launch. Release builds get the
- * empty version in src/release.
+ * Deterministic demo history from [HISTORY_START] to today, ported from the prototype's generator,
+ * written into an empty database on first launch when [com.cuppie.cupfin.BuildConfig.DEMO_DATA] is
+ * set (debug and benchmark builds). Release builds never call it, so R8 removes it from them.
  */
 object SampleData {
     fun transactions(today: LocalDate): List<Transaction> {
