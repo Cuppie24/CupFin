@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.zIndex
 import com.cuppie.cupfin.ui.add.AddFormHost
+import com.cuppie.cupfin.ui.add.DeleteConfirm
 import com.cuppie.cupfin.ui.add.FormMotion
 import com.cuppie.cupfin.ui.add.rememberFormMotion
 import com.cuppie.cupfin.ui.theme.PathIcons
@@ -186,7 +187,7 @@ fun AppShell(vm: AppViewModel) {
                 } else {
                     periodOpen = false
                     filterOpen = false
-                    form.show()
+                    if (tab == Tab.Subscriptions) form.showSubscription(null, null) else form.showTransaction()
                 }
             },
             modifier = Modifier
@@ -242,6 +243,7 @@ fun AppShell(vm: AppViewModel) {
         }
 
         AddFormHost(form, formMotion, vm.today, onSave = vm::saveForm, modifier = Modifier.zIndex(2f))
+        DeleteConfirm(form, onConfirm = vm::deleteEditedSubscription, modifier = Modifier.zIndex(4f))
     }
     }
 }

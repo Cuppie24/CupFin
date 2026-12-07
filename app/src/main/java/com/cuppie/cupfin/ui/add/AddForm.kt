@@ -25,6 +25,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +49,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -53,9 +59,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -76,6 +85,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 private const val MORE_ICON = "M6 12h.01M12 12h.01M18 12h.01"
+private const val TRASH_ICON = "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"
 
 /** Open progress of the form: [grow] on the default spatial spring, [fade] on effects. Shared with "+". */
 @Stable
@@ -120,23 +130,31 @@ fun AddFormHost(form: AddFormState, motion: FormMotion, today: LocalDate, onSave
                 .fillMaxSize()
                 .graphicsLayer {
                     val f = motion.grow.value
-                    // "+" sits 16 dp from the right and 24 dp above the navigation bar.
-                    val fl = size.width - 88.dp.toPx()
-                    val ft = size.height - navBottom - 96.dp.toPx()
-                    val fr = size.width - 16.dp.toPx()
-                    val fb = size.height - navBottom - 24.dp.toPx()
+                    // From the tapped subscription row, or from "+" (16 dp from the right, 24 dp above
+                    // the navigation bar).
+                    val o = form.origin
+                    val fl = o?.left ?: (size.width - 88.dp.toPx())
+                    val ft = o?.top ?: (size.height - navBottom - 96.dp.toPx())
+                    val fr = o?.right ?: (size.width - 16.dp.toPx())
+                    val fb = o?.bottom ?: (size.height - navBottom - 24.dp.toPx())
+                    val r0 = if (o == null) 24f else 22f
                     val rect = RoundRect(
                         left = fl * (1f - f),
                         top = ft * (1f - f),
                         right = fr + (size.width - fr) * f,
                         bottom = fb + (size.height - fb) * f,
-                        cornerRadius = CornerRadius((24f + 16f * min(1f, f * 2f)).coerceAtLeast(0f).dp.toPx()),
+                        cornerRadius = CornerRadius((r0 + (40f - r0) * min(1f, f * 2f)).coerceAtLeast(0f).dp.toPx()),
                     )
                     shape = GenericShape { _, _ -> addRoundRect(rect) }
                     clip = true
                     shadowElevation = 12.dp.toPx()
+                    // A white row is already on screen: fade the surface in over it quickly.
+                    alpha = if (o == null) 1f else (motion.fade.value * 6f).coerceIn(0f, 1f)
                 }
-                .drawBehind { drawRect(lerp(CupFinColors.Accent, CupFinColors.Page, (motion.fade.value * 1.6f).coerceIn(0f, 1f))) }
+                .drawBehind {
+                    val from = if (form.origin == null) CupFinColors.Accent else CupFinColors.Card
+                    drawRect(lerp(from, CupFinColors.Page, (motion.fade.value * 1.6f).coerceIn(0f, 1f)))
+                }
                 // Open: swallow stray taps. Closing: nothing inside reacts any more.
                 .then(if (form.open) Modifier.pointerInput(Unit) { detectTapGestures { } } else Modifier.blockTouches()),
         ) {
@@ -157,15 +175,28 @@ private fun Modifier.blockTouches() = pointerInput(Unit) {
 private fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Unit) {
     val sheet = remember { SheetMotion() }
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val sub = form.mode == FormMode.Subscription
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(top = 2.dp)) {
-            SegmentedSwitch(
-                listOf("Расход", "Доход"),
-                form.dir.ordinal,
-                { form.setDirection(Direction.entries[it]) },
-                Modifier.padding(start = 16.dp).width(198.dp),
-                height = 44.dp,
-            )
+            if (sub) {
+                // Subscription mode (HANDOFF §11.3): a hero title, and a name field where the switch was;
+                // everything below moves down 48 dp.
+                Text(
+                    if (form.editing != null) "Изменить подписку" else "Новая подписка",
+                    style = cupText(26, 800, lineHeight = 40, letterSpacingPx = -0.6f),
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 20.dp, end = 64.dp).height(40.dp),
+                )
+                NameField(form, Modifier.padding(start = 16.dp, top = 8.dp).size(198.dp, 44.dp))
+            } else {
+                SegmentedSwitch(
+                    listOf("Расход", "Доход"),
+                    form.dir.ordinal,
+                    { form.setDirection(Direction.entries[it]) },
+                    Modifier.padding(start = 16.dp).width(198.dp),
+                    height = 44.dp,
+                )
+            }
             AmountLine(form.amount, income = form.dir == Direction.In, Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp))
             Text(
                 "Категория",
@@ -188,7 +219,23 @@ private fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Unit
             onSave, sheet, enabled = !form.sheetOpen,
             modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 16.dp, bottom = 24.dp),
         )
-        DateField(form, today, formDateLabel(form.date, today), top = top + 2.dp)
+        if (sub && form.editing != null) {
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = top, end = 13.dp)
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .clickable(role = Role.Button, onClick = form::askDelete)
+                    .semantics { contentDescription = "Удалить подписку" },
+                contentAlignment = Alignment.Center,
+            ) { PathIcon(TRASH_ICON, size = 22.dp, tint = CupFinColors.Destructive) }
+        }
+        DateField(
+            form, today,
+            label = if (sub) "${form.subDay}-го числа" else formDateLabel(form.date, today),
+            top = top + if (sub) 50.dp else 2.dp,
+        )
     }
 }
 
@@ -310,4 +357,28 @@ private fun SaveButton(onSave: () -> Unit, sheet: SheetMotion, enabled: Boolean,
             .clickable(enabled = enabled, role = Role.Button, onClick = onSave),
         contentAlignment = Alignment.Center,
     ) { Text("Сохранить", style = cupText(18, 800), color = Color.White) }
+}
+
+@Composable
+private fun NameField(form: AddFormState, modifier: Modifier) {
+    val focus = LocalFocusManager.current
+    BasicTextField(
+        state = form.subName,
+        modifier = modifier.semantics { contentDescription = "Название подписки" },
+        textStyle = cupText(15, 700).copy(color = CupFinColors.Accent),
+        lineLimits = TextFieldLineLimits.SingleLine,
+        inputTransformation = InputTransformation.maxLengthTrim(MAX_NAME),
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+        onKeyboardAction = { focus.clearFocus() },
+        cursorBrush = SolidColor(CupFinColors.Accent),
+        decorator = { field ->
+            Box(
+                Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(CupFinColors.Tonal).padding(horizontal = 18.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                if (form.subName.text.isEmpty()) Text("Название", style = cupText(15, 700), color = CupFinColors.TextSecondary)
+                field()
+            }
+        },
+    )
 }

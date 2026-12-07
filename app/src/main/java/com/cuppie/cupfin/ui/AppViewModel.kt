@@ -20,6 +20,8 @@ import com.cuppie.cupfin.domain.periodShortcuts
 import com.cuppie.cupfin.domain.range
 import com.cuppie.cupfin.data.Transaction
 import com.cuppie.cupfin.ui.add.AddFormState
+import com.cuppie.cupfin.ui.add.FormMode
+import com.cuppie.cupfin.data.Subscription
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -102,12 +104,28 @@ class AppViewModel : ViewModel() {
         val sum = f.amount.toLongOrNull() ?: 0L
         f.close()
         if (sum <= 0L) return
+        if (f.mode == FormMode.Subscription) {
+            // Name falls back to the category's; editing keeps the pause state.
+            val name = f.subName.text.toString().trim().ifEmpty { Categories[f.category].name }
+            val base = f.editing ?: Subscription(0, name, sum, f.subDay, f.category, active = true)
+            store.upsertSubscription(base.copy(name = name, amount = sum, dayOfMonth = f.subDay, categoryId = f.category))
+            return
+        }
         val now = LocalTime.now().withSecond(0).withNano(0)
         justSaved = store.add(Transaction(0, f.date, now, Categories[f.category].name, f.category, sum, f.dir))
         f.reset()
     }
 
     fun popPlayed() { justSaved = null }
+
+    /** Confirmed delete of the subscription open in the form. */
+    fun deleteEditedSubscription() {
+        val id = form.editing?.id ?: return
+        form.close()
+        store.deleteSubscription(id)
+    }
+
+    fun toggleSubscription(s: Subscription) = store.upsertSubscription(s.copy(active = !s.active))
 
     fun selectTab(t: Tab) { _tab.value = t }
     fun selectPeriod(p: Period) { _period.value = p }

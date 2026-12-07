@@ -114,7 +114,8 @@ fun DateField(form: AddFormState, today: LocalDate, label: String, top: Dp, modi
                 {
                     Box(Modifier.graphicsLayer { alpha = fade.value.coerceIn(0f, 1f) }) {
                         if (form.dateOpen || active) {
-                            FormCalendar(form, today, monthsBack, onMonth = { monthsBack = it })
+                            if (form.mode == FormMode.Subscription) DayOfMonthGrid(form)
+                            else FormCalendar(form, today, monthsBack, onMonth = { monthsBack = it })
                         }
                     }
                 },
@@ -172,6 +173,35 @@ private fun FormCalendar(form: AddFormState, today: LocalDate, monthsBack: Int, 
                 enabled = date <= today,
                 shape = RoundedCornerShape(14.dp),
             ) { form.pickDate(date) }
+        }
+    }
+}
+
+/** Subscription mode: any day of the month, 1–31 (HANDOFF §11.3). */
+@Composable
+private fun DayOfMonthGrid(form: AddFormState) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
+            Text("День списания", style = cupText(16, 800))
+        }
+        for (week in 0 until 5) {
+            Row(Modifier.fillMaxWidth()) {
+                for (c in 0 until 7) {
+                    val day = week * 7 + c + 1
+                    Box(Modifier.weight(1f).height(44.dp)) {
+                        if (day <= 31) {
+                            DayCell(
+                                day = day,
+                                label = "$day-го числа",
+                                selected = day == form.subDay,
+                                today = false,
+                                enabled = true,
+                                shape = RoundedCornerShape(14.dp),
+                            ) { form.pickDay(day) }
+                        }
+                    }
+                }
+            }
         }
     }
 }
