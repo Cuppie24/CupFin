@@ -1,0 +1,62 @@
+package com.cuppie.cupfin.ui.theme
+
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/**
+ * The prototype's icons are stroked SVG paths on a 24×24 grid. They are parsed once per
+ * (path, stroke width) and cached, so drawing an icon never re-parses.
+ */
+object PathIcons {
+    private val cache = HashMap<Pair<String, Float>, ImageVector>()
+
+    fun vector(pathData: String, strokeWidth: Float): ImageVector = cache.getOrPut(pathData to strokeWidth) {
+        ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+            .addPath(
+                pathData = PathParser().parsePathString(pathData).toNodes(),
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = strokeWidth,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            )
+            .build()
+    }
+}
+
+/** A stroked path icon tinted with [tint]. Decorative: the surrounding control carries the label. */
+@Composable
+fun PathIcon(
+    pathData: String,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+    strokeWidth: Float = 2.2f,
+    tint: Color = CupFinColors.Accent,
+) {
+    val vector = remember(pathData, strokeWidth) { PathIcons.vector(pathData, strokeWidth) }
+    Icon(vector, contentDescription = null, modifier = modifier.size(size), tint = tint)
+}
+
+/** Shared icon paths that are not categories. */
+object Glyphs {
+    const val Home = "M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"
+    const val History = "M12 7v5l3 2M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3 4v4h4"
+    const val Subscriptions = "M5 10h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM6 6.5h12M8.5 3h7"
+    const val Plus = "M12 5v14M5 12h14"
+    const val ChevronDown = "M6 9l6 6 6-6"
+    const val ChevronRight = "M9 5l7 7-7 7"
+    const val ChevronLeft = "M15 5l-7 7 7 7"
+    const val Filter = "M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5"
+    const val Gear = "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
+}
