@@ -2,6 +2,8 @@ package com.cuppie.cupfin.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cuppie.cupfin.data.Categories
+import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.data.FinanceStore
 import com.cuppie.cupfin.domain.HomeStats
 import com.cuppie.cupfin.domain.Period
@@ -35,6 +37,27 @@ class AppViewModel : ViewModel() {
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /** История's category filter; empty means all (HANDOFF §10). */
+    private val _historyCategories = MutableStateFlow<Set<String>>(emptySet())
+    val historyCategories: StateFlow<Set<String>> = _historyCategories.asStateFlow()
+
     fun selectTab(t: Tab) { _tab.value = t }
     fun selectPeriod(p: Period) { _period.value = p }
+    fun setHistoryCategories(ids: Set<String>) { _historyCategories.value = ids }
+
+    /**
+     * A tap on a ring segment or legend row opens История filtered to that category, keeping the
+     * period. "Другое" selects every expense category folded into it that occurs in the history.
+     */
+    fun openRingSlotInHistory(slot: Int) {
+        _historyCategories.value = if (slot == Categories.OTHER_SLOT) {
+            store.transactions.value.asSequence()
+                .filter { it.direction == Direction.Out && Categories.ringSlotOf(it.categoryId) == Categories.OTHER_SLOT }
+                .map { it.categoryId }
+                .toSet()
+        } else {
+            setOf(Categories.ringSlots[slot])
+        }
+        _tab.value = Tab.History
+    }
 }

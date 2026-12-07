@@ -18,11 +18,16 @@ import com.cuppie.cupfin.ui.shell.pagePadding
 fun HomeScreen(vm: AppViewModel, list: LazyListState) {
     val stats by vm.home.collectAsStateWithLifecycle()
     val limits by vm.store.limits.collectAsStateWithLifecycle()
+    val period by vm.period.collectAsStateWithLifecycle()
     val s = stats ?: return
 
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pagePadding()) {
         item(key = "header") { Spacer(Modifier.height(48.dp)) }
         item(key = "total") { TotalBlock(s, monthlyBudget = limits.sum()) }
+        item(key = "ring") {
+            Spacer(Modifier.height(20.dp))
+            CategoryCard(s.slots, s.total, replayKey = period.toString(), onOpen = vm::openRingSlotInHistory)
+        }
         s.last?.let { last ->
             item(key = "last") {
                 Spacer(Modifier.height(10.dp))
