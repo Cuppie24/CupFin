@@ -2,17 +2,25 @@ package com.cuppie.cupfin
 
 import android.graphics.Color
 import android.os.Bundle
+import android.view.View
+import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.ui.shell.AppShell
 import com.cuppie.cupfin.ui.theme.CupFinTheme
 
 class MainActivity : ComponentActivity() {
     private val vm: AppViewModel by viewModels()
+
+    /** Set once the first composition with real data has been applied. */
+    private var contentReady = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Light theme only (HANDOFF §4.2), so the system bar icons stay dark whatever the system theme.
@@ -21,8 +29,24 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             CupFinTheme {
-                AppShell(vm)
+                // Compose the app only once the database has loaded, so every count-up and ring
+                // animation starts from real numbers rather than from an empty placeholder.
+                val home by vm.home.collectAsStateWithLifecycle()
+                if (home != null) {
+                    AppShell(vm)
+                    SideEffect { contentReady = true }
+                }
             }
         }
+        // Hold the first frame (the system splash on Android 12+, the page colour before that) until
+        // then: a short wait instead of a flash of an empty screen.
+        val content = findViewById<View>(android.R.id.content)
+        content.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (!contentReady) return false
+                content.viewTreeObserver.removeOnPreDrawListener(this)
+                return true
+            }
+        })
     }
 }

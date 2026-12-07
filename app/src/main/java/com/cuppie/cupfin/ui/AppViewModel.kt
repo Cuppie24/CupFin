@@ -3,11 +3,13 @@ package com.cuppie.cupfin.ui
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.snapshotFlow
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import com.cuppie.cupfin.CupFinApp
+import kotlinx.coroutines.launch
 import androidx.lifecycle.viewModelScope
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Direction
-import com.cuppie.cupfin.data.FinanceStore
 import com.cuppie.cupfin.domain.DirFilter
 import com.cuppie.cupfin.domain.HistoryFilter
 import com.cuppie.cupfin.domain.HistoryResult
@@ -42,9 +44,9 @@ enum class Tab { Home, History, Subscriptions }
 
 const val LIMIT_STEP = 50_000L
 
-class AppViewModel : ViewModel() {
+class AppViewModel(app: Application) : AndroidViewModel(app) {
     val today: LocalDate = LocalDate.now()
-    val store = FinanceStore(today)
+    val store = (app as CupFinApp).store
 
     private val _tab = MutableStateFlow(Tab.Home)
     val tab: StateFlow<Tab> = _tab.asStateFlow()
@@ -85,7 +87,7 @@ class AppViewModel : ViewModel() {
 
     /** Spending total of each period shortcut, for the period list. */
     fun shortcutTotals(): List<Long> {
-        val list = store.transactions.value
+        val list = store.transactionsNow
         return periodShortcuts(today).map { (_, p) ->
             val r = p.range(today)
             list.sumOf { if (it.direction == Direction.Out && it.date in r) it.amount else 0L }
@@ -104,8 +106,7 @@ class AppViewModel : ViewModel() {
 
     /** Steps a slot's limit by [delta], never below [LIMIT_STEP]. */
     fun changeLimit(slot: Int, delta: Long) {
-        val cur = store.limits.value[slot]
-        store.setLimit(slot, (cur + delta).coerceAtLeast(LIMIT_STEP))
+        store.stepLimit(slot, delta, LIMIT_STEP)
     }
 
     val form = AddFormState(today)
@@ -131,7 +132,8 @@ class AppViewModel : ViewModel() {
             return
         }
         val now = LocalTime.now().withSecond(0).withNano(0)
-        justSaved = store.add(Transaction(0, f.date, now, Categories[f.category].name, f.category, sum, f.dir))
+        val t = Transaction(0, f.date, now, Categories[f.category].name, f.category, sum, f.dir)
+        viewModelScope.launch { justSaved = store.add(t) }
         f.reset()
     }
 
@@ -171,7 +173,7 @@ class AppViewModel : ViewModel() {
      */
     fun openRingSlotInHistory(slot: Int) {
         _historyCategories.value = if (slot == Categories.OTHER_SLOT) {
-            store.transactions.value.asSequence()
+            store.transactionsNow.asSequence()
                 .filter { it.direction == Direction.Out && Categories.ringSlotOf(it.categoryId) == Categories.OTHER_SLOT }
                 .map { it.categoryId }
                 .toSet()

@@ -3,4 +3,6 @@ plugins {
     // AGP 9 compiles Kotlin itself; this only pins the Kotlin version it uses (AGP alone would bring 2.2.10).
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.androidx.room) apply false
 }

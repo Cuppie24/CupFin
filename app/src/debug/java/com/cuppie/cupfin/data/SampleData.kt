@@ -6,8 +6,9 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Deterministic demo history from [HISTORY_START] to today, ported from the prototype's generator so
- * every period has data while the screens are being built. Replaced by real storage later.
+ * Debug builds only: deterministic demo history from [HISTORY_START] to today, ported from the
+ * prototype's generator, written into an empty database on first launch. Release builds get the
+ * empty version in src/release.
  */
 object SampleData {
     fun transactions(today: LocalDate): List<Transaction> {
@@ -59,7 +60,4 @@ object SampleData {
         Subscription(4, "Облачное хранилище", 25_000, 21, "work", false),
         Subscription(5, "Фитнес-клуб", 350_000, 1, "sport", true),
     )
-
-    /** HANDOFF §13: default monthly limits per ring segment, total 6 000 000. */
-    val defaultLimits: List<Long> = listOf(2_000_000, 700_000, 800_000, 600_000, 350_000, 1_150_000, 400_000)
 }

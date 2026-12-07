@@ -48,6 +48,9 @@ object Categories {
     val ringSlots: List<String> = listOf("food", "taxi", "cafe", "home", "net", "other", "fun")
     const val OTHER_SLOT = 5
 
+    /** HANDOFF §13: monthly limit per ring segment on a fresh install, total 6 000 000. */
+    val defaultLimits: List<Long> = listOf(2_000_000, 700_000, 800_000, 600_000, 350_000, 1_150_000, 400_000)
+
     fun ringSlotOf(categoryId: String): Int = ringSlots.indexOf(categoryId).let { if (it < 0) OTHER_SLOT else it }
 
     private fun out(id: String, name: String, icon: String) = Category(id, name, icon, Direction.Out)
