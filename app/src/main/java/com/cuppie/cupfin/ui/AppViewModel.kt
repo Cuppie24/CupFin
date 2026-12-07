@@ -9,6 +9,8 @@ import com.cuppie.cupfin.domain.HomeStats
 import com.cuppie.cupfin.domain.Period
 import com.cuppie.cupfin.domain.defaultPeriod
 import com.cuppie.cupfin.domain.homeStats
+import com.cuppie.cupfin.domain.periodShortcuts
+import com.cuppie.cupfin.domain.range
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -40,6 +42,15 @@ class AppViewModel : ViewModel() {
     /** История's category filter; empty means all (HANDOFF §10). */
     private val _historyCategories = MutableStateFlow<Set<String>>(emptySet())
     val historyCategories: StateFlow<Set<String>> = _historyCategories.asStateFlow()
+
+    /** Spending total of each period shortcut, for the period list. */
+    fun shortcutTotals(): List<Long> {
+        val list = store.transactions.value
+        return periodShortcuts(today).map { (_, p) ->
+            val r = p.range(today)
+            list.sumOf { if (it.direction == Direction.Out && it.date in r) it.amount else 0L }
+        }
+    }
 
     fun selectTab(t: Tab) { _tab.value = t }
     fun selectPeriod(p: Period) { _period.value = p }

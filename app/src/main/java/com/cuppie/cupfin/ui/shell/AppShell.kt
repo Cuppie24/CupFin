@@ -27,7 +27,15 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxWidth
+import com.cuppie.cupfin.ui.common.DropdownOverlay
+import com.cuppie.cupfin.ui.home.PeriodPanel
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
@@ -90,6 +98,8 @@ fun AppShell(vm: AppViewModel) {
 
     // Keeps each tab's remembered state (e.g. the last counted total) while it is off screen.
     val pages = rememberSaveableStateHolder()
+    val scope = rememberCoroutineScope()
+    var periodOpen by rememberSaveable { mutableStateOf(false) }
 
     CompositionLocalProvider(LocalContentColor provides CupFinColors.Accent) {
     Box(Modifier.fillMaxSize().background(CupFinColors.Page)) {
@@ -115,9 +125,13 @@ fun AppShell(vm: AppViewModel) {
         SharedHeader(
             periodLabel = periodLabel(period, vm.today),
             showPeriod = tab != Tab.Subscriptions,
-            periodOpen = false,
+            periodOpen = periodOpen,
             settingsOpen = false,
-            onPeriodClick = {},
+            onPeriodClick = {
+                // The panel is anchored to the top of the screen, so bring the page back to its start first.
+                scope.launch { lists[tab.ordinal].scrollToItem(0) }
+                periodOpen = true
+            },
             onSettingsClick = {},
             modifier = Modifier
                 .statusBarsPadding()
@@ -127,7 +141,10 @@ fun AppShell(vm: AppViewModel) {
 
         TabPill(
             selected = tab,
-            onSelect = vm::selectTab,
+            onSelect = {
+                periodOpen = false
+                vm.selectTab(it)
+            },
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .navigationBarsPadding()
@@ -140,6 +157,27 @@ fun AppShell(vm: AppViewModel) {
                 .navigationBarsPadding()
                 .padding(end = 16.dp, bottom = 24.dp),
         )
+
+        DropdownOverlay(
+            open = periodOpen,
+            onDismiss = { periodOpen = false },
+            panelModifier = Modifier
+                .statusBarsPadding()
+                .padding(start = 16.dp, end = 16.dp, top = 58.dp)
+                .fillMaxWidth(),
+        ) {
+            val totals = remember(periodOpen) { if (periodOpen) vm.shortcutTotals() else emptyList() }
+            PeriodPanel(
+                open = periodOpen,
+                current = period,
+                today = vm.today,
+                totals = totals,
+                onPick = {
+                    vm.selectPeriod(it)
+                    periodOpen = false
+                },
+            )
+        }
     }
     }
 }

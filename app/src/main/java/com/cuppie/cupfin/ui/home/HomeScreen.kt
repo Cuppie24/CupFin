@@ -28,6 +28,12 @@ fun HomeScreen(vm: AppViewModel, list: LazyListState) {
             Spacer(Modifier.height(20.dp))
             CategoryCard(s.slots, s.total, replayKey = period.toString(), onOpen = vm::openRingSlotInHistory)
         }
+        if (s.buckets.isNotEmpty()) {
+            item(key = "bars") {
+                Spacer(Modifier.height(10.dp))
+                BarChart(s.barsTitle, s.buckets, s.bucketTotals, s.defaultBar, replayKey = period.toString())
+            }
+        }
         s.last?.let { last ->
             item(key = "last") {
                 Spacer(Modifier.height(10.dp))
