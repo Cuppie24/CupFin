@@ -1,0 +1,153 @@
+package com.cuppie.cupfin.ui.shell
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.cuppie.cupfin.domain.periodLabel
+import com.cuppie.cupfin.ui.AppViewModel
+import com.cuppie.cupfin.ui.Tab
+import com.cuppie.cupfin.ui.history.HistoryScreen
+import com.cuppie.cupfin.ui.home.HomeScreen
+import com.cuppie.cupfin.ui.subscriptions.SubscriptionsScreen
+import com.cuppie.cupfin.ui.theme.CupFinColors
+import com.cuppie.cupfin.ui.theme.Glyphs
+import com.cuppie.cupfin.ui.theme.PathIcon
+import com.cuppie.cupfin.ui.theme.Springs
+
+/** Padding every page uses: status bar on top, room for the floating bottom bar below. */
+@Composable
+fun pagePadding(): PaddingValues {
+    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    return PaddingValues(start = 16.dp, end = 16.dp, top = top, bottom = bottom + 120.dp)
+}
+
+/** How far the first item (the 48 dp header slot) has scrolled; enough to push the header off screen. */
+private fun LazyListState.headerScroll(): Float =
+    if (firstVisibleItemIndex == 0) firstVisibleItemScrollOffset.toFloat() else 10_000f
+
+@Composable
+fun AppShell(vm: AppViewModel) {
+    val tab by vm.tab.collectAsStateWithLifecycle()
+    val period by vm.period.collectAsStateWithLifecycle()
+    val lists = Tab.entries.map { rememberLazyListState() }
+
+    // HANDOFF §5.2 shared axis X: travel 72 dp with a cross-fade; direction follows the tab order.
+    val travel = with(LocalDensity.current) { 72.dp.roundToPx() }
+    val slide = Springs.spatial<IntOffset>()
+    val fadeInSpec = Springs.effectsSlow<Float>()
+    val fadeOutSpec = Springs.effects<Float>()
+
+    // The header follows the active page's scroll; on a tab switch it glides to the new page's offset.
+    val headerY = remember { Animatable(lists[tab.ordinal].headerScroll()) }
+    val glide = Springs.effectsSlow<Float>()
+    LaunchedEffect(tab) {
+        val state = lists[tab.ordinal]
+        headerY.animateTo(state.headerScroll().coerceAtMost(400f), glide)
+        snapshotFlow { state.headerScroll() }.collect { headerY.snapTo(it) }
+    }
+
+    Box(Modifier.fillMaxSize().background(CupFinColors.Page)) {
+        AnimatedContent(
+            targetState = tab,
+            transitionSpec = {
+                val dir = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                (slideInHorizontally(slide) { dir * travel } + fadeIn(fadeInSpec)) togetherWith
+                    (slideOutHorizontally(slide) { -dir * travel } + fadeOut(fadeOutSpec))
+            },
+            label = "tabs",
+        ) { t ->
+            val list = lists[t.ordinal]
+            when (t) {
+                Tab.Home -> HomeScreen(vm, list)
+                Tab.History -> HistoryScreen(vm, list)
+                Tab.Subscriptions -> SubscriptionsScreen(vm, list)
+            }
+        }
+
+        SharedHeader(
+            periodLabel = periodLabel(period, vm.today),
+            showPeriod = tab != Tab.Subscriptions,
+            periodOpen = false,
+            settingsOpen = false,
+            onPeriodClick = {},
+            onSettingsClick = {},
+            modifier = Modifier
+                .statusBarsPadding()
+                .padding(horizontal = 16.dp)
+                .graphicsLayer { translationY = -headerY.value },
+        )
+
+        TabPill(
+            selected = tab,
+            onSelect = vm::selectTab,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .navigationBarsPadding()
+                .padding(start = 16.dp, bottom = 24.dp),
+        )
+        AddButton(
+            onClick = {},
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .navigationBarsPadding()
+                .padding(end = 16.dp, bottom = 24.dp),
+        )
+    }
+}
+
+/** The 72 dp rounded-square "+" (HANDOFF §6). Later it expands into the add form. */
+@Composable
+fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(24.dp)
+    Box(
+        modifier
+            .size(72.dp)
+            .shadow(12.dp, shape, ambientColor = CupFinColors.Accent, spotColor = CupFinColors.Accent)
+            .clip(shape)
+            .background(CupFinColors.Accent)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = "Добавить" },
+        contentAlignment = Alignment.Center,
+    ) {
+        PathIcon(Glyphs.Plus, size = 28.dp, strokeWidth = 2.4f, tint = Color.White)
+    }
+}
