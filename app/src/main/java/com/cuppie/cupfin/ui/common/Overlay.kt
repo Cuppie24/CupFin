@@ -63,7 +63,8 @@ fun DropdownOverlay(
         Box(
             panelModifier
                 .layout { measurable, constraints ->
-                    val p = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Int.MAX_VALUE))
+                    // Bounded by the space below the panel's top, so tall content can scroll inside.
+                    val p = measurable.measure(constraints.copy(minHeight = 0))
                     if (p.height != contentHeight) contentHeight = p.height
                     val h = height.value.coerceAtLeast(0f).roundToInt()
                     layout(p.width, h) { p.place(0, 0) }

@@ -1,11 +1,18 @@
 package com.cuppie.cupfin.ui
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.data.FinanceStore
+import com.cuppie.cupfin.domain.DirFilter
+import com.cuppie.cupfin.domain.HistoryFilter
+import com.cuppie.cupfin.domain.HistoryResult
 import com.cuppie.cupfin.domain.HomeStats
+import com.cuppie.cupfin.domain.filterHistory
 import com.cuppie.cupfin.domain.Period
 import com.cuppie.cupfin.domain.defaultPeriod
 import com.cuppie.cupfin.domain.homeStats
@@ -18,6 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 
@@ -39,9 +47,30 @@ class AppViewModel : ViewModel() {
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /** История's category filter; empty means all (HANDOFF §10). */
+    /** История's category filter; empty means all (HANDOFF §10). Insertion order is the summary order. */
     private val _historyCategories = MutableStateFlow<Set<String>>(emptySet())
     val historyCategories: StateFlow<Set<String>> = _historyCategories.asStateFlow()
+
+    private val _historyDir = MutableStateFlow(DirFilter.All)
+    val historyDir: StateFlow<DirFilter> = _historyDir.asStateFlow()
+
+    /** The search field's text; owned here so a ring tap can clear it. */
+    val historyQuery = TextFieldState()
+
+    val history: StateFlow<HistoryResult?> = combine(
+        store.transactions, _period, _historyDir, _historyCategories, snapshotFlow { historyQuery.text.toString() },
+    ) { list, p, dir, cats, q -> filterHistory(list, HistoryFilter(p, dir, cats, q), today) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Categories offered by the filter: only those that occur in the history, in catalogue order. */
+    val historyCategoryIds: StateFlow<List<String>> = store.transactions
+        .map { list ->
+            val used = list.mapTo(HashSet()) { it.categoryId }
+            (Categories.expense + Categories.income).map { it.id }.filter { it in used }
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** Spending total of each period shortcut, for the period list. */
     fun shortcutTotals(): List<Long> {
@@ -54,7 +83,22 @@ class AppViewModel : ViewModel() {
 
     fun selectTab(t: Tab) { _tab.value = t }
     fun selectPeriod(p: Period) { _period.value = p }
-    fun setHistoryCategories(ids: Set<String>) { _historyCategories.value = ids }
+    fun setHistoryDir(d: DirFilter) { _historyDir.value = d }
+
+    /** null = "Все" (clears the selection); otherwise adds or removes one category. */
+    fun toggleHistoryCategory(id: String?) {
+        val cur = _historyCategories.value
+        _historyCategories.value = when {
+            id == null -> emptySet()
+            id in cur -> cur - id
+            else -> cur + id
+        }
+    }
+
+    fun clearHistoryFilters() {
+        _historyDir.value = DirFilter.All
+        _historyCategories.value = emptySet()
+    }
 
     /**
      * A tap on a ring segment or legend row opens История filtered to that category, keeping the
@@ -69,6 +113,8 @@ class AppViewModel : ViewModel() {
         } else {
             setOf(Categories.ringSlots[slot])
         }
+        _historyDir.value = DirFilter.All
+        historyQuery.clearText()
         _tab.value = Tab.History
     }
 }

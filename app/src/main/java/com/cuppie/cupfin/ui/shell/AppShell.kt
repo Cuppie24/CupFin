@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuppie.cupfin.domain.periodLabel
 import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.ui.Tab
+import com.cuppie.cupfin.ui.history.HistoryFilterPanel
 import com.cuppie.cupfin.ui.history.HistoryScreen
 import com.cuppie.cupfin.ui.home.HomeScreen
 import com.cuppie.cupfin.ui.subscriptions.SubscriptionsScreen
@@ -100,6 +101,7 @@ fun AppShell(vm: AppViewModel) {
     val pages = rememberSaveableStateHolder()
     val scope = rememberCoroutineScope()
     var periodOpen by rememberSaveable { mutableStateOf(false) }
+    var filterOpen by rememberSaveable { mutableStateOf(false) }
 
     CompositionLocalProvider(LocalContentColor provides CupFinColors.Accent) {
     Box(Modifier.fillMaxSize().background(CupFinColors.Page)) {
@@ -116,7 +118,11 @@ fun AppShell(vm: AppViewModel) {
             pages.SaveableStateProvider(t.name) {
                 when (t) {
                     Tab.Home -> HomeScreen(vm, list)
-                    Tab.History -> HistoryScreen(vm, list)
+                    Tab.History -> HistoryScreen(vm, list, onOpenFilter = {
+                        // Like the period panel: the filter panel sits under the search row at the page's start.
+                        scope.launch { list.scrollToItem(0) }
+                        filterOpen = true
+                    })
                     Tab.Subscriptions -> SubscriptionsScreen(vm, list)
                 }
             }
@@ -143,6 +149,7 @@ fun AppShell(vm: AppViewModel) {
             selected = tab,
             onSelect = {
                 periodOpen = false
+                filterOpen = false
                 vm.selectTab(it)
             },
             modifier = Modifier
@@ -176,6 +183,29 @@ fun AppShell(vm: AppViewModel) {
                     vm.selectPeriod(it)
                     periodOpen = false
                 },
+            )
+        }
+
+        DropdownOverlay(
+            open = filterOpen,
+            onDismiss = { filterOpen = false },
+            panelModifier = Modifier
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                // Header 48 + gap 16 + search row 52 + 10 (HANDOFF §10); keep clear of the bottom edge.
+                .padding(start = 16.dp, end = 16.dp, top = 126.dp, bottom = 16.dp)
+                .fillMaxWidth(),
+        ) {
+            val dir by vm.historyDir.collectAsStateWithLifecycle()
+            val selected by vm.historyCategories.collectAsStateWithLifecycle()
+            val ids by vm.historyCategoryIds.collectAsStateWithLifecycle()
+            HistoryFilterPanel(
+                dir = dir,
+                onDir = vm::setHistoryDir,
+                categoryIds = ids,
+                selected = selected,
+                onToggle = vm::toggleHistoryCategory,
+                onDone = { filterOpen = false },
             )
         }
     }
