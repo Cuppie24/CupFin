@@ -23,8 +23,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
@@ -85,6 +88,10 @@ fun AppShell(vm: AppViewModel) {
         snapshotFlow { state.headerScroll() }.collect { headerY.snapTo(it) }
     }
 
+    // Keeps each tab's remembered state (e.g. the last counted total) while it is off screen.
+    val pages = rememberSaveableStateHolder()
+
+    CompositionLocalProvider(LocalContentColor provides CupFinColors.Accent) {
     Box(Modifier.fillMaxSize().background(CupFinColors.Page)) {
         AnimatedContent(
             targetState = tab,
@@ -96,10 +103,12 @@ fun AppShell(vm: AppViewModel) {
             label = "tabs",
         ) { t ->
             val list = lists[t.ordinal]
-            when (t) {
-                Tab.Home -> HomeScreen(vm, list)
-                Tab.History -> HistoryScreen(vm, list)
-                Tab.Subscriptions -> SubscriptionsScreen(vm, list)
+            pages.SaveableStateProvider(t.name) {
+                when (t) {
+                    Tab.Home -> HomeScreen(vm, list)
+                    Tab.History -> HistoryScreen(vm, list)
+                    Tab.Subscriptions -> SubscriptionsScreen(vm, list)
+                }
             }
         }
 
@@ -131,6 +140,7 @@ fun AppShell(vm: AppViewModel) {
                 .navigationBarsPadding()
                 .padding(end = 16.dp, bottom = 24.dp),
         )
+    }
     }
 }
 

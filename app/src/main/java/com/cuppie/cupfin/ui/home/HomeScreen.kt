@@ -5,18 +5,29 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.ui.shell.pagePadding
-import com.cuppie.cupfin.ui.theme.cupText
 
+/** Главная, in the user's order (HANDOFF §8): total and budget → category ring → bars → last transaction. */
 @Composable
 fun HomeScreen(vm: AppViewModel, list: LazyListState) {
+    val stats by vm.home.collectAsStateWithLifecycle()
+    val limits by vm.store.limits.collectAsStateWithLifecycle()
+    val s = stats ?: return
+
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pagePadding()) {
         item(key = "header") { Spacer(Modifier.height(48.dp)) }
-        item { Text("Главная", style = cupText(28, 800)) }
+        item(key = "total") { TotalBlock(s, monthlyBudget = limits.sum()) }
+        s.last?.let { last ->
+            item(key = "last") {
+                Spacer(Modifier.height(10.dp))
+                LastTransactionCard(last)
+            }
+        }
     }
 }

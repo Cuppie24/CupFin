@@ -5,13 +5,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import java.time.LocalDate
+import java.time.LocalTime
 
 /**
  * The single source of truth (HANDOFF §13): one transaction list, newest first, plus subscriptions
  * and limits. In memory for now; persistence comes in a later step.
  */
-class FinanceStore(today: LocalDate) {
-    private val _transactions = MutableStateFlow(SampleData.transactions(today))
+class FinanceStore(today: LocalDate, now: LocalTime = LocalTime.now()) {
+    // Demo entries later today than "now" would be in the future: drop them.
+    private val _transactions = MutableStateFlow(
+        SampleData.transactions(today).filterNot { it.date == today && it.time > now },
+    )
     val transactions: StateFlow<List<Transaction>> = _transactions.asStateFlow()
 
     private val _subscriptions = MutableStateFlow(SampleData.subscriptions())
