@@ -73,6 +73,9 @@ import com.cuppie.cupfin.ui.history.HistoryFilterPanel
 import com.cuppie.cupfin.ui.history.HistoryScreen
 import com.cuppie.cupfin.ui.home.HomeScreen
 import com.cuppie.cupfin.ui.subscriptions.SubscriptionsScreen
+import com.cuppie.cupfin.ui.settings.LimitsScreen
+import com.cuppie.cupfin.ui.settings.SettingsScreen
+import com.cuppie.cupfin.ui.settings.SlidePage
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.Springs
@@ -115,6 +118,8 @@ fun AppShell(vm: AppViewModel) {
     val scope = rememberCoroutineScope()
     var periodOpen by rememberSaveable { mutableStateOf(false) }
     var filterOpen by rememberSaveable { mutableStateOf(false) }
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    var limitsOpen by rememberSaveable { mutableStateOf(false) }
     val form = vm.form
     val formMotion = rememberFormMotion(form.open)
     val formActive by remember { derivedStateOf { form.open || formMotion.active } }
@@ -148,24 +153,37 @@ fun AppShell(vm: AppViewModel) {
             periodLabel = periodLabel(period, vm.today),
             showPeriod = tab != Tab.Subscriptions,
             periodOpen = periodOpen,
-            settingsOpen = false,
+            settingsOpen = settingsOpen,
             onPeriodClick = {
                 // The panel is anchored to the top of the screen, so bring the page back to its start first.
                 scope.launch { lists[tab.ordinal].scrollToItem(0) }
                 periodOpen = true
             },
-            onSettingsClick = {},
+            onSettingsClick = {
+                periodOpen = false
+                settingsOpen = true
+            },
             modifier = Modifier
                 .statusBarsPadding()
                 .padding(horizontal = 16.dp)
                 .graphicsLayer { translationY = -headerY.value },
         )
 
+        // Настройки and Месячные лимиты cover the tabs; the bottom bar stays on top (HANDOFF §12).
+        SlidePage(open = settingsOpen, onClose = { settingsOpen = false }) {
+            SettingsScreen(vm, onBack = { settingsOpen = false }, onLimits = { limitsOpen = true })
+        }
+        SlidePage(open = limitsOpen, onClose = { limitsOpen = false }) {
+            LimitsScreen(vm, onBack = { limitsOpen = false })
+        }
+
         TabPill(
             selected = tab,
             onSelect = {
                 periodOpen = false
                 filterOpen = false
+                settingsOpen = false
+                limitsOpen = false
                 vm.selectTab(it)
             },
             modifier = Modifier

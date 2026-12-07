@@ -16,6 +16,7 @@ import com.cuppie.cupfin.domain.filterHistory
 import com.cuppie.cupfin.domain.Period
 import com.cuppie.cupfin.domain.defaultPeriod
 import com.cuppie.cupfin.domain.homeStats
+import com.cuppie.cupfin.domain.monthSpending
 import com.cuppie.cupfin.domain.periodShortcuts
 import com.cuppie.cupfin.domain.range
 import com.cuppie.cupfin.data.Transaction
@@ -38,6 +39,8 @@ import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 
 enum class Tab { Home, History, Subscriptions }
+
+const val LIMIT_STEP = 50_000L
 
 class AppViewModel : ViewModel() {
     val today: LocalDate = LocalDate.now()
@@ -87,6 +90,22 @@ class AppViewModel : ViewModel() {
             val r = p.range(today)
             list.sumOf { if (it.direction == Direction.Out && it.date in r) it.amount else 0L }
         }
+    }
+
+    /** This month's spending per ring slot, for Месячные лимиты (HANDOFF §12). */
+    val monthSlots: StateFlow<List<Long>?> = store.transactions
+        .map { monthSpending(it, today).slots }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Notification switches: they keep their state; the notifications themselves are not built yet. */
+    var remindEvening by mutableStateOf(true)
+    var warnLimit by mutableStateOf(true)
+
+    /** Steps a slot's limit by [delta], never below [LIMIT_STEP]. */
+    fun changeLimit(slot: Int, delta: Long) {
+        val cur = store.limits.value[slot]
+        store.setLimit(slot, (cur + delta).coerceAtLeast(LIMIT_STEP))
     }
 
     val form = AddFormState(today)

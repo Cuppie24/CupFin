@@ -54,6 +54,7 @@ object Glyphs {
     const val History = "M12 7v5l3 2M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3 4v4h4"
     const val Subscriptions = "M5 10h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM6 6.5h12M8.5 3h7"
     const val Plus = "M12 5v14M5 12h14"
+    const val Minus = "M5 12h14"
     const val ChevronDown = "M6 9l6 6 6-6"
     const val ChevronRight = "M9 5l7 7-7 7"
     const val ChevronLeft = "M15 5l-7 7 7 7"
