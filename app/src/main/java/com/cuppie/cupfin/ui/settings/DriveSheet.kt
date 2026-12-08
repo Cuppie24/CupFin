@@ -1,6 +1,5 @@
 package com.cuppie.cupfin.ui.settings
 
-import android.app.Activity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -65,7 +64,7 @@ fun DriveSheet(open: Boolean, drive: DriveBackup, today: LocalDate, onDismiss: (
     val activity = LocalActivity.current ?: return
     val scope = rememberCoroutineScope()
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
-        scope.launch { drive.onConsent(activity, if (r.resultCode == Activity.RESULT_OK) r.data else null) }
+        scope.launch { drive.onConsent(activity, r.data) }
     }
     LaunchedEffect(open) { if (open) drive.refresh() }
 

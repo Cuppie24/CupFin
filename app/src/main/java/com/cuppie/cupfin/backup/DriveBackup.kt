@@ -14,6 +14,7 @@ import com.cuppie.cupfin.CupFinApp
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Task
 import kotlinx.coroutines.Dispatchers
@@ -80,7 +81,10 @@ class DriveBackup(private val app: CupFinApp) {
         }
     }
 
-    /** Step 2: the consent screen's answer (null data = the user backed out). */
+    /**
+     * Step 2: the consent screen's answer. A failed sign-in also comes back as "cancelled", with the reason
+     * inside [data], so the data is read whatever the result code; only no data at all means the user backed out.
+     */
     suspend fun onConsent(activity: Activity, data: Intent?) {
         if (data == null) {
             busy = null
@@ -88,6 +92,9 @@ class DriveBackup(private val app: CupFinApp) {
         }
         try {
             finishConnect(Identity.getAuthorizationClient(activity).getAuthorizationResultFromIntent(data))
+        } catch (e: com.google.android.gms.common.api.ApiException) {
+            android.util.Log.w("CupFinDrive", "authorization failed: ${e.statusCode} ${e.message}")
+            if (e.statusCode == CommonStatusCodes.CANCELED) busy = null else fail(e)
         } catch (e: Exception) {
             fail(e)
         }
@@ -273,6 +280,8 @@ class DriveBackup(private val app: CupFinApp) {
             e is DriveError && (e.code == 401 || e.code == 403) -> "Google Drive не дал доступ. Подключите его ещё раз."
             e is DriveError -> "Google Drive ответил ошибкой ${e.code}. Попробуйте позже."
             e is java.io.IOException -> "Нет связи с Google Drive. Проверьте интернет."
+            e is com.google.android.gms.common.api.ApiException && e.statusCode == CommonStatusCodes.DEVELOPER_ERROR ->
+                "Google не узнал приложение (код 10): в Google Cloud нет Android-клиента для этой подписи."
             e is com.google.android.gms.common.api.ApiException -> "Не удалось войти в Google (код ${e.statusCode})."
             else -> e.message ?: "Что-то пошло не так"
         }
