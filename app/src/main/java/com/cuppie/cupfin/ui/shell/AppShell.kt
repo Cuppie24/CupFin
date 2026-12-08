@@ -66,6 +66,8 @@ import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.ui.Tab
 import com.cuppie.cupfin.ui.history.FilterDraft
 import com.cuppie.cupfin.ui.history.HistoryFilterSheet
+import com.cuppie.cupfin.ui.history.TransactionSheet
+import com.cuppie.cupfin.ui.add.ConfirmDialog
 import com.cuppie.cupfin.ui.history.HistoryScreen
 import com.cuppie.cupfin.ui.home.HomeScreen
 import com.cuppie.cupfin.ui.subscriptions.SubscriptionsScreen
@@ -284,8 +286,26 @@ fun AppShell(vm: AppViewModel) {
             filter.close()
         })
 
+        // Under the form: "Изменить" grows the form over it, and it is still there when the form closes.
+        TransactionSheet(
+            open = vm.detailsId != null,
+            t = vm.detailsShown,
+            today = vm.today,
+            onDismiss = vm::closeDetails,
+            onDelete = { vm.confirmTxDelete = true },
+            onEdit = form::showEditTransaction,
+        )
+
         AddFormHost(form, formMotion, vm.today, onSave = vm::saveForm, modifier = Modifier.zIndex(2f))
         DeleteConfirm(form, onConfirm = vm::deleteEditedSubscription, modifier = Modifier.zIndex(4f))
+        ConfirmDialog(
+            open = vm.confirmTxDelete,
+            title = "Удалить операцию?",
+            pane = "Удаление операции",
+            onCancel = { vm.confirmTxDelete = false },
+            onConfirm = vm::deleteDetails,
+            modifier = Modifier.zIndex(4f),
+        )
     }
     }
 }

@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.add
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -36,35 +37,44 @@ import com.cuppie.cupfin.ui.theme.cupText
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
-/**
- * Delete confirmation for a subscription (HANDOFF §11.3, the user's exact wording). The dialog
- * grows slightly on the fast spatial spring while the page behind darkens to 50 %.
- */
+/** Delete confirmation for the subscription open in the form (HANDOFF §11.3, the user's exact wording). */
 @Composable
 fun DeleteConfirm(form: AddFormState, onConfirm: () -> Unit, modifier: Modifier = Modifier) {
+    // Keep the name while the dialog fades out after the subscription is gone.
+    val name = remember { arrayOf("") }
+    form.editing?.name?.let { name[0] = it }
+    ConfirmDialog(form.confirmDelete, "Удалить «${name[0]}»?", "Удаление подписки", form::cancelDelete, onConfirm, modifier)
+}
+
+/**
+ * A delete confirmation: the dialog grows slightly on the fast spatial spring while the page behind
+ * darkens to 50 %. A tap outside or back cancels.
+ */
+@Composable
+fun ConfirmDialog(open: Boolean, title: String, pane: String, onCancel: () -> Unit, onConfirm: () -> Unit, modifier: Modifier = Modifier) {
     val pop = remember { Animatable(0f) }
     val fade = remember { Animatable(0f) }
     val fast = Springs.spatialFast<Float>()
     val effects = Springs.effects<Float>()
-    LaunchedEffect(form.confirmDelete) {
-        val target = if (form.confirmDelete) 1f else 0f
+    LaunchedEffect(open) {
+        val target = if (open) 1f else 0f
         coroutineScope {
             launch { pop.animateTo(target, fast) }
             fade.animateTo(target, effects)
         }
     }
+    BackHandler(open, onCancel)
     val active by remember { derivedStateOf { fade.value > 0.01f } }
-    if (!form.confirmDelete && !active) return
-    // Keep the name while the dialog fades out after the subscription is gone.
-    val name = remember { arrayOf("") }
-    form.editing?.name?.let { name[0] = it }
+    if (!open && !active) return
+    val shownTitle = remember { arrayOf(title) }
+    if (open) shownTitle[0] = title
 
     Box(modifier.fillMaxSize()) {
         Box(
             Modifier
                 .fillMaxSize()
                 .drawBehind { drawRect(CupFinColors.Accent, alpha = 0.5f * fade.value.coerceIn(0f, 1f)) }
-                .then(if (form.confirmDelete) Modifier.pointerInput(Unit) { detectTapGestures { form.cancelDelete() } } else Modifier),
+                .then(if (open) Modifier.pointerInput(Unit) { detectTapGestures { onCancel() } } else Modifier),
         )
         Column(
             Modifier
@@ -78,14 +88,14 @@ fun DeleteConfirm(form: AddFormState, onConfirm: () -> Unit, modifier: Modifier 
                 }
                 .background(CupFinColors.Card, RoundedCornerShape(32.dp))
                 .pointerInput(Unit) { detectTapGestures { } }
-                .semantics { paneTitle = "Удаление подписки" }
+                .semantics { paneTitle = pane }
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Удалить «${name[0]}»?", style = cupText(22, 800, letterSpacingPx = -0.4f))
+            Text(shownTitle[0], style = cupText(22, 800, letterSpacingPx = -0.4f))
             Text("Это действие нельзя отменить.", style = cupText(15, 600, lineHeight = 21), color = CupFinColors.TextTertiary)
             Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DialogButton("Отмена", CupFinColors.Tonal, CupFinColors.Accent, form::cancelDelete, Modifier.weight(1f))
+                DialogButton("Отмена", CupFinColors.Tonal, CupFinColors.Accent, onCancel, Modifier.weight(1f))
                 DialogButton("Удалить", CupFinColors.Destructive, Color.White, onConfirm, Modifier.weight(1f))
             }
         }

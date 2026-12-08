@@ -138,7 +138,7 @@ fun AddFormHost(form: AddFormState, motion: FormMotion, today: LocalDate, onSave
     val spatial = Springs.spatial<Float>()
     LaunchedEffect(form.open) { if (form.open) back.snapTo(0f) else back.animateTo(0f, spatial) }
     if (!form.open && !active) return
-    val layered = form.dateOpen || form.sheetOpen
+    val layered = form.dateOpen || form.sheetOpen || form.noteOpen
     BackGesture(enabled = form.open && !layered, progress = back, onBack = form::back)
     // The calendar or the category sheet closes on release, without a gesture preview.
     BackHandler(enabled = form.open && layered, onBack = form::back)
@@ -159,7 +159,7 @@ fun AddFormHost(form: AddFormState, motion: FormMotion, today: LocalDate, onSave
                     val ft = o?.top ?: (size.height - navBottom - 96.dp.toPx())
                     val fr = o?.right ?: (size.width - 16.dp.toPx())
                     val fb = o?.bottom ?: (size.height - navBottom - 24.dp.toPx())
-                    val r0 = if (o == null) 24f else 22f
+                    val r0 = if (o == null) 24f else if (form.originDark) 26f else 22f
                     val rect = RoundRect(
                         left = fl * (1f - f),
                         top = ft * (1f - f),
@@ -177,7 +177,7 @@ fun AddFormHost(form: AddFormState, motion: FormMotion, today: LocalDate, onSave
                     alpha = if (o == null) 1f else (motion.fade.value * 6f).coerceIn(0f, 1f)
                 }
                 .drawBehind {
-                    val from = if (form.origin == null) CupFinColors.Accent else CupFinColors.Card
+                    val from = if (form.origin == null || form.originDark) CupFinColors.Accent else CupFinColors.Card
                     drawRect(lerp(from, CupFinColors.Page, (motion.fade.value * 1.6f).coerceIn(0f, 1f)))
                 }
                 // Open: swallow stray taps. Closing: nothing inside reacts any more.
@@ -235,10 +235,11 @@ private fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Unit
                 modifier = Modifier.padding(start = 20.dp, top = 20.dp),
             )
             QuickTileGrid(form, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
-            // The keypad sits just above Сохранить; on tall screens its keys grow (70 dp in the
-            // prototype's 844 dp frame) instead of leaving a hole above it.
+            if (!sub) CommentRow(form, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
+            // The keypad sits just above Сохранить; on tall screens its keys grow (58 dp under the
+            // comment line in the prototype's 844 dp frame) instead of leaving a hole above it.
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp), contentAlignment = Alignment.BottomCenter) {
-                val keyHeight = ((maxHeight - 30.dp) / 4).coerceIn(62.dp, 80.dp)
+                val keyHeight = ((maxHeight - 30.dp) / 4).coerceIn(52.dp, 80.dp)
                 Keypad(keyHeight, onKey = form::type, onDelete = { form.backspace() }, modifier = Modifier.padding(horizontal = 16.dp))
             }
             // Room for Сохранить: 28 dp gap, the 72 dp button, 24 dp to the edge.
@@ -268,6 +269,7 @@ private fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Unit
             label = if (sub) subDayLabel(form.subDay, today) else formDateLabel(form.date, today),
             top = top + if (sub) 50.dp else 2.dp,
         )
+        if (!sub) NoteOverlay(form, top = top + 188.dp)
     }
 }
 

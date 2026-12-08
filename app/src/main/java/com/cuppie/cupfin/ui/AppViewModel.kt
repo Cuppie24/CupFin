@@ -156,8 +156,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         list.firstOrNull { it.id == id }?.let { if (it != detailsShown) detailsShown = it } ?: run { detailsId = null }
     }
 
+    /** "Удалить операцию?" over the details sheet. */
+    var confirmTxDelete by mutableStateOf(false)
+
     /** Confirmed delete from the details sheet: the sheet closes and every screen recomputes. */
     fun deleteDetails() {
+        confirmTxDelete = false
         val id = detailsId ?: return
         detailsId = null
         store.deleteTransaction(id)

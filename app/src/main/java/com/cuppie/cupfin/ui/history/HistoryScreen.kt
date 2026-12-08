@@ -76,8 +76,8 @@ import com.cuppie.cupfin.ui.theme.cupText
 private const val PAGE = 40
 
 /**
- * История (HANDOFF §10): search + one filter button, a summary line of active filters, then the
- * filtered history grouped by day with each day's net. Rows are read-only. Only the first 40 rows
+ * История (HANDOFF §10): search + one filter button, chips of the active filters, then the
+ * filtered history grouped by day with each day's net. A row opens its details sheet. Only the first 40 rows
  * are listed, then "Показать ещё" adds 40 more.
  */
 @Composable
@@ -106,7 +106,7 @@ fun HistoryScreen(vm: AppViewModel, list: LazyListState, onOpenFilter: () -> Uni
                     DayHeader(dayHeader(t.date, vm.today), netLabel(r.dayNet[t.date] ?: 0L))
                 }
             }
-            item(key = t.id, contentType = "row") { HistoryRow(t, first, last) }
+            item(key = t.id, contentType = "row") { HistoryRow(t, first, last) { vm.openDetails(t) } }
         }
 
         if (r.list.size > n) {
@@ -275,7 +275,7 @@ private fun DayHeader(label: String, net: String) {
 
 /** 64 dp white row; a day's rows form one card with 28 dp outer corners. */
 @Composable
-private fun HistoryRow(t: Transaction, first: Boolean, last: Boolean) {
+private fun HistoryRow(t: Transaction, first: Boolean, last: Boolean, onClick: () -> Unit) {
     val top = if (first) 28.dp else 0.dp
     val bottom = if (last) 28.dp else 0.dp
     TransactionContent(
@@ -284,6 +284,8 @@ private fun HistoryRow(t: Transaction, first: Boolean, last: Boolean) {
             .fillMaxWidth()
             .height(64.dp)
             .background(CupFinColors.Card, RoundedCornerShape(top, top, bottom, bottom))
+            .clip(RoundedCornerShape(top, top, bottom, bottom))
+            .clickable(onClick = onClick)
             .padding(horizontal = 18.dp),
     )
 }
