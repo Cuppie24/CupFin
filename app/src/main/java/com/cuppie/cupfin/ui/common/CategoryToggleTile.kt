@@ -4,6 +4,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.semantics.selected
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -46,6 +48,7 @@ fun CategoryToggleTile(
     radiusOn: Float = 32f,
     role: Role = Role.Checkbox,
     iconColor: Color = CupFinColors.Accent,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val shape by animateFloatAsState(if (selected) 1f else 0f, Springs.spatialFast(), label = "tileShape")
     val colour by animateFloatAsState(if (selected) 1f else 0f, Springs.effects(), label = "tileColour")
@@ -56,7 +59,16 @@ fun CategoryToggleTile(
     Box(
         modifier
             .height(80.dp)
-            .toggleable(value = selected, onValueChange = { onClick() }, role = role, interactionSource = null, indication = null)
+            .then(
+                if (onLongClick == null) {
+                    Modifier.toggleable(value = selected, onValueChange = { onClick() }, role = role, interactionSource = null, indication = null)
+                } else {
+                    // A long press opens the quick-tile editor (HANDOFF §9).
+                    Modifier
+                        .combinedClickable(interactionSource = null, indication = null, role = role, onLongClick = onLongClick, onClick = onClick)
+                        .semantics { this.selected = selected }
+                },
+            )
             .semantics { contentDescription = name }
             .drawWithCache {
                 val label = measurer.measure(

@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -138,7 +140,7 @@ fun AddFormHost(form: AddFormState, motion: FormMotion, today: LocalDate, onSave
     val spatial = Springs.spatial<Float>()
     LaunchedEffect(form.open) { if (form.open) back.snapTo(0f) else back.animateTo(0f, spatial) }
     if (!form.open && !active) return
-    val layered = form.dateOpen || form.sheetOpen || form.noteOpen
+    val layered = form.dateOpen || form.sheetOpen || form.noteOpen || form.editTiles
     BackGesture(enabled = form.open && !layered, progress = back, onBack = form::back)
     // The calendar or the category sheet closes on release, without a gesture preview.
     BackHandler(enabled = form.open && layered, onBack = form::back)
@@ -204,9 +206,10 @@ private fun Modifier.blockTouches() = pointerInput(Unit) {
 @Composable
 private fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Unit) {
     val sheet = remember { SheetMotion() }
+    val tileEdit = remember { TileEditMotion() }
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val sub = form.mode == FormMode.Subscription
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().onPlaced { tileEdit.root = it }) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(top = 2.dp)) {
             if (sub) {
                 // Subscription mode (HANDOFF §11.3): a hero title, and a name field where the switch was;
@@ -234,7 +237,14 @@ private fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Unit
                 color = CupFinColors.TextSecondary,
                 modifier = Modifier.padding(start = 20.dp, top = 20.dp),
             )
-            QuickTileGrid(form, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
+            QuickTileGrid(
+                form,
+                Modifier
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp)
+                    .onPlaced { tileEdit.grid = it }
+                    // The editor draws these tiles itself while it is up.
+                    .graphicsLayer { alpha = if (tileEdit.visible) 0f else 1f },
+            )
             if (!sub) CommentRow(form, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
             // The keypad sits just above Сохранить; on tall screens its keys grow (58 dp under the
             // comment line in the prototype's 844 dp frame) instead of leaving a hole above it.
@@ -270,6 +280,7 @@ private fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Unit
             top = top + if (sub) 50.dp else 2.dp,
         )
         if (!sub) NoteOverlay(form, top = top + 188.dp)
+        QuickTileEditor(form, tileEdit, top, Modifier.zIndex(2f))
     }
 }
 
@@ -336,9 +347,10 @@ private fun QuickTileGrid(form: AddFormState, modifier: Modifier = Modifier) {
                             CategoryToggleTile(
                                 cat.name, cat.icon, cat.id == form.category, { form.pick(cat.id) },
                                 Modifier.weight(1f), radiusOn = 34f, role = Role.RadioButton, iconColor = cat.tint,
+                                onLongClick = form::openTileEditor,
                             )
                         }
-                        i == QuickTilesModel.QUICK_SLOTS -> MoreTile(form.moreCount, form::openSheet, Modifier.weight(1f))
+                        i == QuickTilesModel.QUICK_SLOTS -> MoreTile(form.moreCount, form::openSheet, form::openTileEditor, Modifier.weight(1f))
                         else -> Spacer(Modifier.weight(1f))
                     }
                 }
@@ -348,7 +360,7 @@ private fun QuickTileGrid(form: AddFormState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun MoreTile(count: Int, onClick: () -> Unit, modifier: Modifier) {
+private fun MoreTile(count: Int, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier) {
     Column(
         modifier
             .height(80.dp)
@@ -363,7 +375,8 @@ private fun MoreTile(count: Int, onClick: () -> Unit, modifier: Modifier) {
                     style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
                 )
             }
-            .clickable(role = Role.Button, onClick = onClick)
+            // A long press opens the editor too: with nothing pinned it is the only way in.
+            .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick)
             .semantics { contentDescription = "Ещё $count категорий" },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
