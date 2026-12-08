@@ -259,7 +259,9 @@ fun AppShell(vm: AppViewModel) {
                 .padding(end = 16.dp, bottom = 24.dp)
                 // Above the form while it is up; otherwise under the overlays' scrim.
                 .zIndex(if (formActive) 3f else 0f),
-            dim = { if (formActive) 0.4f * detailsMotion.progress * (1f - formMotion.fade.value.coerceIn(0f, 1f)) else 0f },
+            // Over the details sheet the X belongs to the form: it fades with the form, so dropping under
+            // the sheet when the form is gone changes nothing on screen.
+            alpha = { if (formActive) 1f - detailsMotion.progress * (1f - formMotion.fade.value.coerceIn(0f, 1f)) else 1f },
         )
 
         DropdownOverlay(
@@ -319,12 +321,13 @@ fun AppShell(vm: AppViewModel) {
  * and rotates 45° into the form's X (HANDOFF §9); all of that is drawn from the form's motion.
  */
 @Composable
-fun AddButton(motion: FormMotion, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, dim: () -> Float = { 0f }) {
+fun AddButton(motion: FormMotion, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, alpha: () -> Float = { 1f }) {
     val shape = RoundedCornerShape(24.dp)
     val painter = rememberVectorPainter(PathIcons.vector(Glyphs.Plus, 2.6f))
     Box(
         modifier
             .size(72.dp)
+            .graphicsLayer { this.alpha = alpha() }
             .shadow(12.dp, shape, ambientColor = CupFinColors.Accent, spotColor = CupFinColors.Accent)
             .clip(shape)
             .clickable(role = Role.Button, onClick = onClick)
@@ -338,10 +341,6 @@ fun AddButton(motion: FormMotion, label: String, onClick: () -> Unit, modifier: 
                         with(painter) { draw(Size(icon, icon), colorFilter = ColorFilter.tint(lerp(Color.White, CupFinColors.Accent, ff))) }
                     }
                 }
-                // The scrim of a sheet under the form, faded in as the form closes, so dropping below that
-                // sheet at the end changes nothing on screen.
-                val d = dim()
-                if (d > 0f) drawRect(CupFinColors.Accent, alpha = d)
             },
     )
 }
