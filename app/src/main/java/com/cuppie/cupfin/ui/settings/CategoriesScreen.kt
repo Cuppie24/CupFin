@@ -1,7 +1,7 @@
 package com.cuppie.cupfin.ui.settings
 
 import com.cuppie.cupfin.ui.layer.PageTitle
-import com.cuppie.cupfin.ui.layer.RoundIconButton
+import com.cuppie.cupfin.ui.components.RoundIconButton
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

@@ -68,7 +68,7 @@ import com.cuppie.cupfin.ui.Tab
 import com.cuppie.cupfin.ui.history.FilterDraft
 import com.cuppie.cupfin.ui.history.HistoryFilterSheet
 import com.cuppie.cupfin.ui.history.TransactionSheet
-import com.cuppie.cupfin.ui.add.ConfirmDialog
+import com.cuppie.cupfin.ui.layer.ConfirmDialog
 import com.cuppie.cupfin.ui.history.HistoryScreen
 import com.cuppie.cupfin.ui.home.HomeScreen
 import com.cuppie.cupfin.ui.subscriptions.SubscriptionsScreen

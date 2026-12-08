@@ -42,6 +42,7 @@ import com.cuppie.cupfin.ui.shell.BACK_SHRINK
 import com.cuppie.cupfin.ui.shell.BackCorner
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
+import com.cuppie.cupfin.ui.components.RoundIconButton
 import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
@@ -160,16 +161,3 @@ fun PageTitle(title: String, backLabel: String, onBack: (() -> Unit)?, trailing:
     }
 }
 
-/** 48 dp grey circle with an icon (back, "+"). */
-@Composable
-fun RoundIconButton(glyph: String, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .size(48.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(CupFinColors.Tonal)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
-    ) { PathIcon(glyph, size = 22.dp, strokeWidth = 2.6f) }
-}
