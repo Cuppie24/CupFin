@@ -42,72 +42,73 @@ button{font-family:inherit;cursor:pointer}
     <div style="display: flex; flex-direction: column; gap: 16px">
     <div style="position: relative; width: 260px; height: 260px; align-self: center">
       <svg role="img" aria-label="Доли категорий в расходах за месяц" width="260" height="260" viewBox="0 0 260 260" style="overflow: visible; opacity: {{ringOp}}">
-        <circle cx="{{g6.x}}" cy="{{g6.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g6.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g6.d}}" fill="none" stroke="#6a4ce2" stroke-width="28"></path><circle onClick="{{ g6.open }}" style="cursor: pointer" cx="{{g6.x}}" cy="{{g6.y}}" r="14" fill="#6a4ce2"></circle>
-        <circle cx="{{g5.x}}" cy="{{g5.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g5.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g5.d}}" fill="none" stroke="#008a17" stroke-width="28"></path><circle onClick="{{ g5.open }}" style="cursor: pointer" cx="{{g5.x}}" cy="{{g5.y}}" r="14" fill="#008a17"></circle>
-        <circle cx="{{g4.x}}" cy="{{g4.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g4.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g4.d}}" fill="none" stroke="#ee7fac" stroke-width="28"></path><circle onClick="{{ g4.open }}" style="cursor: pointer" cx="{{g4.x}}" cy="{{g4.y}}" r="14" fill="#ee7fac"></circle>
-        <circle cx="{{g3.x}}" cy="{{g3.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g3.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g3.d}}" fill="none" stroke="#f2a600" stroke-width="28"></path><circle onClick="{{ g3.open }}" style="cursor: pointer" cx="{{g3.x}}" cy="{{g3.y}}" r="14" fill="#f2a600"></circle>
-        <circle cx="{{g2.x}}" cy="{{g2.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g2.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g2.d}}" fill="none" stroke="#00b894" stroke-width="28"></path><circle onClick="{{ g2.open }}" style="cursor: pointer" cx="{{g2.x}}" cy="{{g2.y}}" r="14" fill="#00b894"></circle>
-        <circle cx="{{g1.x}}" cy="{{g1.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g1.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g1.d}}" fill="none" stroke="#f47230" stroke-width="28"></path><circle onClick="{{ g1.open }}" style="cursor: pointer" cx="{{g1.x}}" cy="{{g1.y}}" r="14" fill="#f47230"></circle>
-        <circle cx="{{g0.x}}" cy="{{g0.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g0.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g0.d}}" fill="none" stroke="#257de0" stroke-width="28"></path><circle onClick="{{ g0.open }}" style="cursor: pointer" cx="{{g0.x}}" cy="{{g0.y}}" r="14" fill="#257de0"></circle>
-        <path d="{{capW}}" fill="#ffffff" opacity="{{capOp}}" style="pointer-events: none"></path><path onClick="{{ g6.open }}" style="cursor: pointer" d="{{capC}}" fill="#6a4ce2" opacity="{{capOp}}"></path>
-        <circle onClick="{{ g0.open }}" style="cursor: pointer" cx="{{g0.x}}" cy="{{g0.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g0.tr}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g0.icon}}"></path></g>
-        <circle onClick="{{ g1.open }}" style="cursor: pointer" cx="{{g1.x}}" cy="{{g1.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g1.tr}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g1.icon}}"></path></g>
-        <circle onClick="{{ g2.open }}" style="cursor: pointer" cx="{{g2.x}}" cy="{{g2.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g2.tr}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g2.icon}}"></path></g>
-        <circle onClick="{{ g3.open }}" style="cursor: pointer" cx="{{g3.x}}" cy="{{g3.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g3.tr}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g3.icon}}"></path></g>
-        <circle onClick="{{ g4.open }}" style="cursor: pointer" cx="{{g4.x}}" cy="{{g4.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g4.tr}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g4.icon}}"></path></g>
-        <circle onClick="{{ g5.open }}" style="cursor: pointer" cx="{{g5.x}}" cy="{{g5.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g5.tr}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g5.icon}}"></path></g>
-        <circle onClick="{{ g6.open }}" style="cursor: pointer" cx="{{g6.x}}" cy="{{g6.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g6.tr}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g6.icon}}"></path></g>
+        <path onClick="{{ fillOpen }}" style="cursor: pointer; pointer-events: stroke" d="{{ringFill}}" fill="none" stroke="{{fillCol}}" stroke-width="28" opacity="{{fillOp}}"></path>
+        <path d="{{g6.hh}}" fill="#ffffff"></path><circle opacity="{{g6.hop}}" cx="{{g6.x}}" cy="{{g6.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g6.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g6.d}}" fill="none" stroke="{{rc.c6}}" stroke-width="28"></path><circle opacity="{{g6.cop}}" onClick="{{ g6.open }}" style="cursor: pointer" cx="{{g6.x}}" cy="{{g6.y}}" r="14" fill="{{rc.c6}}"></circle>
+        <path d="{{g5.hh}}" fill="#ffffff"></path><circle opacity="{{g5.hop}}" cx="{{g5.x}}" cy="{{g5.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g5.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g5.d}}" fill="none" stroke="{{rc.c5}}" stroke-width="28"></path><circle opacity="{{g5.cop}}" onClick="{{ g5.open }}" style="cursor: pointer" cx="{{g5.x}}" cy="{{g5.y}}" r="14" fill="{{rc.c5}}"></circle>
+        <path d="{{g4.hh}}" fill="#ffffff"></path><circle opacity="{{g4.hop}}" cx="{{g4.x}}" cy="{{g4.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g4.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g4.d}}" fill="none" stroke="{{rc.c4}}" stroke-width="28"></path><circle opacity="{{g4.cop}}" onClick="{{ g4.open }}" style="cursor: pointer" cx="{{g4.x}}" cy="{{g4.y}}" r="14" fill="{{rc.c4}}"></circle>
+        <path d="{{g3.hh}}" fill="#ffffff"></path><circle opacity="{{g3.hop}}" cx="{{g3.x}}" cy="{{g3.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g3.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g3.d}}" fill="none" stroke="{{rc.c3}}" stroke-width="28"></path><circle opacity="{{g3.cop}}" onClick="{{ g3.open }}" style="cursor: pointer" cx="{{g3.x}}" cy="{{g3.y}}" r="14" fill="{{rc.c3}}"></circle>
+        <path d="{{g2.hh}}" fill="#ffffff"></path><circle opacity="{{g2.hop}}" cx="{{g2.x}}" cy="{{g2.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g2.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g2.d}}" fill="none" stroke="{{rc.c2}}" stroke-width="28"></path><circle opacity="{{g2.cop}}" onClick="{{ g2.open }}" style="cursor: pointer" cx="{{g2.x}}" cy="{{g2.y}}" r="14" fill="{{rc.c2}}"></circle>
+        <path d="{{g1.hh}}" fill="#ffffff"></path><circle opacity="{{g1.hop}}" cx="{{g1.x}}" cy="{{g1.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g1.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g1.d}}" fill="none" stroke="{{rc.c1}}" stroke-width="28"></path><circle opacity="{{g1.cop}}" onClick="{{ g1.open }}" style="cursor: pointer" cx="{{g1.x}}" cy="{{g1.y}}" r="14" fill="{{rc.c1}}"></circle>
+        <path d="{{g0.hh}}" fill="#ffffff"></path><circle opacity="{{g0.hop}}" cx="{{g0.x}}" cy="{{g0.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g0.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g0.d}}" fill="none" stroke="{{rc.c0}}" stroke-width="28"></path><circle opacity="{{g0.cop}}" onClick="{{ g0.open }}" style="cursor: pointer" cx="{{g0.x}}" cy="{{g0.y}}" r="14" fill="{{rc.c0}}"></circle>
+        <path d="{{capW}}" fill="#ffffff" opacity="{{capOp}}" style="pointer-events: none"></path><path onClick="{{ capOpen }}" style="cursor: pointer" d="{{capC}}" fill="{{capCol}}" opacity="{{capOp}}"></path>
+        <circle onClick="{{ g0.open }}" style="cursor: pointer; pointer-events: {{g0.ipe}}" opacity="{{g0.iop}}" cx="{{g0.x}}" cy="{{g0.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g0.tr}}" opacity="{{g0.iop}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g0.icon}}"></path></g>
+        <circle onClick="{{ g1.open }}" style="cursor: pointer; pointer-events: {{g1.ipe}}" opacity="{{g1.iop}}" cx="{{g1.x}}" cy="{{g1.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g1.tr}}" opacity="{{g1.iop}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g1.icon}}"></path></g>
+        <circle onClick="{{ g2.open }}" style="cursor: pointer; pointer-events: {{g2.ipe}}" opacity="{{g2.iop}}" cx="{{g2.x}}" cy="{{g2.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g2.tr}}" opacity="{{g2.iop}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g2.icon}}"></path></g>
+        <circle onClick="{{ g3.open }}" style="cursor: pointer; pointer-events: {{g3.ipe}}" opacity="{{g3.iop}}" cx="{{g3.x}}" cy="{{g3.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g3.tr}}" opacity="{{g3.iop}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g3.icon}}"></path></g>
+        <circle onClick="{{ g4.open }}" style="cursor: pointer; pointer-events: {{g4.ipe}}" opacity="{{g4.iop}}" cx="{{g4.x}}" cy="{{g4.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g4.tr}}" opacity="{{g4.iop}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g4.icon}}"></path></g>
+        <circle onClick="{{ g5.open }}" style="cursor: pointer; pointer-events: {{g5.ipe}}" opacity="{{g5.iop}}" cx="{{g5.x}}" cy="{{g5.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g5.tr}}" opacity="{{g5.iop}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g5.icon}}"></path></g>
+        <circle onClick="{{ g6.open }}" style="cursor: pointer; pointer-events: {{g6.ipe}}" opacity="{{g6.iop}}" cx="{{g6.x}}" cy="{{g6.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g6.tr}}" opacity="{{g6.iop}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g6.icon}}"></path></g>
         </svg>
-      <div style="position: absolute; left: {{g0.lx}}; top: {{g0.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g0.pct}}</div>
-      <div style="position: absolute; left: {{g1.lx}}; top: {{g1.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g1.pct}}</div>
-      <div style="position: absolute; left: {{g2.lx}}; top: {{g2.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g2.pct}}</div>
-      <div style="position: absolute; left: {{g3.lx}}; top: {{g3.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g3.pct}}</div>
-      <div style="position: absolute; left: {{g4.lx}}; top: {{g4.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g4.pct}}</div>
-      <div style="position: absolute; left: {{g5.lx}}; top: {{g5.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g5.pct}}</div>
-      <div style="position: absolute; left: {{g6.lx}}; top: {{g6.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g6.pct}}</div>
+      <div style="display: {{g0.pdisp}}; position: absolute; left: {{g0.lx}}; top: {{g0.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g0.pct}}</div>
+      <div style="display: {{g1.pdisp}}; position: absolute; left: {{g1.lx}}; top: {{g1.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g1.pct}}</div>
+      <div style="display: {{g2.pdisp}}; position: absolute; left: {{g2.lx}}; top: {{g2.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g2.pct}}</div>
+      <div style="display: {{g3.pdisp}}; position: absolute; left: {{g3.lx}}; top: {{g3.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g3.pct}}</div>
+      <div style="display: {{g4.pdisp}}; position: absolute; left: {{g4.lx}}; top: {{g4.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g4.pct}}</div>
+      <div style="display: {{g5.pdisp}}; position: absolute; left: {{g5.lx}}; top: {{g5.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g5.pct}}</div>
+      <div style="display: {{g6.pdisp}}; position: absolute; left: {{g6.lx}}; top: {{g6.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g6.pct}}</div>
       <div style="position: absolute; left: 0; top: 106px; width: 260px; text-align: center; font-size: 26px; font-weight: 800; letter-spacing: -0.8px; line-height: 30px; font-variant-numeric: tabular-nums">{{total}}</div>
       <div style="position: absolute; left: 0; top: 136px; width: 260px; text-align: center; font-size: 12px; font-weight: 700; color: #5c5d68">{{unit}}</div>
     </div>
     <div style="display: flex; flex-direction: column">
-      <button onClick="{{ g0.open }}" aria-label="{{g0.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
-        <div style="width: 12px; height: 12px; border-radius: 6px; background: #257de0; flex-shrink: 0"></div>
-        <div style="flex-grow: 1; text-align: left">Продукты</div>
+      <button onClick="{{ g0.open }}" aria-label="{{g0.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: {{g0.disp}}; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: {{rc.c0}}; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; text-align: left">{{g0.name}}</div>
         <div style="color: #5c5d68; white-space: nowrap; font-variant-numeric: tabular-nums">{{g0.amount}}</div>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a9aab5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
       </button>
-      <button onClick="{{ g1.open }}" aria-label="{{g1.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
-        <div style="width: 12px; height: 12px; border-radius: 6px; background: #f47230; flex-shrink: 0"></div>
-        <div style="flex-grow: 1; text-align: left">Транспорт</div>
+      <button onClick="{{ g1.open }}" aria-label="{{g1.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: {{g1.disp}}; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: {{rc.c1}}; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; text-align: left">{{g1.name}}</div>
         <div style="color: #5c5d68; white-space: nowrap; font-variant-numeric: tabular-nums">{{g1.amount}}</div>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a9aab5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
       </button>
-      <button onClick="{{ g2.open }}" aria-label="{{g2.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
-        <div style="width: 12px; height: 12px; border-radius: 6px; background: #00b894; flex-shrink: 0"></div>
-        <div style="flex-grow: 1; text-align: left">Кафе</div>
+      <button onClick="{{ g2.open }}" aria-label="{{g2.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: {{g2.disp}}; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: {{rc.c2}}; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; text-align: left">{{g2.name}}</div>
         <div style="color: #5c5d68; white-space: nowrap; font-variant-numeric: tabular-nums">{{g2.amount}}</div>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a9aab5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
       </button>
-      <button onClick="{{ g3.open }}" aria-label="{{g3.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
-        <div style="width: 12px; height: 12px; border-radius: 6px; background: #f2a600; flex-shrink: 0"></div>
-        <div style="flex-grow: 1; text-align: left">Дом</div>
+      <button onClick="{{ g3.open }}" aria-label="{{g3.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: {{g3.disp}}; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: {{rc.c3}}; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; text-align: left">{{g3.name}}</div>
         <div style="color: #5c5d68; white-space: nowrap; font-variant-numeric: tabular-nums">{{g3.amount}}</div>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a9aab5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
       </button>
-      <button onClick="{{ g4.open }}" aria-label="{{g4.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
-        <div style="width: 12px; height: 12px; border-radius: 6px; background: #ee7fac; flex-shrink: 0"></div>
-        <div style="flex-grow: 1; text-align: left">Связь</div>
+      <button onClick="{{ g4.open }}" aria-label="{{g4.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: {{g4.disp}}; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: {{rc.c4}}; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; text-align: left">{{g4.name}}</div>
         <div style="color: #5c5d68; white-space: nowrap; font-variant-numeric: tabular-nums">{{g4.amount}}</div>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a9aab5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
       </button>
-      <button onClick="{{ g5.open }}" aria-label="{{g5.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
-        <div style="width: 12px; height: 12px; border-radius: 6px; background: #008a17; flex-shrink: 0"></div>
-        <div style="flex-grow: 1; text-align: left">Другое</div>
+      <button onClick="{{ g5.open }}" aria-label="{{g5.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: {{g5.disp}}; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: {{rc.c5}}; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; text-align: left">{{g5.name}}</div>
         <div style="color: #5c5d68; white-space: nowrap; font-variant-numeric: tabular-nums">{{g5.amount}}</div>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a9aab5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
       </button>
-      <button onClick="{{ g6.open }}" aria-label="{{g6.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
-        <div style="width: 12px; height: 12px; border-radius: 6px; background: #6a4ce2; flex-shrink: 0"></div>
-        <div style="flex-grow: 1; text-align: left">Досуг</div>
+      <button onClick="{{ g6.open }}" aria-label="{{g6.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: {{g6.disp}}; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: {{rc.c6}}; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; text-align: left">{{g6.name}}</div>
         <div style="color: #5c5d68; white-space: nowrap; font-variant-numeric: tabular-nums">{{g6.amount}}</div>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a9aab5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
       </button>
@@ -139,13 +140,13 @@ button{font-family:inherit;cursor:pointer}
   <sc-if value="{{ hasLast }}" hint-placeholder-val="{{ true }}">
   <div style="margin-top: 10px; padding: 0 18px; height: 68px; border-radius: 28px; background: #ffffff; display: flex; align-items: center; gap: 14px; transform: scale({{popS}})">
     <div style="width: 42px; height: 42px; border-radius: 14px; background: #e3e2ea; display: flex; align-items: center; justify-content: center">
-      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{lastD}}"></path></svg>
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{lastCol}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{lastD}}"></path></svg>
     </div>
     <div style="flex-grow: 1; display: flex; flex-direction: column">
       <div style="font-size: 16px; font-weight: 700">{{lastTitle}}</div>
       <div style="font-size: 13px; font-weight: 600; color: #5c5d68">{{lastMeta}}</div>
     </div>
-    <div style="font-size: 16px; font-weight: 800">{{lastAmount}}</div>
+    <div style="font-size: 16px; font-weight: 800; color: {{lastAmtC}}">{{lastAmount}}</div>
   </div>
   </sc-if>
 
@@ -164,9 +165,14 @@ button{font-family:inherit;cursor:pointer}
     </button>
   </div>
   <sc-if value="{{ hfHas }}" hint-placeholder-val="{{ false }}">
-    <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-left: 6px">
-      <div style="flex: 1; min-width: 0; font-size: 13px; font-weight: 700; color: #45464f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{hfSummary}}</div>
-      <button onClick="{{ hfClear }}" style="height: 44px; padding: 0 14px; flex-shrink: 0; border: 0; border-radius: 22px; background: transparent; color: #1b1b1f; font-size: 13px; font-weight: 800">Сбросить</button>
+    <div role="group" aria-label="{{hfSummary}}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px">
+      <sc-for list="{{hfChips}}" as="fc" hint-placeholder-count="2">
+        <button onClick="{{ fc.remove }}" aria-label="{{fc.aria}}" style="height: 32px; padding: 0 7px 0 12px; border: 0; border-radius: 16px; background: #1b1b1f; color: #ffffff; font-family: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 4px">
+          {{fc.name}}
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </sc-for>
+      <button onClick="{{ hfClear }}" style="height: 32px; padding: 0 10px; border: 0; border-radius: 16px; background: transparent; color: #1b1b1f; font-family: inherit; font-size: 12px; font-weight: 800">Сбросить</button>
     </div>
   </sc-if>
 
@@ -178,15 +184,15 @@ button{font-family:inherit;cursor:pointer}
       </div>
     </sc-if>
     <sc-if value="{{ h.row }}" hint-placeholder-val="{{ true }}">
-      <div style="height: 64px; box-sizing: border-box; padding: 0 18px; background: #ffffff; border-radius: {{h.r}}; display: flex; align-items: center; gap: 14px">
+      <div role="button" onClick="{{ h.open }}" style="height: 64px; box-sizing: border-box; padding: 0 18px; background: #ffffff; border-radius: {{h.r}}; display: flex; align-items: center; gap: 14px; cursor: pointer">
         <div style="width: 40px; height: 40px; border-radius: 14px; background: #e3e2ea; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{h.d}}"></path></svg>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{h.col}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{h.d}}"></path></svg>
         </div>
         <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
           <div style="font-size: 16px; font-weight: 700; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{h.title}}</div>
-          <div style="font-size: 13px; font-weight: 600; line-height: 18px; color: #5c5d68">{{h.meta}}</div>
+          <div style="font-size: 13px; font-weight: 600; line-height: 18px; color: #5c5d68; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{h.meta}}</div>
         </div>
-        <div style="font-size: 16px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums">{{h.amount}}</div>
+        <div style="font-size: 16px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; color: {{h.amtC}}">{{h.amount}}</div>
       </div>
     </sc-if>
   </sc-for>
@@ -213,7 +219,7 @@ button{font-family:inherit;cursor:pointer}
       <div style="min-height: 72px; box-sizing: border-box; padding: 0 14px 0 6px; display: flex; align-items: center; gap: 6px">
         <button onClick="{{ sr.edit }}" aria-label="{{sr.editAria}}" style="flex-grow: 1; min-width: 0; min-height: 72px; padding: 0 0 0 12px; border: 0; border-radius: 22px; background: transparent; color: #1b1b1f; font-family: inherit; text-align: left; display: flex; align-items: center; gap: 12px; opacity: {{sr.dim}}">
           <div style="width: 40px; height: 40px; border-radius: 14px; background: #e3e2ea; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{sr.d}}"></path></svg>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{sr.col}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{sr.d}}"></path></svg>
           </div>
           <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
             <div style="font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{sr.name}}</div>
@@ -251,19 +257,31 @@ button{font-family:inherit;cursor:pointer}
       </sc-if>
       <sc-if value="{{ oIsCustom }}" hint-placeholder-val="{{ false }}">
         <div style="padding: 16px">
-          <div style="display: flex; align-items: center; gap: 8px; height: 48px">
-            <button onClick="{{ oPrev }}" aria-label="Предыдущий месяц" style="width: 72px; height: 48px; border: 0; border-radius: 24px; background: #f3f3f9; display: flex; align-items: center; justify-content: center; opacity: {{oPrevOp}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
-            <div style="flex: 1; text-align: center; font-size: 16px; font-weight: 800; white-space: nowrap">{{oNavTitle}}</div>
-            <button onClick="{{ oNext }}" aria-label="Следующий месяц" style="width: 72px; height: 48px; border: 0; border-radius: 24px; background: #f3f3f9; display: flex; align-items: center; justify-content: center; opacity: {{oNextOp}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></button>
+          <div onPointerDown="{{ ocDown }}" onPointerMove="{{ ocMove }}" onPointerUp="{{ ocUp }}" onPointerCancel="{{ ocUp }}" style="touch-action: pan-y; display: flex; align-items: center; gap: 8px; height: 28px">
+            <div style="flex: 1; text-align: center; font-size: 16px; font-weight: 800; white-space: nowrap; transform: translateX({{ocX}}); opacity: {{ocOp}}">{{oNavTitle}}</div>
           </div>
           <div style="height: 20px; margin-top: 4px; text-align: center; font-size: 13px; font-weight: 700; color: #5c5d68">{{oHint}}</div>
           <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: 20px; margin-top: 4px; font-size: 12px; font-weight: 700; color: #45464f; text-align: center">
-            <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+            <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span style="color: #cc3d33">Сб</span><span style="color: #cc3d33">Вс</span>
           </div>
-          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; margin-top: 4px">
-            <sc-for list="{{oCal}}" as="dd" hint-placeholder-count="35">
-              <button onClick="{{ dd.pick }}" aria-label="{{dd.aria}}" aria-pressed="{{dd.on}}" aria-disabled="{{dd.off}}" style="height: 44px; padding: 0; box-sizing: border-box; border: {{dd.bd}}; border-radius: {{dd.r}}; background: {{dd.bg}}; color: {{dd.fg}}; opacity: {{dd.op}}; visibility: {{dd.vis}}; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums">{{dd.num}}</button>
-            </sc-for>
+          <div onPointerDown="{{ ocDown }}" onPointerMove="{{ ocMove }}" onPointerUp="{{ ocUp }}" onPointerCancel="{{ ocUp }}" style="height: {{ocGridH}}; margin-top: 4px; overflow: hidden; touch-action: pan-y">
+            <div style="display: flex; align-items: flex-start; width: 300%; transform: translateX({{ocTX}})">
+              <div style="width: 33.3333%; flex: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px">
+                <sc-for list="{{oCalPrev}}" as="dd" hint-placeholder-count="35">
+                  <button onClick="{{ dd.pick }}" aria-label="{{dd.aria}}" aria-pressed="{{dd.on}}" aria-disabled="{{dd.off}}" style="height: 44px; padding: 0; box-sizing: border-box; border: {{dd.bd}}; border-radius: {{dd.r}}; background: {{dd.bg}}; color: {{dd.fg}}; opacity: {{dd.op}}; visibility: {{dd.vis}}; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums">{{dd.num}}</button>
+                </sc-for>
+              </div>
+              <div style="width: 33.3333%; flex: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px">
+                <sc-for list="{{oCal}}" as="dd" hint-placeholder-count="35">
+                  <button onClick="{{ dd.pick }}" aria-label="{{dd.aria}}" aria-pressed="{{dd.on}}" aria-disabled="{{dd.off}}" style="height: 44px; padding: 0; box-sizing: border-box; border: {{dd.bd}}; border-radius: {{dd.r}}; background: {{dd.bg}}; color: {{dd.fg}}; opacity: {{dd.op}}; visibility: {{dd.vis}}; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums">{{dd.num}}</button>
+                </sc-for>
+              </div>
+              <div style="width: 33.3333%; flex: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px">
+                <sc-for list="{{oCalNext}}" as="dd" hint-placeholder-count="35">
+                  <button onClick="{{ dd.pick }}" aria-label="{{dd.aria}}" aria-pressed="{{dd.on}}" aria-disabled="{{dd.off}}" style="height: 44px; padding: 0; box-sizing: border-box; border: {{dd.bd}}; border-radius: {{dd.r}}; background: {{dd.bg}}; color: {{dd.fg}}; opacity: {{dd.op}}; visibility: {{dd.vis}}; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums">{{dd.num}}</button>
+                </sc-for>
+              </div>
+            </div>
           </div>
           <button onClick="{{ oBack }}" style="display: block; width: 100%; height: 44px; margin-top: 8px; border: 0; border-radius: 22px; background: #e3e2ea; color: #1b1b1f; font-size: 15px; font-weight: 700">Назад к списку</button>
         </div>
@@ -271,9 +289,13 @@ button{font-family:inherit;cursor:pointer}
     </div>
   </div>
 
-  <button onClick="{{ hcClose }}" aria-label="Закрыть выбор категорий" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 0; border: 0; background: #1b1b1f; opacity: {{hcScrim}}; cursor: default; z-index: 8; pointer-events: {{hcPE}}"></button>
-  <div style="position: absolute; left: 16px; top: 182px; width: 358px; height: {{hpH}}; overflow: hidden; border-radius: 28px; z-index: 9; pointer-events: {{hcPE}}">
-    <div style="box-sizing: border-box; padding: 16px; border-radius: 28px; background: #ffffff; opacity: {{hpOp}}">
+  <button onClick="{{ hcClose }}" aria-label="Закрыть фильтр" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 0; border: 0; background: #1b1b1f; opacity: {{hcScrim}}; cursor: default; z-index: 8; pointer-events: {{hcPE}}"></button>
+  <div onPointerDown="{{ hsDown }}" onPointerMove="{{ hsMove }}" onPointerUp="{{ hsUp }}" onPointerCancel="{{ hsUp }}" style="position: absolute; left: 0; bottom: 0; width: 390px; height: {{hpH}}; box-sizing: border-box; padding: 20px 16px 24px 16px; overflow: hidden; border-radius: 32px 32px 0 0; background: #ffffff; box-shadow: 0 -8px 32px rgba(27,27,31,0.12); z-index: 9; pointer-events: {{hcPE}}; transform: translateY({{hsY}}); touch-action: none">
+    <div style="margin: -20px -16px 12px -16px; padding: 10px 20px 0 20px; display: flex; flex-direction: column; gap: 12px">
+      <div style="width: 48px; height: 5px; border-radius: 3px; background: #a9aab5; align-self: center"></div>
+      <div style="font-size: 20px; font-weight: 800; letter-spacing: -0.3px; line-height: 28px">Фильтр</div>
+    </div>
+    <div>
       <sc-if value="{{ hpCat }}" hint-placeholder-val="{{ false }}">
       <div style="position: relative; padding: 4px; border-radius: 28px; background: #e3e2ea; display: flex; gap: 4px">
       <div style="position: absolute; left: {{perX}}; top: 4px; width: {{perW}}; height: 44px; border-radius: 22px; background: #1b1b1f"></div>
@@ -281,17 +303,105 @@ button{font-family:inherit;cursor:pointer}
       <button onClick="{{ p.pick }}" aria-pressed="{{p.on}}" style="position: relative; flex: 1; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {{p.fg}}; font-size: 15px; font-weight: 700">{{p.name}}</button>
       </sc-for>
       </div>
-        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px">
-          <sc-for list="{{hCats}}" as="c" hint-placeholder-count="8">
-            <button onClick="{{ c.pick }}" aria-pressed="{{c.on}}" style="height: 80px; padding: 0 2px; border: 0; border-radius: {{c.r}}; background: {{c.bg}}; color: {{c.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
-              <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.d}}"></path></svg>
-              <span style="font-size: 12px; font-weight: 700; line-height: 16px">{{c.name}}</span>
-            </button>
-          </sc-for>
+        <div data-scroll="1" style="margin-top: 12px; height: {{hcArea}}; overflow-x: hidden; overflow-y: auto; scrollbar-width: none">
+          <div style="transform: translateX({{hcSlideX}}); opacity: {{hcSlideOp}}">
+          <sc-if value="{{ hcTopAll }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <button onClick="{{ hcAllT.pick }}" aria-pressed="{{hcAllT.on}}" style="flex: none; box-sizing: border-box; height: 40px; padding: 0 12px 0 10px; border: 0; border-radius: {{hcAllT.r}}; background: {{hcAllT.bg}}; color: {{hcAllT.fg}}; display: flex; align-items: center; justify-content: center; gap: 6px">
+                  <svg aria-hidden="true" style="flex: none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="{{hcAllT.d}}"></path></svg>
+                  <span style="font-size: 13px; font-weight: 700; line-height: 16px; white-space: nowrap">{{hcAllT.name}}</span>
+                </button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ hcHasOut }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top: 8px">
+              <sc-if value="{{ hcHeads }}" hint-placeholder-val="{{ false }}">
+                <div style="height: 28px; margin-bottom: 8px; padding: 0 4px; display: flex; align-items: flex-end; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #5c5d68">Расходы</div>
+              </sc-if>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{hCatsOut}}" as="c" hint-placeholder-count="4">
+                <button onClick="{{ c.pick }}" aria-pressed="{{c.on}}" style="flex: none; box-sizing: border-box; height: 40px; padding: 0 12px 0 10px; border: 0; border-radius: {{c.r}}; background: {{c.bg}}; color: {{c.fg}}; display: flex; align-items: center; justify-content: center; gap: 6px">
+                  <svg aria-hidden="true" style="flex: none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{c.ic}}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.d}}"></path></svg>
+                  <span style="font-size: 13px; font-weight: 700; line-height: 16px; white-space: nowrap">{{c.name}}</span>
+                </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ hcHasIn }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top: 8px">
+              <sc-if value="{{ hcHeads }}" hint-placeholder-val="{{ false }}">
+                <div style="height: 28px; margin-bottom: 8px; padding: 0 4px; display: flex; align-items: flex-end; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #5c5d68">Доходы</div>
+              </sc-if>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{hCatsIn}}" as="c" hint-placeholder-count="4">
+                <button onClick="{{ c.pick }}" aria-pressed="{{c.on}}" style="flex: none; box-sizing: border-box; height: 40px; padding: 0 12px 0 10px; border: 0; border-radius: {{c.r}}; background: {{c.bg}}; color: {{c.fg}}; display: flex; align-items: center; justify-content: center; gap: 6px">
+                  <svg aria-hidden="true" style="flex: none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{c.ic}}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.d}}"></path></svg>
+                  <span style="font-size: 13px; font-weight: 700; line-height: 16px; white-space: nowrap">{{c.name}}</span>
+                </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+          </div>
         </div>
-        <button onClick="{{ hcToggle }}" style="display: block; width: 100%; height: 48px; margin-top: 8px; border: 0; border-radius: 24px; background: #1b1b1f; color: #ffffff; font-size: 15px; font-weight: 700">{{hcDone}}</button>
+        <button onClick="{{ hcApply }}" style="display: block; width: 100%; height: 48px; margin-top: 8px; border: 0; border-radius: 24px; background: #1b1b1f; color: #ffffff; font-size: 15px; font-weight: 700">{{hcDone}}</button>
       </sc-if>
     </div>
+  </div>
+
+  <button onClick="{{ tsClose }}" aria-label="Закрыть" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 0; border: 0; background: #1b1b1f; opacity: {{tsScrim}}; cursor: default; z-index: 8; pointer-events: {{tsPE}}"></button>
+  <div onPointerDown="{{ tsDown }}" onPointerMove="{{ tsMove }}" onPointerUp="{{ tsUp }}" onPointerCancel="{{ tsUp }}" style="position: absolute; left: 0; bottom: 0; width: 390px; box-sizing: border-box; padding: 10px 16px 24px 16px; border-radius: 32px 32px 0 0; background: #ffffff; box-shadow: 0 -8px 32px rgba(27,27,31,0.12); z-index: 9; pointer-events: {{tsPE}}; transform: translateY({{tsY}}); touch-action: none; display: flex; flex-direction: column">
+    <div style="width: 48px; height: 5px; border-radius: 3px; background: #a9aab5; align-self: center"></div>
+    <div style="margin-top: 14px; display: flex; align-items: center; gap: 14px">
+      <div style="width: 52px; height: 52px; border-radius: 18px; background: #e3e2ea; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{tsCol}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{tsD}}"></path></svg>
+      </div>
+      <div style="flex: 1; min-width: 0">
+        <div style="font-size: 20px; font-weight: 800; letter-spacing: -0.3px; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{tsTitle}}</div>
+        <div style="font-size: 14px; font-weight: 600; line-height: 20px; color: #5c5d68">{{tsCat}}</div>
+      </div>
+      <button onClick="{{ tsDel }}" aria-label="Удалить операцию" style="width: 44px; height: 44px; margin-right: -3px; flex-shrink: 0; padding: 0; border: 0; border-radius: 22px; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b3261e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+    </div>
+    <div style="margin-top: 18px; font-size: 44px; font-weight: 800; letter-spacing: -0.04em; line-height: 52px; white-space: nowrap; font-variant-numeric: tabular-nums; color: {{tsAmtC}}">{{tsAmt}} <span style="font-size: 20px; letter-spacing: 0">сум</span></div>
+    <div style="margin-top: 4px; font-size: 15px; font-weight: 600; line-height: 20px; color: #5c5d68">{{tsWhen}}</div>
+    <sc-if value="{{ tsHasNote }}" hint-placeholder-val="{{ true }}">
+    <div style="margin-top: 16px; padding: 14px 16px; border-radius: 20px; background: #f3f3f9">
+      <div style="font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68">Комментарий</div>
+      <div style="margin-top: 2px; font-size: 16px; font-weight: 600; line-height: 22px; color: #1b1b1f; overflow-wrap: anywhere">{{tsNote}}</div>
+    </div>
+    </sc-if>
+    <button onClick="{{ tsEdit }}" style="margin-top: 16px; height: 52px; border: 0; border-radius: 26px; background: #1b1b1f; color: #ffffff; font-size: 16px; font-weight: 700">Изменить</button>
+  </div>
+
+  <button onClick="{{ ceClose }}" aria-label="Закрыть" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 0; border: 0; background: #1b1b1f; opacity: {{ceScrim}}; cursor: default; z-index: 8; pointer-events: {{cePE}}"></button>
+  <div onPointerDown="{{ ceDown }}" onPointerMove="{{ ceMove }}" onPointerUp="{{ ceUp }}" onPointerCancel="{{ ceUp }}" style="position: absolute; left: 0; bottom: 0; width: 390px; box-sizing: border-box; padding: 10px 16px 24px 16px; border-radius: 32px 32px 0 0; background: #ffffff; box-shadow: 0 -8px 32px rgba(27,27,31,0.12); z-index: 9; pointer-events: {{cePE}}; transform: translateY({{ceY}}); touch-action: none; display: flex; flex-direction: column">
+    <div style="width: 48px; height: 5px; border-radius: 3px; background: #a9aab5; align-self: center"></div>
+    <div style="margin-top: 14px; padding: 0 4px; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; line-height: 28px">{{ceTitle}}</div>
+    <sc-if value="{{ ceNew }}" hint-placeholder-val="{{ false }}">
+      <div role="group" aria-label="Тип категории" style="position: relative; margin-top: 12px; height: 48px; border-radius: 24px; background: #e3e2ea">
+        <div style="position: absolute; left: {{ceDirX}}; top: 4px; width: 173px; height: 40px; border-radius: 20px; background: #1b1b1f"></div>
+        <button onClick="{{ ceDirOut }}" aria-pressed="{{ceOutOn}}" style="position: absolute; left: 4px; top: 0; width: 173px; height: 48px; border: 0; border-radius: 24px; background: transparent; color: {{ceOutFg}}; font-size: 15px; font-weight: 700">Расход</button>
+        <button onClick="{{ ceDirIn }}" aria-pressed="{{ceInOn}}" style="position: absolute; left: 181px; top: 0; width: 173px; height: 48px; border: 0; border-radius: 24px; background: transparent; color: {{ceInFg}}; font-size: 15px; font-weight: 700">Доход</button>
+      </div>
+    </sc-if>
+    <div style="margin-top: 12px; height: 56px; box-sizing: border-box; padding: 0 18px 0 8px; border-radius: 28px; background: #e3e2ea; display: flex; align-items: center; gap: 10px">
+      <div style="width: 40px; height: 40px; border-radius: 20px; background: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ceCol}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ceD}}"></path></svg></div>
+      <input aria-label="Название категории" placeholder="Название" maxlength="14" value="{{ceName}}" onChange="{{ onCeName }}" style="flex: 1; min-width: 0; height: 56px; box-sizing: border-box; border: 0; outline: none; background: transparent; padding: 0; font-family: inherit; font-size: 17px; font-weight: 700; color: #1b1b1f; user-select: text">
+    </div>
+    <div style="margin-top: 16px; padding: 0 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #5c5d68">Иконка</div>
+    <div style="margin-top: 8px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{ceIcons}}" as="ic" hint-placeholder-count="24">
+        <button onClick="{{ ic.pick }}" aria-pressed="{{ic.on}}" aria-label="{{ic.aria}}" style="height: 48px; padding: 0; border: 0; border-radius: 16px; background: {{ic.bg}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{ic.fg}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.d}}"></path></svg></button>
+      </sc-for>
+    </div>
+    <div style="margin-top: 16px; padding: 0 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #5c5d68">Цвет</div>
+    <div style="margin-top: 10px; padding: 0 4px; display: flex; justify-content: space-between">
+      <sc-for list="{{ceCols}}" as="cc" hint-placeholder-count="7">
+        <button onClick="{{ cc.pick }}" aria-pressed="{{cc.on}}" aria-label="{{cc.aria}}" style="width: 40px; height: 40px; padding: 0; border: 0; border-radius: 20px; background: {{cc.col}}; box-shadow: {{cc.ring}}"></button>
+      </sc-for>
+    </div>
+    <button onClick="{{ ceSave }}" aria-disabled="{{ceOff}}" style="margin-top: 22px; height: 52px; border: 0; border-radius: 26px; background: #1b1b1f; color: #ffffff; font-size: 16px; font-weight: 700; opacity: {{ceSaveOp}}">Сохранить</button>
   </div>
 
   <div data-hdr="1" style="position: absolute; left: 16px; top: 56px; width: 358px; z-index: 5; opacity: {{hdrOp}}; pointer-events: {{hdrPE}}; transform: translateY({{hdrY}})">
@@ -300,13 +410,13 @@ button{font-family:inherit;cursor:pointer}
       <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{oLabel}}</span>
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; transform: rotate({{oRot}})"><path d="M6 9l6 6 6-6"></path></svg>
     </button>
-    <button onClick="{{ goSettings }}" aria-label="Настройки" aria-expanded="{{menuOpen}}" style="width: 48px; height: 48px; flex-shrink: 0; padding: 0; border: 0; border-radius: 24px; background: #e3e2ea; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{gearRot}})"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
+    <button onClick="{{ goSettings }}" aria-label="Настройки" aria-expanded="{{menuOpen}}" style="opacity: {{gearOp}}; width: 48px; height: 48px; flex-shrink: 0; padding: 0; border: 0; border-radius: 24px; background: #e3e2ea; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{gearRot}})"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
   </div>
   </div>
 
-  <div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; box-sizing: border-box; padding: 56px 16px 120px 16px; overflow-y: auto; scrollbar-width: none; background: #f3f3f9; z-index: 6; opacity: {{setOp}}; transform: translateX({{setX}}); visibility: {{setVis}}">
+  <div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; box-sizing: border-box; padding: 56px 16px 40px 16px; overflow-y: auto; scrollbar-width: none; background: #f3f3f9; z-index: 6; transform: translateX({{setX}}); visibility: {{setVis}}; touch-action: pan-y" onScroll="{{ setScroll }}" onPointerDown="{{ setDown }}" onPointerMove="{{ setMove }}" onPointerUp="{{ setUp }}" onPointerCancel="{{ setUp }}">
     <div style="height: 48px; display: flex; align-items: center; gap: 12px">
-      <button onClick="{{ menuClose }}" aria-label="Назад" style="width: 48px; height: 48px; flex-shrink: 0; border: 0; border-radius: 24px; background: #e3e2ea; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
+      <div style="width: 48px; height: 48px; flex-shrink: 0"></div>
       <div style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px">Настройки</div>
     </div>
     <div style="margin-top: 16px; padding: 18px; border-radius: 28px; background: #ffffff; display: flex; align-items: center; gap: 16px">
@@ -316,6 +426,10 @@ button{font-family:inherit;cursor:pointer}
     <div style="padding: 22px 4px 8px 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #5c5d68">Бюджет</div>
     <button onClick="{{ limOpen }}" style="width: 100%; min-height: 68px; box-sizing: border-box; padding: 12px 18px; border: 0; border-radius: 28px; background: #ffffff; color: #1b1b1f; font-family: inherit; text-align: left; display: flex; align-items: center; gap: 12px">
       <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><div style="font-size: 16px; font-weight: 700">Месячные лимиты</div><div style="font-size: 13px; font-weight: 600; color: #5c5d68">7 категорий · всего {{setBudget}}</div></div>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5c5d68" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
+    </button>
+    <button onClick="{{ catOpen }}" style="width: 100%; min-height: 68px; margin-top: 8px; box-sizing: border-box; padding: 12px 18px; border: 0; border-radius: 28px; background: #ffffff; color: #1b1b1f; font-family: inherit; text-align: left; display: flex; align-items: center; gap: 12px">
+      <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><div style="font-size: 16px; font-weight: 700">Категории</div><div style="font-size: 13px; font-weight: 600; color: #5c5d68">{{catSub}}</div></div>
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5c5d68" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
     </button>
     <div style="padding: 22px 4px 8px 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #5c5d68">Уведомления</div>
@@ -347,9 +461,13 @@ button{font-family:inherit;cursor:pointer}
     </div>
   </div>
 
-  <div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; box-sizing: border-box; padding: 56px 16px 120px 16px; overflow-y: auto; scrollbar-width: none; background: #f3f3f9; z-index: 6; opacity: {{limOp}}; transform: translateX({{limX}}); visibility: {{limVis}}">
+  <button data-mb="1" onClick="{{ menuClose }}" aria-label="Назад" style="position: absolute; left: 0; top: 0; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 24px; background: #e3e2ea; z-index: 6; visibility: {{setVis}}; transform: translate({{mbX}}, {{mbY}})">
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 12px; top: 12px; opacity: {{mbGearOp}}; transform: rotate({{mbGearRot}})"><path d="{{gearD}}"></path></svg>
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 13px; top: 13px; opacity: {{mbArrOp}}; transform: rotate({{mbArrRot}})"><path d="M9 5l7 7-7 7"></path></svg>
+  </button>
+  <div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; box-sizing: border-box; padding: 56px 16px 40px 16px; overflow-y: auto; scrollbar-width: none; background: #f3f3f9; z-index: 6; transform: translateX({{limX}}); visibility: {{limVis}}; touch-action: pan-y" onPointerDown="{{ limDown }}" onPointerMove="{{ limMove }}" onPointerUp="{{ limUp }}" onPointerCancel="{{ limUp }}">
     <div style="height: 48px; display: flex; align-items: center; gap: 12px">
-      <button onClick="{{ limClose }}" aria-label="Назад к настройкам" style="width: 48px; height: 48px; flex-shrink: 0; border: 0; border-radius: 24px; background: #e3e2ea; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
+      <button onClick="{{ limClose }}" aria-label="Назад к настройкам" style="width: 48px; height: 48px; flex-shrink: 0; border: 0; border-radius: 24px; background: #e3e2ea; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></button>
       <div style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px">Месячные лимиты</div>
     </div>
     <div style="margin: 16px 0 12px 0; padding: 18px 20px; border-radius: 28px; background: #1b1b1f; color: #ffffff; display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
@@ -362,7 +480,7 @@ button{font-family:inherit;cursor:pointer}
           <button onClick="{{ r.toggle }}" aria-expanded="{{r.open}}" style="width: 100%; box-sizing: border-box; padding: 14px 18px 12px 18px; border: 0; background: transparent; color: #1b1b1f; text-align: left; display: flex; flex-direction: column; gap: 10px">
             <div style="display: flex; align-items: center; gap: 12px; width: 100%">
               <div style="width: 40px; height: 40px; border-radius: 14px; background: #e3e2ea; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.d}}"></path></svg>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{r.col}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.d}}"></path></svg>
               </div>
               <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
                 <div style="font-size: 16px; font-weight: 700; line-height: 22px">{{r.name}}</div>
@@ -386,6 +504,32 @@ button{font-family:inherit;cursor:pointer}
     <div style="padding: 14px 6px 0 6px; font-size: 13px; font-weight: 600; color: #5c5d68; line-height: 18px">Нажмите на категорию, чтобы изменить её лимит. Полоса показывает расходы за декабрь.</div>
   </div>
 
+  <div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; box-sizing: border-box; padding: 56px 16px 40px 16px; overflow-y: auto; scrollbar-width: none; background: #f3f3f9; z-index: 6; transform: translateX({{catX}}); visibility: {{catVis}}; touch-action: pan-y" onPointerDown="{{ catDown }}" onPointerMove="{{ catMove }}" onPointerUp="{{ catUp }}" onPointerCancel="{{ catUp }}">
+    <div style="height: 48px; display: flex; align-items: center; gap: 12px">
+      <button onClick="{{ catBack }}" aria-label="Назад к настройкам" style="width: 48px; height: 48px; flex-shrink: 0; border: 0; border-radius: 24px; background: #e3e2ea; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></button>
+      <div style="flex: 1; min-width: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px">Категории</div>
+      <button onClick="{{ cgNew }}" aria-label="Новая категория" style="width: 48px; height: 48px; flex-shrink: 0; padding: 0; border: 0; border-radius: 24px; background: #e3e2ea; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></button>
+    </div>
+    <div style="padding: 22px 4px 8px 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #5c5d68">Расходы</div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{cgOut}}" as="cg" hint-placeholder-count="8">
+        <button onClick="{{ cg.open }}" aria-label="{{cg.aria}}" style="height: 80px; padding: 0 2px; border: 0; border-radius: 20px; background: #ffffff; color: #1b1b1f; font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{cg.col}}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{cg.d}}"></path></svg>
+          <span style="max-width: 100%; font-size: 12px; font-weight: 700; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{cg.name}}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="padding: 22px 4px 8px 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #5c5d68">Доходы</div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{cgIn}}" as="ci" hint-placeholder-count="8">
+        <button onClick="{{ ci.open }}" aria-label="{{ci.aria}}" style="height: 80px; padding: 0 2px; border: 0; border-radius: 20px; background: #ffffff; color: #1b1b1f; font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{ci.col}}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{ci.d}}"></path></svg>
+          <span style="max-width: 100%; font-size: 12px; font-weight: 700; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ci.name}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
   <button onClick="{{ cfNo }}" aria-label="Отмена" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 0; border: 0; background: #1b1b1f; opacity: {{cfScrim}}; cursor: default; z-index: 10; pointer-events: {{cfPE}}"></button>
   <div role="alertdialog" aria-modal="true" aria-labelledby="cf-title" style="position: absolute; left: 35px; top: 310px; width: 320px; box-sizing: border-box; padding: 24px; border-radius: 32px; background: #ffffff; z-index: 11; opacity: {{cfOp}}; transform: scale({{cfScale}}); visibility: {{cfVis}}; pointer-events: {{cfPE}}; display: flex; flex-direction: column; gap: 10px">
     <div id="cf-title" style="font-size: 22px; font-weight: 800; letter-spacing: -0.4px; overflow-wrap: anywhere">{{cfTitle}}</div>
@@ -396,7 +540,7 @@ button{font-family:inherit;cursor:pointer}
     </div>
   </div>
 
-  <nav style="position: absolute; left: 16px; bottom: 24px; width: 276px; height: 72px; border-radius: 36px; background: #e3e2ea; z-index: 6">
+  <nav style="position: absolute; left: 16px; bottom: 24px; width: 276px; height: 72px; border-radius: 36px; background: #e3e2ea; z-index: 6; transform: translateY({{navY}})">
     <div style="position: absolute; left: {{navX}}; top: 12px; width: {{navW}}; height: 48px; border-radius: 24px; background: #1b1b1f"></div>
     <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
       <button onClick="{{ t.pick }}" aria-label="{{t.label}}" aria-pressed="{{t.on}}" style="position: absolute; left: {{t.left}}; top: 12px; width: 64px; height: 48px; border-radius: 24px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
@@ -405,9 +549,9 @@ button{font-family:inherit;cursor:pointer}
     </sc-for>
   </nav>
 
-  <div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: #1b1b1f; opacity: {{scrimOp}}; pointer-events: none; z-index: 6"></div>
+  <div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: #1b1b1f; opacity: {{scrimOp}}; pointer-events: none; z-index: {{formZ}}"></div>
 
-  <div style="position: absolute; left: {{fabL}}; top: {{fabT}}; width: {{fabW}}; height: {{fabH}}; border-radius: {{fabR}}; background: {{fabBg}}; overflow: hidden; box-shadow: 0 8px 24px rgba(27,27,31,0.35); z-index: 6; opacity: {{surfOp}}; pointer-events: {{formPE}}">
+  <div style="position: absolute; left: {{fabL}}; top: {{fabT}}; width: {{fabW}}; height: {{fabH}}; border-radius: {{fabR}}; background: {{fabBg}}; overflow: hidden; box-shadow: 0 8px 24px rgba(27,27,31,0.35); z-index: {{formZ}}; opacity: {{surfOp}}; pointer-events: {{formPE}}; transform: translateY({{navY}})">
     <div style="position: absolute; left: {{inL}}; top: {{inT}}; width: 390px; height: 844px; opacity: {{formOp}}">
       <sc-if value="{{ fmTx }}" hint-placeholder-val="{{ true }}">
       <div role="group" aria-label="Тип операции" style="position: absolute; left: 16px; top: 50px; width: 198px; height: 44px; border-radius: 22px; background: #e3e2ea">
@@ -427,17 +571,28 @@ button{font-family:inherit;cursor:pointer}
       </div>
 
       <div style="position: absolute; left: 20px; top: {{fy192}}; font-size: 15px; font-weight: 700; color: #5c5d68; line-height: 20px">Категория</div>
+      <sc-if value="{{ fmTx }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ cmOpen }}" aria-label="{{cmAria}}" style="position: absolute; left: 16px; top: 400px; width: 358px; height: 48px; box-sizing: border-box; padding: 0 18px 0 16px; border: 0; border-radius: 24px; background: #e3e2ea; color: {{cmFg}}; font-size: 15px; font-weight: {{cmWt}}; display: flex; align-items: center; gap: 8px">
+          <svg aria-hidden="true" style="flex: none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{cmIcon}}"></path></svg>
+          <span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{cmLabel}}</span>
+        </button>
+        <button onClick="{{ cmClose }}" aria-label="Закрыть комментарий" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 0; border: 0; background: #1b1b1f; opacity: {{cmScrim}}; cursor: default; z-index: 3; pointer-events: {{cmPE}}"></button>
+        <div style="position: absolute; left: 16px; top: 236px; width: 358px; height: 60px; box-sizing: border-box; padding: 0 8px 0 20px; border-radius: 30px; background: #ffffff; box-shadow: 0 12px 32px rgba(27,27,31,0.25); display: flex; align-items: center; gap: 8px; z-index: 4; opacity: {{cmOp}}; transform: scale({{cmS}}); pointer-events: {{cmPE}}">
+          <input data-cm="1" aria-label="Комментарий" placeholder="Комментарий" maxlength="80" value="{{note}}" onChange="{{ onNote }}" onKeyDown="{{ cmKey }}" style="flex: 1; min-width: 0; height: 60px; box-sizing: border-box; border: 0; outline: none; background: transparent; padding: 0; font-family: inherit; font-size: 17px; font-weight: 600; color: #1b1b1f; user-select: text">
+          <button onClick="{{ cmClose }}" aria-label="Готово" style="width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: 0; border-radius: 22px; background: #1b1b1f; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></button>
+        </div>
+      </sc-if>
       <sc-if value="{{ fmDel }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ delSub }}" aria-label="Удалить подписку" style="position: absolute; right: 13px; top: 48px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b3261e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg></button>
       </sc-if>
-      <div style="position: absolute; left: 16px; top: {{fy220}}; width: 358px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+      <div style="position: absolute; left: 16px; top: {{fy220}}; width: 358px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; visibility: {{qVis}}">
         <sc-for list="{{quick}}" as="c" hint-placeholder-count="7">
-          <button onClick="{{ c.pick }}" aria-pressed="{{c.on}}" style="height: 80px; padding: 0 2px; border: 0; border-radius: {{c.r}}; background: {{c.bg}}; color: {{c.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
-            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.d}}"></path></svg>
+          <button onClick="{{ c.pick }}" onPointerDown="{{ c.lpDown }}" onPointerUp="{{ c.lpUp }}" onPointerLeave="{{ c.lpUp }}" onPointerCancel="{{ c.lpUp }}" aria-pressed="{{c.on}}" style="touch-action: manipulation; height: 80px; padding: 0 2px; border: 0; border-radius: {{c.r}}; background: {{c.bg}}; color: {{c.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{c.ic}}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.d}}"></path></svg>
             <span style="font-size: 12px; font-weight: 700; line-height: 16px">{{c.name}}</span>
           </button>
         </sc-for>
-        <button onClick="{{ openAll }}" style="height: 80px; padding: 0 2px; border: 2px dashed #a9aab5; border-radius: 20px; background: transparent; color: #1b1b1f; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+        <button onClick="{{ openAll }}" onPointerDown="{{ moreDown }}" onPointerUp="{{ moreUp }}" onPointerLeave="{{ moreUp }}" onPointerCancel="{{ moreUp }}" style="touch-action: manipulation; height: 80px; padding: 0 2px; border: 2px dashed #a9aab5; border-radius: 20px; background: transparent; color: #1b1b1f; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
           <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h.01M12 12h.01M18 12h.01"></path></svg>
           <span style="font-size: 12px; font-weight: 700; line-height: 16px">{{moreText}}</span>
         </button>
@@ -452,6 +607,32 @@ button{font-family:inherit;cursor:pointer}
         </button>
       </div>
 
+      <button onClick="{{ eqClose }}" aria-label="Закончить настройку категорий" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 0; border: 0; background: #1b1b1f; opacity: {{eqScrim}}; cursor: default; z-index: 3; pointer-events: {{eqPE}}"></button>
+      <div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; z-index: 4; pointer-events: none; visibility: {{eqVis}}">
+        <div style="position: absolute; left: 0; top: 0; width: 83.5px; height: 80px; box-sizing: border-box; border: 2px dashed #a9aab5; border-radius: 20px; color: {{eqMoreFg}}; opacity: {{eqMoreOp}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; transform: translate({{eqMoreX}}, {{eqMoreY}}); pointer-events: {{eqPE}}">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h.01M12 12h.01M18 12h.01"></path></svg>
+          <span style="font-size: 12px; font-weight: 700; line-height: 16px">{{moreText}}</span>
+        </div>
+        <sc-for list="{{eqEmpty}}" as="es" hint-placeholder-count="2">
+          <div style="position: absolute; left: {{es.x}}; top: {{es.y}}; width: 83.5px; height: 80px; box-sizing: border-box; border: 2px dashed #ffffff; border-radius: 20px; opacity: {{es.op}}"></div>
+        </sc-for>
+        <sc-for list="{{eq}}" as="q" hint-placeholder-count="12">
+          <div style="position: absolute; left: 0; top: 0; width: 83.5px; height: 80px; transform: translate({{q.x}}, {{q.y}}) scale({{q.s}}); z-index: {{q.z}}; opacity: {{q.op}}; pointer-events: {{q.pe}}">
+            <div role="button" aria-label="{{q.aria}}" onPointerDown="{{ q.down }}" onPointerMove="{{ q.move }}" onPointerUp="{{ q.up }}" onPointerCancel="{{ q.up }}" style="position: relative; width: 100%; height: 80px; border-radius: {{q.r}}; background: {{q.bg}}; color: {{q.fg}}; box-shadow: {{q.sh}}; touch-action: none; cursor: grab">
+              <div style="position: absolute; left: 0; top: 0; width: 100%; height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; opacity: {{q.mOp}}">
+                <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{q.ic}}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{q.d}}"></path></svg>
+                <span style="max-width: 100%; font-size: 12px; font-weight: 700; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{q.name}}</span>
+              </div>
+              <div style="position: absolute; left: 0; top: 0; width: 100%; height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; opacity: {{q.aOp}}">
+                <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{q.aIc}}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{q.aD}}"></path></svg>
+                <span style="max-width: 100%; font-size: 12px; font-weight: 700; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{q.aName}}</span>
+              </div>
+            </div>
+            <button onClick="{{ q.unpin }}" aria-label="{{q.xAria}}" style="position: absolute; right: -8px; top: -8px; width: 30px; height: 30px; padding: 0; border: 2px solid #ffffff; border-radius: 15px; background: #1b1b1f; display: {{q.xDisp}}; align-items: center; justify-content: center; opacity: {{q.xOp}}; transform: scale({{q.xS}})"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+          </div>
+        </sc-for>
+        <button onClick="{{ eqClose }}" style="position: absolute; left: 16px; top: 764px; width: 358px; height: 56px; border: 0; border-radius: 28px; background: #ffffff; color: #1b1b1f; font-family: inherit; font-size: 16px; font-weight: 800; opacity: {{eqDoneOp}}; pointer-events: {{eqPE}}">Готово</button>
+      </div>
       <button onClick="{{ closeDate }}" aria-label="Закрыть календарь" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 0; border: 0; background: #1b1b1f; opacity: {{dateScrim}}; cursor: default; z-index: 3; pointer-events: {{datePE}}"></button>
       <div style="position: absolute; right: 16px; top: {{fy50}}; width: {{dateW}}; height: {{dateH}}; border-radius: {{dateR}}; background: #e3e2ea; overflow: hidden; box-shadow: 0 12px 32px rgba(27,27,31,{{dateShadow}}); z-index: {{dateZ}}">
         <button onClick="{{ toggleDate }}" aria-expanded="{{dateOpen}}" style="position: absolute; right: 0; top: 0; width: 148px; height: 44px; padding: 0 14px; border: 0; background: transparent; color: #1b1b1f; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; opacity: {{pillOp}}; pointer-events: {{pillPE}}">
@@ -460,36 +641,44 @@ button{font-family:inherit;cursor:pointer}
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{dateRot}})"><path d="M6 9l6 6 6-6"></path></svg>
         </button>
         <div style="position: absolute; right: 10px; top: {{calTop}}; width: 338px; display: flex; flex-direction: column; gap: 4px; opacity: {{dateOp}}; pointer-events: {{datePE}}">
-          <div style="display: flex; align-items: center; gap: 8px; height: 48px">
-            <button onClick="{{ monthPrev }}" onPointerDown="{{ mpDown }}" onPointerUp="{{ mpUp }}" onPointerLeave="{{ mpUp }}" onPointerCancel="{{ mpUp }}" aria-label="Предыдущий месяц" style="width: 72px; height: 48px; border: 0; border-radius: {{mpR}}; background: {{mpBg}}; display: flex; align-items: center; justify-content: center; touch-action: manipulation">
-              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
-            </button>
-            <div style="flex: 1; text-align: center; font-size: 16px; font-weight: 800; color: #1b1b1f; white-space: nowrap">{{calTitle}}</div>
-            <button onClick="{{ monthNext }}" onPointerDown="{{ mnDown }}" onPointerUp="{{ mnUp }}" onPointerLeave="{{ mnUp }}" onPointerCancel="{{ mnUp }}" aria-label="Следующий месяц" aria-disabled="{{nextOff}}" style="width: 72px; height: 48px; border: 0; border-radius: {{mnR}}; background: {{mnBg}}; display: flex; align-items: center; justify-content: center; opacity: {{nextOp}}; touch-action: manipulation">
-              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
-            </button>
+          <div onPointerDown="{{ fcDown }}" onPointerMove="{{ fcMove }}" onPointerUp="{{ fcUp }}" onPointerCancel="{{ fcUp }}" style="touch-action: pan-y; display: flex; align-items: center; gap: 8px; height: 28px">
+            <div style="flex: 1; text-align: center; font-size: 16px; font-weight: 800; color: #1b1b1f; white-space: nowrap; transform: translateX({{fcX}}); opacity: {{fcOp}}">{{calTitle}}</div>
           </div>
           <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; height: 20px; font-size: 12px; font-weight: 700; color: #45464f; text-align: center">
-            <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+            <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span style="color: #cc3d33">Сб</span><span style="color: #cc3d33">Вс</span>
           </div>
-          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
-            <sc-for list="{{dateDays}}" as="dd" hint-placeholder-count="35">
-              <button onClick="{{ dd.pick }}" aria-label="{{dd.aria}}" aria-pressed="{{dd.on}}" aria-disabled="{{dd.off}}" style="height: 44px; padding: 0; box-sizing: border-box; border: {{dd.bd}}; border-radius: {{dd.r}}; background: {{dd.bg}}; color: {{dd.fg}}; opacity: {{dd.op}}; visibility: {{dd.vis}}; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums">{{dd.num}}</button>
-            </sc-for>
+          <div onPointerDown="{{ fcDown }}" onPointerMove="{{ fcMove }}" onPointerUp="{{ fcUp }}" onPointerCancel="{{ fcUp }}" style="height: {{fcGridH}}; overflow: hidden; touch-action: pan-y">
+            <div style="display: flex; align-items: flex-start; width: 300%; transform: translateX({{fcTX}})">
+              <div style="width: 33.3333%; flex: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+                <sc-for list="{{dateDaysPrev}}" as="dd" hint-placeholder-count="35">
+                  <button onClick="{{ dd.pick }}" aria-label="{{dd.aria}}" aria-pressed="{{dd.on}}" aria-disabled="{{dd.off}}" style="height: 44px; padding: 0; box-sizing: border-box; border: {{dd.bd}}; border-radius: {{dd.r}}; background: {{dd.bg}}; color: {{dd.fg}}; opacity: {{dd.op}}; visibility: {{dd.vis}}; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums">{{dd.num}}</button>
+                </sc-for>
+              </div>
+              <div style="width: 33.3333%; flex: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+                <sc-for list="{{dateDays}}" as="dd" hint-placeholder-count="35">
+                  <button onClick="{{ dd.pick }}" aria-label="{{dd.aria}}" aria-pressed="{{dd.on}}" aria-disabled="{{dd.off}}" style="height: 44px; padding: 0; box-sizing: border-box; border: {{dd.bd}}; border-radius: {{dd.r}}; background: {{dd.bg}}; color: {{dd.fg}}; opacity: {{dd.op}}; visibility: {{dd.vis}}; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums">{{dd.num}}</button>
+                </sc-for>
+              </div>
+              <div style="width: 33.3333%; flex: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+                <sc-for list="{{dateDaysNext}}" as="dd" hint-placeholder-count="35">
+                  <button onClick="{{ dd.pick }}" aria-label="{{dd.aria}}" aria-pressed="{{dd.on}}" aria-disabled="{{dd.off}}" style="height: 44px; padding: 0; box-sizing: border-box; border: {{dd.bd}}; border-radius: {{dd.r}}; background: {{dd.bg}}; color: {{dd.fg}}; opacity: {{dd.op}}; visibility: {{dd.vis}}; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums">{{dd.num}}</button>
+                </sc-for>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div style="position: absolute; left: 0; top: 88px; width: 390px; height: 756px; box-sizing: border-box; padding: 20px 16px 0 16px; border-radius: 32px 32px 0 0; background: #ffffff; box-shadow: 0 -8px 32px rgba(27,27,31,0.12); transform: translateY({{panelY}}); display: flex; flex-direction: column; gap: 12px">
-        <div onPointerDown="{{ pDown }}" onPointerMove="{{ pMove }}" onPointerUp="{{ pUp }}" onPointerCancel="{{ pUp }}" style="margin: -20px -16px 0 -16px; padding: 10px 20px 0 20px; display: flex; flex-direction: column; gap: 12px; touch-action: none; cursor: grab">
+      <div style="position: absolute; left: 0; top: 88px; width: 390px; height: 756px; box-sizing: border-box; padding: 20px 16px 0 16px; border-radius: 32px 32px 0 0; background: #ffffff; box-shadow: 0 -8px 32px rgba(27,27,31,0.12); transform: translateY({{panelY}}); display: flex; flex-direction: column; gap: 12px; touch-action: none" onPointerDown="{{ pDown }}" onPointerMove="{{ pMove }}" onPointerUp="{{ pUp }}" onPointerCancel="{{ pUp }}">
+        <div style="margin: -20px -16px 0 -16px; padding: 10px 20px 0 20px; display: flex; flex-direction: column; gap: 12px">
           <div style="width: 48px; height: 5px; border-radius: 3px; background: #a9aab5; align-self: center"></div>
           <div style="font-size: 20px; font-weight: 800; letter-spacing: -0.3px; line-height: 28px">Все категории</div>
         </div>
         <input aria-label="Поиск категории" placeholder="Поиск" value="{{q}}" onChange="{{ onQ }}" style="height: 52px; box-sizing: border-box; border: 0; border-radius: 26px; background: #f3f3f9; padding: 0 20px; font-family: inherit; font-size: 16px; font-weight: 600; color: #1b1b1f; user-select: text">
-        <div style="max-height: 520px; overflow-y: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-bottom: 8px">
+        <div data-scroll="1" style="max-height: 520px; overflow-y: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-bottom: 8px">
           <sc-for list="{{all}}" as="c" hint-placeholder-count="12">
             <button onClick="{{ c.pick }}" aria-pressed="{{c.on}}" style="height: 80px; padding: 0 2px; border: 0; border-radius: {{c.r}}; background: {{c.bg}}; color: {{c.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
-              <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.d}}"></path></svg>
+              <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{c.ic}}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.d}}"></path></svg>
               <span style="font-size: 12px; font-weight: 700; line-height: 16px">{{c.name}}</span>
             </button>
           </sc-for>
@@ -503,7 +692,7 @@ button{font-family:inherit;cursor:pointer}
     </div>
   </div>
 
-  <button onClick="{{ toggleAdd }}" aria-label="{{fabLabel}}" style="position: absolute; left: 302px; top: 748px; width: 72px; height: 72px; border-radius: 24px; border: 0; background: {{btnBg}}; display: flex; align-items: center; justify-content: center; z-index: 7">
+  <button onClick="{{ toggleAdd }}" aria-label="{{fabLabel}}" style="position: absolute; left: 302px; top: 748px; width: 72px; height: 72px; border-radius: 24px; border: 0; background: {{btnBg}}; display: flex; align-items: center; justify-content: center; z-index: {{btnZ}}; opacity: {{btnOp}}; pointer-events: {{btnPE}}; transform: translateY({{navY}})">
     <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="{{btnFg}}" stroke-width="2.6" stroke-linecap="round" style="transform: rotate({{btnRot}})"><path d="M12 5v14M5 12h14"></path></svg>
   </button>
 </div>
@@ -543,13 +732,19 @@ class Component extends DCLogic {
       ['debt_in', 'Вернули долг', 'M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a6 6 0 0 1 12 0M17 8v6M14 11h6', '#e3e2ea', '#1b1b1f'],
       ['other_in', 'Другое', 'M6 12h.01M12 12h.01M18 12h.01', '#e3e2ea', '#1b1b1f']
     ];
-    this.saved = { out: null, in: { cat: 'salary', quick: ['salary', 'freelance', 'gift_in', 'refund', 'interest', 'sale', 'cashback'] } };
-    this.catList.concat(this.incList).forEach((c) => { this.cats[c[0]] = { name: c[1], d: c[2], bg: c[3], fg: c[4] }; });
+    this.saved = { out: null, in: { cat: 'salary', pins: ['freelance', 'gift_in', 'refund', 'interest', 'sale', 'cashback'], lastK: 'salary', lastOn: true } };
+    /* цвет категории: семь цветов кольца; у категорий кольца — свои исходные, у остальных по кругу. Пользователь может сменить */
+    this.PAL = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2'];
+    const col0 = { food: 0, taxi: 1, cafe: 2, home: 3, net: 4, other: 5, fun: 6 };
+    this.catList.concat(this.incList).forEach((c, i) => { this.cats[c[0]] = { name: c[1], d: c[2], bg: c[3], fg: c[4], col: this.PAL[col0[c[0]] !== undefined ? col0[c[0]] : i % 7] }; });
+    this.ICONS = this.catList.map((c) => c[2]).concat(['salary', 'freelance', 'refund', 'interest', 'sale', 'cashback', 'debt_in'].map((k) => this.cats[k].d), ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', 'M4 20V10M10 20V4M16 20v-7M22 20H2']);
+    this.catSeq = 0;
     this.state = {
       dir: 'out',
-      sel: null, oSel: { g: 'month', y: 2026, m: 11 }, oGran: 'range', oView: 'list', ocm: 0, oyr: 2026, ogDir: 1, oR0: null, oPanel: false, hR0: null, hMore: 40, add: false, all: false, dateOpen: false, cm: 0, tabFrom: 0, tabDir: 1, hf: 'all', hq: '', hSel: null, hGran: 'day', hgDir: 1, hyr: 2026, hCats: [], hPanel: false, hKind: 'date', hcm: 0, bgOpen: null, lim: false, menu: false, fm: 'tx', confirm: false, editId: null, subName: '', subSeq: 5,
+      sel: null, oSel: { g: 'month', y: 2026, m: 11 }, oGran: 'range', oView: 'list', ocm: 0, oyr: 2026, ogDir: 1, oR0: null, oPanel: false, hR0: null, hMore: 40, add: false, all: false, dateOpen: false, cm: 0, tabFrom: 0, tabDir: 1, hf: 'all', hq: '', hSel: null, hGran: 'day', hgDir: 1, hyr: 2026, hCats: [], dHf: 'all', dCats: [], note: '', noteOpen: false, catPage: false, ce: { id: null, dir: 'out', name: '', d: 'M6 12h.01M12 12h.01M18 12h.01', col: '#257de0' }, ceOpen: false, txOpen: false, cfKind: 'sub', hPanel: false, hKind: 'date', hcm: 0, bgOpen: null, lim: false, menu: false, fm: 'tx', confirm: false, editId: null, subName: '', subSeq: 5,
       subsList: [['s1', 'Онлайн-кинотеатр', 45, 15, 'fun', true], ['s2', 'Мобильная связь', 65, 4, 'net', true], ['s3', 'Музыка', 29, 9, 'fun', true], ['s4', 'Облачное хранилище', 25, 21, 'work', false], ['s5', 'Фитнес-клуб', 350, 1, 'sport', true]].map((x) => ({ id: x[0], name: x[1], amt: x[2], day: x[3], cat: x[4], on: x[5] })), remind: true, warn: true, limits: [2000, 700, 800, 600, 350, 1150, 400], date: new Date(2026, 11, 5).getTime(), q: '', cat: 'food', amt: '', tab: 0,
-      quick: ['food', 'cafe', 'taxi', 'net', 'fun', 'home', 'health'],
+      /* быстрые категории: первая — последняя использованная (не из закреплённых), остальные закреплены пользователем */
+      pins: ['cafe', 'taxi', 'net', 'fun', 'home', 'health'], lastK: 'food', lastOn: true, eqOn: false,
       date: new Date(2026, 11, 5).getTime()
     };
     this.T0 = new Date(2026, 11, 5).getTime();
@@ -690,8 +885,17 @@ class Component extends DCLogic {
     const byWeek = () => { let cur = a; while (cur < b) { const d = new Date(cur), toMon = 7 - (d.getDay() + 6) % 7, nx = Math.min(b, this.D(cur, toMon)), e = new Date(this.D(nx, -1)); items.push({ label: d.getDate() + (e.getDate() !== d.getDate() ? '–' + e.getDate() : ''), full: d.getDate() + ' ' + sm[d.getMonth()] + (e.getTime() !== d.getTime() ? ' – ' + e.getDate() + ' ' + sm[e.getMonth()] : ''), a: cur, b: nx }); cur = nx; } };
     const byMonth = (letters) => { let cur = a; while (cur < b) { const d = new Date(cur), nx = Math.min(b, new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime()); items.push({ label: letters ? fm[d.getMonth()].charAt(0) : sm[d.getMonth()], full: fm[d.getMonth()] + ' ' + d.getFullYear(), a: cur, b: nx }); cur = nx; } };
     const byYear = () => { let cur = a; while (cur < b) { const d = new Date(cur), nx = Math.min(b, new Date(d.getFullYear() + 1, 0, 1).getTime()); items.push({ label: String(d.getFullYear()), full: d.getFullYear() + ' год', a: cur, b: nx }); cur = nx; } };
-    let title = '';
+    let title = '', rolling = false;
     if (sel.g === 'week') { byDay(true); title = 'По дням'; }
+    else if (sel.g === 'month' && this.T0 >= a && this.T0 < b) {
+      /* текущий месяц: будущих недель не показываем — текущая неделя и четыре предыдущие, даже если они из прошлого месяца */
+      const m0 = this.D(this.T0, -((new Date(this.T0).getDay() + 6) % 7));
+      for (let k = 4; k >= 0; k--) {
+        const x = this.D(m0, -7 * k), d = new Date(x), e = new Date(this.D(x, 6));
+        items.push({ label: d.getDate() + '–' + e.getDate(), full: d.getDate() + (e.getMonth() !== d.getMonth() ? ' ' + sm[d.getMonth()] : '') + ' – ' + e.getDate() + ' ' + sm[e.getMonth()], a: x, b: this.D(x, 7) });
+      }
+      title = 'По неделям'; rolling = true;
+    }
     else if (sel.g === 'month') { byWeek(); title = 'По неделям'; }
     else if (sel.g === 'year') { byMonth(true); title = 'По месяцам'; }
     else if (sel.g === 'all') { byYear(); title = 'По годам'; }
@@ -701,16 +905,18 @@ class Component extends DCLogic {
       else if (nd <= 366) { byMonth(false); title = 'По месяцам'; }
       else { byYear(); title = 'По годам'; }
     }
-    return { title: title, items: items.slice(0, 14) };
+    return { title: title, items: items.slice(0, 14), rolling: rolling };
   }
   /* всё, что показывает главная за выбранный период */
   home() {
     const sel = this.state.oSel;
     return this.keep('home|' + JSON.stringify(sel) + '|' + this.ver, () => {
       const r = this.rangeOf(sel), ag = this.agg(r[0], r[1]), bk = this.buckets(sel), vals = bk.items.map(() => 0);
+      /* столбцы скользящих недель считаются по своим датам, а не по границам месяца */
+      const lo = bk.rolling ? bk.items[0].a : r[0], hi = bk.rolling ? bk.items[bk.items.length - 1].b : r[1];
       if (bk.items.length) for (let i = 0; i < this.tx.length; i++) {
         const t = this.tx[i];
-        if (t.dir !== 'out' || t.date < r[0] || t.date >= r[1]) continue;
+        if (t.dir !== 'out' || t.date < lo || t.date >= hi) continue;
         for (let j = 0; j < bk.items.length; j++) if (t.date >= bk.items[j].a && t.date < bk.items[j].b) { vals[j] += t.amt; break; }
       }
       let def = bk.items.length - 1;
@@ -756,11 +962,43 @@ class Component extends DCLogic {
     }
   }
   list() { return this.state.dir === 'in' ? this.incList : this.catList; }
+  /* видимые быстрые категории: [последняя использованная] + закреплённые, не больше семи (восьмая плитка — «Ещё») */
+  qk(pins, lastOn) {
+    const s = this.state, P = pins || s.pins, on = lastOn === undefined ? s.lastOn : lastOn;
+    return (on && s.lastK && P.indexOf(s.lastK) < 0 ? [s.lastK] : []).concat(P).slice(0, 7);
+  }
+  /* категорию выбрали не из закреплённых — она становится «последней использованной» */
+  useCat(k) { return this.state.pins.indexOf(k) < 0 ? { lastK: k } : {}; }
+  qPos(i, y) { return [16 + (i % 4) * 91.5, y + Math.floor(i / 4) * 88]; }
+  /* раскладка режима настройки: закреплённые наверху, остальные ниже; вне режима — на месте сетки и за нижним краем */
+  layoutQ(o) {
+    const s = this.state, open = o.open, P = o.pins || s.pins, lastOn = o.lastOn === undefined ? s.lastOn : o.lastOn;
+    const keys = this.list().map((c) => c[0]), lastShown = lastOn && s.lastK && P.indexOf(s.lastK) < 0;
+    /* в режиме настройки первое место занимает общая плитка «Последняя», а сама последняя категория лежит внизу, как любая другая */
+    const first = (open ? lastOn : lastShown) ? 1 : 0, shown = open ? P : P.slice(0, 7 - first);
+    const slots = (first ? ['__last'] : []).concat(shown);
+    const others = (open && !lastOn ? ['__last'] : []).concat(keys.filter((k) => shown.indexOf(k) < 0));
+    const top = open ? 96 : (s.fm === 'sub' ? 262 : 220), bot = 308 + (open ? 0 : 640), drag = this.dq && this.dq.on ? this.dq.k : null;
+    const set = (n, x) => { if (o.snap) { const sp = this.get(n, x); sp.x = x; sp.to = x; sp.v = 0; sp.held = false; } else this.go(n, x, o.kind || 'def', x); };
+    const put = (k, p) => { if (k === drag) return; set('ex_' + k, p[0]); set('ey_' + k, p[1]); };
+    slots.forEach((k, i) => put(k, this.qPos(i, top)));
+    others.forEach((k, j) => put(k, this.qPos(j, bot)));
+    if (!open && !lastShown) put('__last', this.qPos(0, bot + 88));
+    put('__more', this.qPos(7, top));
+  }
+  setEq(on) {
+    if (on === this.state.eqOn) return;
+    this.dq = null;
+    if (on) this.layoutQ({ open: false, snap: true });
+    this.setState({ eqOn: on });
+    this.layoutQ({ open: on });
+    this.go('em', on ? 1 : 0, 'def', 0); this.go('emf', on ? 1 : 0, 'fx', 0);
+  }
   setDir(d) {
     if (d === this.state.dir) return;
-    this.saved[this.state.dir] = { cat: this.state.cat, quick: this.state.quick };
+    this.saved[this.state.dir] = { cat: this.state.cat, pins: this.state.pins, lastK: this.state.lastK, lastOn: this.state.lastOn };
     const n = this.saved[d];
-    this.setState({ dir: d, cat: n.cat, quick: n.quick, q: '' });
+    this.setState({ dir: d, cat: n.cat, pins: n.pins, lastK: n.lastK, lastOn: n.lastOn, q: '' });
     this.go('dir', d === 'in' ? 101 : 4, 'fast', 4);
     this.pickCat(n.cat);
   }
@@ -769,7 +1007,7 @@ class Component extends DCLogic {
   }
   calH(cm) {
     const first = new Date(2026, 11 - cm, 1), dim = new Date(2026, 12 - cm, 0).getDate();
-    return 100 + Math.ceil(((first.getDay() + 6) % 7 + dim) / 7) * 46;
+    return 80 + Math.ceil(((first.getDay() + 6) % 7 + dim) / 7) * 46;
   }
   setMonth(cm) { this.setState({ cm: cm }); this.go('calH', this.calH(cm), 'def', this.calH(0)); }
   setDate(on) {
@@ -792,7 +1030,7 @@ class Component extends DCLogic {
   }
   customH(cm) {
     const first = new Date(2026, 11 - cm, 1), dim = new Date(2026, 12 - cm, 0).getDate();
-    return 178 + Math.ceil(((first.getDay() + 6) % 7 + dim) / 7) * 46;
+    return 158 + Math.ceil(((first.getDay() + 6) % 7 + dim) / 7) * 46;
   }
   onScr(i, e) {
     const el = e.currentTarget; this.scEl[i] = el; this.scr[i] = el.scrollTop;
@@ -806,11 +1044,47 @@ class Component extends DCLogic {
     this.go('op', open ? 421 : 0, 'def', 0);
     this.go('opf', open ? 1 : 0, 'fx', 0);
   }
+  /* категории фильтра истории, разложенные по направлениям; какие показывать — зависит от переключателя */
+  hcGroups(hf) {
+    const exp = this.catList.map((c) => c[0]), all = this.txCats();
+    return { out: hf === 'in' ? [] : all.filter((k) => exp.indexOf(k) >= 0), inc: hf === 'out' ? [] : all.filter((k) => exp.indexOf(k) < 0) };
+  }
+  /* чипы фильтра: ширина задана явно, чтобы число строк (и высота панели) считалось заранее */
+  /* оценка ширины с запасом — только чтобы заранее посчитать высоту листа; сами чипы берут ширину по тексту */
+  chipW(name) { return 50 + Math.ceil(name.length * 9.5); }
+  chipRows(names) {
+    let rows = names.length ? 1 : 0, x = 0;
+    names.forEach((n) => { const w = this.chipW(n); if (x > 0 && x + 8 + w > 358) { rows += 1; x = w; } else x += (x > 0 ? 8 : 0) + w; });
+    return rows;
+  }
+  /* высота листа фиксированная — по самому высокому виду («Все»), чтобы лист не прыгал при смене направления */
+  hcHeight(hf0) {
+    const hf = 'all';
+    const g = this.hcGroups(hf), heads = hf === 'all' ? 36 : 0, nm = (k) => this.cats[k].name;
+    const flow = (names) => this.chipRows(names) * 48 - 8;
+    /* «Все» — такой же чип, как категории: отдельной строкой над группами, а при одном направлении — первым в ряду */
+    const inner = hf === 'all'
+      ? 40 + (g.out.length ? 8 + heads + flow(g.out.map(nm)) : 0) + (g.inc.length ? 8 + heads + flow(g.inc.map(nm)) : 0)
+      : 8 + flow(['Все'].concat((hf === 'out' ? g.out : g.inc).map(nm)));
+    /* шапка листа 55 + 12, переключатель 52, отступ 12, чипы, 8 + «Готово» 48, нижний отступ 24 */
+    return 211 + Math.min(488, inner);
+  }
+  hcIn(hf, list) { const g0 = this.hcGroups(hf); return list.filter((k) => g0.out.indexOf(k) >= 0 || g0.inc.indexOf(k) >= 0); }
   setHPanel(kind) {
     const open = !(this.state.hPanel && this.state.hKind === kind) && kind !== null;
     const k = kind || this.state.hKind;
-    this.setState(open ? { hPanel: true, hKind: k } : { hPanel: false, hKind: k, hR0: null });
-    this.go('hp', open ? (k === 'cat' ? 144 + Math.ceil((this.txCats().length + 1) / 4) * 88 : this.pkHeight(this.state.hGran, this.state.hcm)) : 0, 'def', 0);
+    this.setState(open ? { hPanel: true, hKind: k, dHf: this.state.hf, dCats: this.state.hCats.slice() } : { hPanel: false, hKind: k, hR0: null });
+    /* лист правит черновик (dHf, dCats); к списку он применяется только по «Готово». При открытии черновик = применённому */
+    if (open) {
+      const snap = (n, x) => { const sp = this.get(n, x); sp.x = x; sp.to = x; sp.v = 0; };
+      const cats = this.state.hCats, eff0 = this.hcIn(this.state.hf, cats);
+      this.txCats().forEach((c2) => { const on = cats.indexOf(c2) >= 0 ? 1 : 0; snap('hk_' + c2, on); snap('hkf_' + c2, on); });
+      snap('hk_all', eff0.length === 0 ? 1 : 0); snap('hkf_all', eff0.length === 0 ? 1 : 0);
+      snap('per', 4 + ['all', 'out', 'in'].indexOf(this.state.hf) * 118); snap('hcx', 0); snap('hcf', 1);
+    }
+    /* фильтр — нижний лист, как «Ещё» у категорий: выезжает снизу, высота по содержимому */
+    if (open) { const h = this.hcHeight(this.state.hf), sp = this.get('hp', h); sp.x = h; sp.to = h; sp.v = 0; }
+    this.go('hs', open ? 0 : 780, 'def', 780);
     this.go('hpf', open ? 1 : 0, 'fx', 0);
   }
   bgRetarget(replay) {
@@ -826,10 +1100,106 @@ class Component extends DCLogic {
     const keys = i === 5 ? this.txCats().filter((k) => expense.indexOf(k) >= 0 && (k === 'other' || slots.indexOf(k) < 0)) : [slots[i]];
     this.setState({ hCats: keys, hf: 'all', hq: '', hMore: 40 });
     this.go('per', 4, 'fast', 4);
-    [null].concat(this.txCats()).forEach((c2) => { const id = c2 === null ? 'all' : c2, on = c2 !== null && keys.indexOf(c2) >= 0 ? 1 : 0; this.go('hk_' + id, on, 'fast', 0); this.go('hkf_' + id, on, 'fx', 0); });
+    this.txCats().forEach((c2) => { const on = keys.indexOf(c2) >= 0 ? 1 : 0; this.go('hk_' + c2, on, 'fast', 0); this.go('hkf_' + c2, on, 'fx', 0); }); this.go('hkf_all', 0, 'fx', 1); this.go('hk_all', 0, 'fast', 1);
     if (this.scEl[1] && this.scEl[1].scrollTop) this.scEl[1].scrollTop = 0;
     this.setTab(1);
   }
+  /* палец могут отпустить за пределами элемента — тогда свой pointerup элемент не получит. Ловим отпускание на окне */
+  onRelease(fin) {
+    try {
+      const w = window, h = () => { w.removeEventListener('pointerup', h, true); w.removeEventListener('pointercancel', h, true); fin(); };
+      w.addEventListener('pointerup', h, true); w.addEventListener('pointercancel', h, true);
+    } catch (err) {}
+  }
+  /* общий распознаватель свайпа. Пока палец не ушёл дальше 8 px по нужной оси — это тап, кнопки под пальцем работают как обычно;
+     дальше жест забирает контейнер (pointer capture), и кнопка под пальцем клик уже не получает */
+  swipe(key, axis, can, drag, end) {
+    this.gs = this.gs || {};
+    const fin = () => {
+      const g = this.gs[key]; if (!g) return;
+      this.gs[key] = null;
+      if (!g.on) return;
+      this.swipeT = performance.now();
+      end(g.l, g.v);
+    };
+    return {
+      down: (e) => {
+        if (!can()) return;
+        this.onRelease(fin);
+        const sc = e.target && e.target.closest ? e.target.closest('[data-scroll]') : null;
+        this.gs[key] = { x0: e.clientX, y0: e.clientY, on: false, off: 0, l: 0, lt: performance.now(), v: 0, sc: sc };
+      },
+      move: (e) => {
+        const g = this.gs[key]; if (!g) return;
+        if (e.pointerType === 'mouse' && e.buttons === 0) { fin(); return; }
+        const dx = e.clientX - g.x0, dy = e.clientY - g.y0, main = axis === 'x' ? dx : dy, cross = axis === 'x' ? dy : dx;
+        if (!g.on) {
+          if (Math.abs(cross) > 10 && Math.abs(cross) > Math.abs(main)) { this.gs[key] = null; return; }
+          if (main < 8 || main < Math.abs(cross) * 1.2) return;
+          if (g.sc && g.sc.scrollTop > 0) { this.gs[key] = null; return; }
+          g.on = true; g.off = main; g.lt = performance.now();
+          try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        let d = main - g.off; if (d < 0) d = d * 0.2;
+        const now = performance.now();
+        g.v = 0.6 * g.v + 0.4 * ((d - g.l) / Math.max(0.001, (now - g.lt) / 1000)); g.l = d; g.lt = now;
+        drag(d, g.v);
+      },
+      up: fin
+    };
+  }
+  /* горизонтальный свайп-перелистывание (календари): вправо — назад, влево — вперёд. Срабатывает при отпускании;
+     день под пальцем при этом не выбирается */
+  flip(key, back, fwd) {
+    this.gs = this.gs || {};
+    return {
+      down: (e) => { this.gs[key] = { x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 }; },
+      move: (e) => { const g = this.gs[key]; if (!g) return; if (e.pointerType === 'mouse' && e.buttons === 0) { this.gs[key] = null; return; } g.dx = e.clientX - g.x0; g.dy = e.clientY - g.y0; },
+      up: () => {
+        const g = this.gs[key]; if (!g) return;
+        this.gs[key] = null;
+        if (Math.abs(g.dx) < 36 || Math.abs(g.dx) < Math.abs(g.dy) * 1.2) return;
+        this.swipeT = performance.now();
+        if (g.dx > 0) back(); else fwd();
+      }
+    };
+  }
+  /* листалка месяцев: сетка идёт за пальцем, рядом видна соседняя страница. При отпускании месяц меняется сразу,
+     а смещение пересчитывается на ширину страницы — так пружина просто доводит новую страницу на место со скоростью пальца */
+  pager(key, sp, W, canPrev, canNext, prev, next) {
+    this.gs = this.gs || {};
+    const fin = () => {
+        const g = this.gs[key]; if (!g) return;
+        this.gs[key] = null;
+        if (!g.on) return;
+        this.swipeT = performance.now();
+        const st = this.get(sp, 0);
+        if ((g.d > W * 0.22 || g.v > 500) && g.d > 0 && canPrev()) { prev(); st.x = g.d - W; }
+        else if ((g.d < -W * 0.22 || g.v < -500) && g.d < 0 && canNext()) { next(); st.x = g.d + W; }
+        st.v = g.v; this.go(sp, 0, 'def', 0);
+    };
+    return {
+      down: (e) => { this.onRelease(fin); let k = 1; try { k = e.currentTarget.getBoundingClientRect().width / W || 1; } catch (err) {} this.gs[key] = { x0: e.clientX, y0: e.clientY, k: k, on: false, off: 0, d: 0, lt: performance.now(), v: 0 }; },
+      move: (e) => {
+        const g = this.gs[key]; if (!g) return;
+        if (e.pointerType === 'mouse' && e.buttons === 0) { fin(); return; }
+        const dx = (e.clientX - g.x0) / g.k, dy = (e.clientY - g.y0) / g.k;
+        if (!g.on) {
+          if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { this.gs[key] = null; return; }
+          if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+          g.on = true; g.off = dx; g.lt = performance.now();
+          try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        let d = dx - g.off; if ((d > 0 && !canPrev()) || (d < 0 && !canNext())) d = d * 0.25;
+        const now = performance.now();
+        g.v = 0.6 * g.v + 0.4 * ((d - g.d) / Math.max(0.001, (now - g.lt) / 1000)); g.d = d; g.lt = now;
+        this.hold(sp, d, g.v);
+      },
+      up: fin
+    };
+  }
+  /* true сразу после свайпа: страховка, чтобы отпускание пальца не сработало как нажатие */
+  swiped() { return this.swipeT !== undefined && performance.now() - this.swipeT < 350; }
   /* вложенный экран настроек въезжает справа и уезжает обратно */
   setLim(on) {
     this.setState({ lim: on });
@@ -876,13 +1246,64 @@ class Component extends DCLogic {
     if (this.state.dir !== 'out') this.setDir('out');
     if (mode === 'sub') {
       const cat = sub ? sub.cat : 'fun', amt = sub ? String(Math.round(sub.amt * 1000)) : '';
-      const quick = this.state.quick.indexOf(cat) >= 0 ? this.state.quick : [cat].concat(this.state.quick).slice(0, 7);
-      this.setState({ fm: 'sub', editId: sub ? sub.id : null, subName: sub ? sub.name : '', cat: cat, quick: quick, cm: 0, date: new Date(2026, 11, sub ? sub.day : new Date(this.T0).getDate()).getTime() });
+      this.setState(this.useCat(cat));
+      this.setState({ fm: 'sub', editId: sub ? sub.id : null, subName: sub ? sub.name : '', cat: cat, cm: 0, date: new Date(2026, 11, sub ? sub.day : new Date(this.T0).getDate()).getTime() });
       this.pickCat(cat); this.setAmt(amt);
-    } else if (this.state.fm !== 'tx') {
-      this.setState({ fm: 'tx', editId: null, cat: 'food', date: this.T0 }); this.pickCat('food'); this.setAmt('');
+    } else if (this.state.fm !== 'tx' || this.stale) {
+      this.stale = false;
+      this.setState({ fm: 'tx', editId: null, cat: 'food', date: this.T0, note: '' }); this.pickCat('food'); this.setAmt('');
     }
     this.setAdd(true);
+  }
+  /* комментарий: пилюля в строке «Категория» раскрывается в поле ввода поверх формы (как дата раскрывается в календарь) */
+  /* комментарий: кнопка в форме открывает плавающее поле поверх затемнённой формы (как диалог) */
+  setNote(on) {
+    this.setState(on || (this.state.note || '').trim() ? { noteOpen: on } : { noteOpen: on, note: '' });
+    this.go('cm', on ? 1 : 0, 'fast', 0); this.go('cmf', on ? 1 : 0, 'fx', 0);
+  }
+  /* операция из истории: лист с подробностями */
+  setTx(t) {
+    if (t) this.txRef = t;
+    this.setState({ txOpen: !!t });
+    this.go('ts', t ? 0 : 780, 'def', 780); this.go('tsf', t ? 1 : 0, 'fx', 0);
+  }
+  /* правка операции: та же форма, заполненная её данными */
+  editTx(t, from) {
+    /* форма раскрывается из кнопки «Изменить» */
+    this.origin = from ? Object.assign({}, from, { r: 26, bg: '#1b1b1f' }) : this.FAB; this.editRef = t;
+    if (this.state.dir !== t.dir) this.setDir(t.dir);
+    this.setState(this.useCat(t.cat));
+    this.setState({ fm: 'tx', editId: null, cat: t.cat, cm: 0, date: t.date, note: t.note || '' });
+    this.pickCat(t.cat); this.setAmt(String(Math.round(t.amt * 1000)));
+    this.setAdd(true);
+  }
+  /* настройки -> категории: страница-список и лист редактора */
+  setCatPage(on) { this.setState({ catPage: on }); this.go('catp', on ? 1 : 0, 'def', 0); }
+  setCe(open, id, dir) {
+    if (open) {
+      const c = id ? this.cats[id] : null, sd = this.get('cedir', 4); sd.x = 4; sd.to = 4; sd.v = 0;
+      this.setState({ ceOpen: true, ce: c ? { id: id, dir: dir, name: c.name, d: c.d, col: c.col } : { id: null, dir: dir, name: '', d: this.ICONS[0], col: this.PAL[0] } });
+    } else this.setState({ ceOpen: false });
+    this.go('ces', open ? 0 : 780, 'def', 780); this.go('cesf', open ? 1 : 0, 'fx', 0);
+  }
+  saveCe() {
+    const e = this.state.ce, name = e.name.trim();
+    if (!name) return;
+    const list = e.dir === 'in' ? this.incList : this.catList;
+    if (e.id) {
+      const old = this.cats[e.id].name, row = list.filter((x) => x[0] === e.id)[0];
+      if (row) { row[1] = name; row[2] = e.d; }
+      Object.assign(this.cats[e.id], { name: name, d: e.d, col: e.col });
+      /* у операций без своего названия заголовок — имя категории: переименовываем вместе с ней */
+      this.tx.forEach((t) => { if (t.cat === e.id && t.title === old) t.title = name; });
+    } else {
+      const id = 'u' + (++this.catSeq);
+      /* новая категория встаёт перед «Другое» */
+      list.splice(list.length - 1, 0, [id, name, e.d, '#e3e2ea', '#1b1b1f']);
+      this.cats[id] = { name: name, d: e.d, bg: '#e3e2ea', fg: '#1b1b1f', col: e.col };
+    }
+    this.ver++; this.memo = {};
+    this.setCe(false);
   }
   setConfirm(on) {
     this.setState({ confirm: on });
@@ -893,6 +1314,10 @@ class Component extends DCLogic {
     this.go('fab', on ? 1 : 0, 'def', 0); this.go('fabFx', on ? 1 : 0, 'fx', 0);
     if (!on && this.state.all) this.setAll(false);
     if (!on && this.state.dateOpen) this.setDate(false);
+    if (!on && this.state.noteOpen) this.setNote(false);
+    if (!on && this.state.eqOn) this.setEq(false);
+    /* закрыли правку без сохранения — следующая «+» начнёт с чистой формы */
+    if (!on && this.editRef) { this.editRef = null; this.stale = true; }
   }
   renderVals() {
     const s = this.state, H = this.home(), T0 = this.T0;
@@ -911,6 +1336,7 @@ class Component extends DCLogic {
     /* когда форма полностью свернулась обратно в строку, возвращаем начало раскрытия к кнопке «+» */
     if (!s.add && this.origin !== this.FAB && Math.abs(f) < 0.002 && ff < 0.002) this.origin = this.FAB;
     const O = this.origin;
+    const overSheet = s.txOpen && (s.add || this.val('fab', 0) > 0.01);
     const selI = s.sel === null || s.sel >= H.vals.length ? H.def : s.sel, many = H.vals.length > 8;
     const bars = H.vals.map((v, i) => {
       const p = this.val('s' + i, 0);
@@ -941,14 +1367,18 @@ class Component extends DCLogic {
       const c = this.cats[k], on = s.cat === k;
       return {
         name: c.name, d: c.d, on: on ? 'true' : 'false',
-        bg: on ? '#1b1b1f' : c.bg, fg: on ? '#ffffff' : c.fg, r: px(Math.max(8, L(20, 34, this.val('t_' + k, 0)))),
+        bg: on ? '#1b1b1f' : c.bg, fg: on ? '#ffffff' : c.fg, ic: on ? '#ffffff' : c.col, r: px(Math.max(8, L(20, 34, this.val('t_' + k, 0)))),
         pick: () => {
+          if (this.swiped()) return;
+          if (this.lpFired) { this.lpFired = false; return; }
           this.pickCat(k);
           if (!fromAll) { this.setState({ cat: k }); return; }
-          const quick = [k].concat(this.state.quick.filter((x) => x !== k)).slice(0, 7);
-          this.setState({ cat: k, quick: quick });
+          this.setState(Object.assign({ cat: k }, this.useCat(k)));
           this.setAll(false);
-        }
+        },
+        /* долгое нажатие на быструю категорию включает режим настройки */
+        lpDown: () => { clearTimeout(this.lpT); this.lpFired = false; this.lpT = setTimeout(() => { this.lpT = null; this.lpFired = true; this.setEq(true); }, 450); },
+        lpUp: () => { if (this.lpT) { clearTimeout(this.lpT); this.lpT = null; } }
       };
     };
     const q = s.q.trim().toLowerCase();
@@ -975,22 +1405,56 @@ class Component extends DCLogic {
     const dsum = dv.reduce((x, y) => x + y, 0) || 1, sweep = cl(this.val('sweep', 0));
     const ringIcons = ['food', 'taxi', 'cafe', 'home', 'net', 'other', 'fun'].map((k) => this.cats[k].d);
     const ringNames = ['food', 'taxi', 'cafe', 'home', 'net', 'other', 'fun'].map((k) => this.cats[k].name);
+    const tv = [0, 1, 2, 3, 4, 5, 6].map((i) => Math.max(0, this.get('d' + i, 0).to)), tsum = tv.reduce((x, y) => x + y, 0) || 1, tshare = tv.map((x) => x / tsum);
+    let firstI = -1; tv.forEach((x, i) => { if (x > 0 && firstI < 0) firstI = i; });
+    const HG = 2.5 / RR * 180 / Math.PI;
+    const halfAt = (end, r) => { const a = (end - DG) * Math.PI / 180, c = P(end - DG, RR), ux = Math.cos(a) * r, uy = Math.sin(a) * r; return 'M' + n1(c[0] - ux) + ' ' + n1(c[1] - uy) + 'A' + r + ' ' + r + ' 0 0 0 ' + n1(c[0] + ux) + ' ' + n1(c[1] + uy) + 'Z'; };
     let ang = -90;
     dv.forEach((v, i) => {
       const st = ang, en = ang + v / dsum * 360 * sweep; ang = en;
-      const p0 = P(st - DG, RR), p1 = P(en - DG, RR), pl = P((st + en) / 2, RR + 32);
+      /* первый ненулевой сегмент начинается ровно от верха (с зазором под белую обводку): место под колпачком последнего занимает подложка ringFill */
+      const p0 = P(i === firstI ? st + HG : st - DG, RR), p1 = P(en - DG, RR), pl = P((st + en) / 2, RR + 32);
       ring['g' + i] = {
         d: 'M' + n1(p0[0]) + ' ' + n1(p0[1]) + 'A' + RR + ' ' + RR + ' 0 ' + (en - st > 180 ? 1 : 0) + ' 1 ' + n1(p1[0]) + ' ' + n1(p1[1]),
         x: n1(p1[0]), y: n1(p1[1]),
         tr: 'translate(' + n1(p1[0] - 7) + ' ' + n1(p1[1] - 7) + ') scale(0.583)',
         icon: ringIcons[i], pct: Math.round(v / dsum * 100) + '%',
         lx: px(pl[0] - 20), ly: px(pl[1] - 9), amount: fmt(v * 1000),
+        /* в легенде только категории с тратами за период; название — из категории (её можно переименовать) */
+        disp: this.get('d' + i, 0).to > 0 ? 'flex' : 'none', name: ringNames[i],
+        /* значок помещается, только если доля сегмента не меньше ~4,5% (16° дуги); у меньших остаётся цвет и процент. У нулевых нет и процента */
+        cop: this.get('d' + i, 0).to > 0 ? '1' : '0',
+        /* у первого сегмента белая обводка колпачка — только передняя половина: задняя легла бы на подложку стыка и резала её */
+        hop: this.get('d' + i, 0).to > 0 && i !== firstI ? '1' : '0', hh: i === firstI ? halfAt(en, 16.5) : '',
+        iop: tshare[i] * 360 >= 16 ? '1' : '0', ipe: tshare[i] * 360 >= 16 ? 'auto' : 'none', pdisp: tshare[i] * 360 >= 14 ? 'block' : 'none',
         aria: ringNames[i] + ': ' + fmt(v * 1000) + ' сум, открыть в истории', open: () => this.openCat(i)
       };
     });
     /* замыкание кольца: передняя половина последнего колпачка поверх начала первого сегмента */
     const half = (r) => { const a = (ang - DG) * Math.PI / 180, c = P(ang - DG, RR), ux = Math.cos(a) * r, uy = Math.sin(a) * r; return 'M' + n1(c[0] - ux) + ' ' + n1(c[1] - uy) + 'A' + r + ' ' + r + ' 0 0 0 ' + n1(c[0] + ux) + ' ' + n1(c[1] + uy) + 'Z'; };
-    ring.capW = half(16.5); ring.capC = half(14); ring.capOp = sweep > 0.985 ? 1 : 0; ring.ringOp = sweep > 0.02 ? 1 : 0;
+    /* замыкание кольца. Подложка цвета первого сегмента лежит ПОД всеми сегментами в зоне последнего колпачка: углы вокруг его
+       круглого торца закрашены, а мелкие сегменты у стыка остаются поверх и не перекрываются. Отдельный колпачок сверху больше не нужен */
+    const slotKeys = ['food', 'taxi', 'cafe', 'home', 'net', 'other', 'fun'], f0 = P(-90 - DG - 3, RR), f1 = P(-90 + HG + 0.6, RR);
+    ring.ringFill = 'M' + n1(f0[0]) + ' ' + n1(f0[1]) + 'A' + RR + ' ' + RR + ' 0 0 1 ' + n1(f1[0]) + ' ' + n1(f1[1]);
+    ring.fillCol = firstI >= 0 ? this.cats[slotKeys[firstI]].col : '#ffffff'; ring.fillOp = firstI >= 0 ? 1 : 0; ring.fillOpen = () => { if (firstI >= 0) this.openCat(firstI); };
+    /* поверх всего — колпачок последнего ненулевого сегмента: он должен лежать над началом первого сегмента (у маленького первого
+       сегмента его собственный колпачок заходит назад за верхнюю точку). Рисуется только та часть колпачка, которую не закрывает
+       предыдущий сегмент, — иначе он перекрыл бы мелких соседей */
+    let lastI = -1; tv.forEach((x, i) => { if (x > 0) lastI = i; });
+    const aL = lastI >= 0 ? tshare[lastI] * 360 * sweep : 0, c1 = P(ang - DG, RR), c0 = P(ang - aL - DG, RR), dC = Math.hypot(c1[0] - c0[0], c1[1] - c0[1]);
+    const crescent = (r1, r0) => {
+      const x = (dC * dC - r0 * r0 + r1 * r1) / (2 * dC);
+      if (!(dC > 0.5) || Math.abs(x) >= r1) return '';
+      const au = Math.atan2(c0[1] - c1[1], c0[0] - c1[0]), d1 = Math.acos(x / r1), d0 = Math.acos(Math.max(-1, Math.min(1, (dC - x) / r0))), pts = [];
+      for (let k = 0; k <= 24; k++) { const t = d1 + (2 * Math.PI - 2 * d1) * k / 24; pts.push([c1[0] + r1 * Math.cos(au + t), c1[1] + r1 * Math.sin(au + t)]); }
+      for (let k = 0; k <= 12; k++) { const t = d0 - 2 * d0 * k / 12; pts.push([c0[0] + r0 * Math.cos(au + Math.PI + t), c0[1] + r0 * Math.sin(au + Math.PI + t)]); }
+      return 'M' + pts.map((p) => n1(p[0]) + ' ' + n1(p[1])).join('L') + 'Z';
+    };
+    /* «тесно» — когда сам последний сегмент короче колпачка с обводкой (а не когда соседний колпачок близко по другую сторону стыка) */
+    const tight = lastI >= 0 && aL * Math.PI / 180 * RR < 14 + 16.5;
+    ring.capW = tight ? crescent(16.5, 16.5) : half(16.5); ring.capC = tight ? crescent(14, 16.5) : half(14);
+    ring.capCol = lastI >= 0 ? this.cats[slotKeys[lastI]].col : '#ffffff'; ring.capOpen = () => { if (lastI >= 0) this.openCat(lastI); };
+    ring.capOp = sweep > 0.985 && lastI >= 0 && lastI !== firstI ? 1 : 0; ring.ringOp = sweep > 0.02 ? 1 : 0;
     /* «сегодня» в макете — суббота, 5 декабря 2026 */
     const DAY = 86400000, today = new Date(2026, 11, 5), mon = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
     const ago = (dt) => Math.round((today.getTime() - dt.getTime()) / DAY);
@@ -998,18 +1462,22 @@ class Component extends DCLogic {
     const names = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
     const first = new Date(2026, 11 - s.cm, 1), lead = (first.getDay() + 6) % 7;
     const dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-    const dateDays = [];
-    for (let i = 0; i < lead; i++) dateDays.push({ num: '', aria: '', on: 'false', off: 'true', vis: 'hidden', bg: 'transparent', fg: '#1b1b1f', r: '22px', bd: '0', op: 1, pick: () => {} });
-    for (let n = 1; n <= dim; n++) {
-      const dt = new Date(first.getFullYear(), first.getMonth(), n);
-      const on = dt.getTime() === s.date, future = s.fm !== 'sub' && ago(dt) < 0, isToday = ago(dt) === 0;
-      dateDays.push({
-        num: n, aria: n + ' ' + mon[dt.getMonth()], on: on ? 'true' : 'false', off: future ? 'true' : 'false', vis: 'visible',
-        bg: on ? '#1b1b1f' : 'transparent', fg: on ? '#ffffff' : '#1b1b1f', r: on ? '14px' : '22px',
-        bd: isToday && !on ? '2px solid #1b1b1f' : '0', op: future ? 0.3 : 1,
-        pick: () => { if (future) return; this.setState({ date: dt.getTime() }); this.setDate(false); }
-      });
-    }
+    const daysFor = (cmX) => {
+      const f0 = new Date(2026, 11 - cmX, 1), ld = (f0.getDay() + 6) % 7, dm = new Date(f0.getFullYear(), f0.getMonth() + 1, 0).getDate(), out = [];
+      for (let i = 0; i < ld; i++) out.push({ num: '', aria: '', on: 'false', off: 'true', vis: 'hidden', bg: 'transparent', fg: '#1b1b1f', r: '22px', bd: '0', op: 1, pick: () => {} });
+      for (let n = 1; n <= dm; n++) {
+        const dt = new Date(f0.getFullYear(), f0.getMonth(), n);
+        const on = dt.getTime() === s.date, future = s.fm !== 'sub' && ago(dt) < 0, isToday = ago(dt) === 0;
+        out.push({
+          num: n, aria: n + ' ' + mon[dt.getMonth()], on: on ? 'true' : 'false', off: future ? 'true' : 'false', vis: 'visible',
+          bg: on ? '#1b1b1f' : 'transparent', fg: on ? '#ffffff' : (ld + n - 1) % 7 >= 5 ? '#cc3d33' : '#1b1b1f', r: on ? '14px' : '22px',
+          bd: isToday && !on ? '2px solid #1b1b1f' : '0', op: future ? 0.3 : 1,
+          pick: () => { if (future || this.swiped()) return; this.setState({ date: dt.getTime() }); this.setDate(false); }
+        });
+      }
+      return out;
+    };
+    const dateDays = daysFor(s.cm);
     const pa = ago(picked);
     /* вкладки: переход по общей горизонтальной оси, направление зависит от того, с какой вкладки пришли */
     const tabsFx = {}, tp = this.val('tx', 1), tfade = cl(this.val('txf', 1));
@@ -1023,8 +1491,11 @@ class Component extends DCLogic {
     const catKeys = ['food', 'taxi', 'cafe', 'home', 'net', 'other', 'fun'];
     const hq = s.hq.trim().toLowerCase();
     const dayMs = 86400000, hs = s.hSel, hr = this.rangeOf(s.oSel);
-    const shown = this.keep('hist|' + s.hf + '|' + (hr ? hr.join('-') : '') + '|' + s.hCats.join(',') + '|' + hq + '|' + this.ver, () => {
-      const list = this.tx.filter((t) => (s.hf === 'all' || t.dir === s.hf) && (!hr || (t.date >= hr[0] && t.date < hr[1])) && (s.hCats.length === 0 || s.hCats.indexOf(t.cat) >= 0) && (!hq || t.title.toLowerCase().indexOf(hq) >= 0 || this.cats[t.cat].name.toLowerCase().indexOf(hq) >= 0));
+    /* выбор категорий переживает смену направления: действуют только категории текущего направления, остальные ждут */
+    const inDir = (hf, list) => this.hcIn(hf, list);
+    const eff = inDir(s.hf, s.hCats);
+    const shown = this.keep('hist|' + s.hf + '|' + (hr ? hr.join('-') : '') + '|' + eff.join(',') + '|' + hq + '|' + this.ver, () => {
+      const list = this.tx.filter((t) => (s.hf === 'all' || t.dir === s.hf) && (!hr || (t.date >= hr[0] && t.date < hr[1])) && (eff.length === 0 || eff.indexOf(t.cat) >= 0) && (!hq || t.title.toLowerCase().indexOf(hq) >= 0 || (t.note || '').toLowerCase().indexOf(hq) >= 0 || this.cats[t.cat].name.toLowerCase().indexOf(hq) >= 0));
       const net = {};
       list.forEach((t) => { net[t.date] = (net[t.date] || 0) + (t.dir === 'in' ? t.amt : -t.amt); });
       return { list: list, net: net };
@@ -1038,7 +1509,7 @@ class Component extends DCLogic {
         const dt = new Date(t.date), back = Math.round((T0 - t.date) / dayMs), net = shown.net[t.date];
         hItems.push({ head: true, row: false, label: back === 0 ? 'Сегодня' : back === 1 ? 'Вчера' : dt.getDate() + ' ' + longMon[dt.getMonth()] + (dt.getFullYear() === 2026 ? '' : ' ' + dt.getFullYear()), total: (net < 0 ? '−' : '+') + fmt(Math.abs(net) * 1000) });
       }
-      hItems.push({ head: false, row: true, d: this.cats[t.cat].d, title: t.title, meta: this.cats[t.cat].name + ' · ' + t.time, amount: (t.dir === 'in' ? '+' : '−') + fmt(t.amt * 1000), r: (firstOfDay ? '28px 28px ' : '0 0 ') + (lastOfDay ? '28px 28px' : '0 0') });
+      hItems.push({ head: false, row: true, amtC: t.dir === 'in' ? '#0b7a32' : '#1b1b1f', open: () => this.setTx(t), d: this.cats[t.cat].d, col: this.cats[t.cat].col, title: t.title, meta: this.cats[t.cat].name + ' · ' + t.time + (t.note ? ' · ' + t.note : ''), amount: (t.dir === 'in' ? '+' : '−') + fmt(t.amt * 1000), r: (firstOfDay ? '28px 28px ' : '0 0 ') + (lastOfDay ? '28px 28px' : '0 0') });
     }
     /* бюджеты */
     const lim = s.limits, limSum = lim.reduce((x, y) => x + y, 0), decA = this.dec(), spent = decA.total, left = limSum - spent;
@@ -1046,7 +1517,7 @@ class Component extends DCLogic {
       const over = v > lim[i], open = s.bgOpen === i, e = this.val('be' + i, 0);
       const setLimit = (d) => { const next = this.state.limits.slice(); next[i] = Math.max(50, next[i] + d); this.setState({ limits: next }); this.timers.push(setTimeout(() => this.bgRetarget(false), 0)); };
       return {
-        name: this.cats[catKeys[i]].name, d: this.cats[catKeys[i]].d, open: open ? 'true' : 'false',
+        name: this.cats[catKeys[i]].name, d: this.cats[catKeys[i]].d, col: this.cats[catKeys[i]].col, open: open ? 'true' : 'false',
         sub: over ? 'Превышен на ' + fmt((v - lim[i]) * 1000) : fmt(v * 1000) + ' из ' + fmt(lim[i] * 1000),
         subW: over ? 800 : 600, subC: over ? '#1b1b1f' : '#5c5d68',
         pct: Math.round(v / lim[i] * 100) + '%', w: (cl(this.val('bp' + i, 0)) * 100).toFixed(1) + '%',
@@ -1090,8 +1561,10 @@ class Component extends DCLogic {
       res[P + 'PrevOp'] = (gran === 'month' ? yr <= 2015 : cm >= 143) ? 0.3 : 1; res[P + 'NextOp'] = (gran === 'month' ? yr >= 2026 : cm === 0) ? 0.3 : 1;
       res[P + 'Prev'] = () => { if (gran === 'month') { set({ yr: Math.max(2015, yr - 1) }); return; } const n = Math.min(143, cm + 1); set({ cm: n }); this.go(o.spring, (o.h || ((g2, c2) => this.pkHeight(g2, c2)))(gran, n), 'def', 0); };
       res[P + 'Next'] = () => { if (gran === 'month') { set({ yr: Math.min(2026, yr + 1) }); return; } const n = Math.max(0, cm - 1); set({ cm: n }); this.go(o.spring, (o.h || ((g2, c2) => this.pkHeight(g2, c2)))(gran, n), 'def', 0); };
-      const first = new Date(2026, 11 - cm, 1), lead = (first.getDay() + 6) % 7, dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), cells = [];
-      if (res[P + 'IsCal']) {
+      this['pkPrev_' + P] = res[P + 'Prev']; this['pkNext_' + P] = res[P + 'Next'];
+      const calFor = (cmX) => {
+      const first = new Date(2026, 11 - cmX, 1), lead = (first.getDay() + 6) % 7, dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), cells = [];
+      if (res[P + 'IsCal'] && cmX >= 0 && cmX <= 143) {
         for (let i = 0; i < lead; i++) cells.push({ num: '', aria: '', on: 'false', off: 'true', vis: 'hidden', bg: 'transparent', fg: '#1b1b1f', r: '22px', bd: '0', op: 1, pick: () => {} });
         for (let n = 1; n <= dim; n++) {
           const dt = new Date(first.getFullYear(), first.getMonth(), n), ts = dt.getTime(), col = (lead + n - 1) % 7;
@@ -1104,9 +1577,10 @@ class Component extends DCLogic {
           } else { on = !!sel && sel.g === 'day' && sel.ts === ts; if (on) r = '14px'; }
           const off = gran === 'week' ? monday > T0 : ts > T0;
           cells.push({ num: n, aria: n + ' ' + longMon[first.getMonth()], on: on ? 'true' : 'false', off: off ? 'true' : 'false', vis: 'visible',
-            bg: on ? '#1b1b1f' : 'transparent', fg: on ? '#ffffff' : '#1b1b1f', r: r, bd: ts === T0 && !on ? '2px solid #1b1b1f' : '0', op: off ? 0.3 : 1,
+            /* выходные (сб, вс) — красным: по ним проще ориентироваться в сетке */
+            bg: on ? '#1b1b1f' : 'transparent', fg: on ? '#ffffff' : col >= 5 ? '#cc3d33' : '#1b1b1f', r: r, bd: ts === T0 && !on ? '2px solid #1b1b1f' : '0', op: off ? 0.3 : 1,
             pick: () => {
-              if (off) return;
+              if (off || this.swiped()) return;
               if (gran === 'week') done({ g: 'week', ts: monday });
               else if (gran !== 'range') done({ g: 'day', ts: ts });
               else if (r0 === null) set({ R0: ts });
@@ -1114,7 +1588,9 @@ class Component extends DCLogic {
             } });
         }
       }
-      res[P + 'Cal'] = cells;
+      return cells;
+      };
+      res[P + 'Cal'] = calFor(cm); res[P + 'CalPrev'] = calFor(cm + 1); res[P + 'CalNext'] = calFor(cm - 1);
       res[P + 'Months'] = fullMon.map((nm, mi) => {
         const on = !!sel && sel.g === 'month' && sel.y === yr && sel.m === mi;
         return { name: nm, on: on ? 'true' : 'false', off: 'false', bg: on ? '#1b1b1f' : '#f3f3f9', fg: on ? '#ffffff' : '#1b1b1f', r: on ? '26px' : '18px', op: 1, bd: yr === 2026 && mi === 11 && !on ? '2px solid #1b1b1f' : '0',
@@ -1130,7 +1606,62 @@ class Component extends DCLogic {
       return res;
     };
     const pkHome = pk('o', { h: (g2, c2) => this.customH(c2), spring: 'op', close: () => this.setOPanel(false), changed: () => { this.setState({ hMore: 40 }); for (let j = 0; j < 7; j++) this.go('osf' + j, j === 6 ? 1 : 0, 'fx', j === 2 ? 1 : 0); after(() => this.retarget(true)); }, reset: { g: 'month', y: 2026, m: 11 }, resetName: 'Текущий месяц', isReset: (v) => v.g === 'month' && v.y === 2026 && v.m === 11 });
+    const swSheet = this.swipe('sheet', 'y', () => this.state.all, (d, v) => this.hold('panel', d, v),
+      (d, v) => { if (d > 120 || v > 900) this.setAll(false); else this.go('panel', 0, 'def', 780); });
+    const swHs = this.swipe('hs', 'y', () => this.state.hPanel, (d, v) => this.hold('hs', d, v),
+      (d, v) => { if (d > 120 || v > 900) this.setHPanel(null); else this.go('hs', 0, 'def', 780); });
+    const swTs = this.swipe('ts', 'y', () => this.state.txOpen, (d, v) => this.hold('ts', d, v),
+      (d, v) => { if (d > 120 || v > 900) this.setTx(null); else this.go('ts', 0, 'def', 780); });
+    const txS = this.txRef || this.tx[0], txDt = new Date(txS.date), txAgo = ago(txDt);
+    const cmP = this.val('cm', 0), cmF = cl(this.val('cmf', 0)), cmHas = s.note.trim() !== '';
+    if (!this.S['ey___more']) this.layoutQ({ open: false, snap: true });
+    const emP = this.val('em', 0), emF = cl(this.val('emf', 0)), eqSlots = this.qk(), eqKeys = this.list().map((c) => c[0]).concat(['__last']);
+    const rowsOf = (cmX) => { const f0 = new Date(2026, 11 - cmX, 1), dm = new Date(2026, 12 - cmX, 0).getDate(); return Math.ceil(((f0.getDay() + 6) % 7 + dm) / 7); };
+    /* высота окна сетки идёт пружиной к числу недель текущего месяца, как бы месяц ни сменился */
+    const ocT = rowsOf(s.ocm) * 46 - 2, fcT = rowsOf(s.cm) * 46 - 2;
+    if (this.get('ocgh', ocT).to !== ocT) this.go('ocgh', ocT, 'def', ocT);
+    if (this.get('fcgh', fcT).to !== fcT) this.go('fcgh', fcT, 'def', fcT);
+    const flO = this.pager('ocal', 'ocp', 326, () => this.state.ocm < 143, () => this.state.ocm > 0,
+      () => { const n = this.state.ocm + 1; if (this.pkPrev_o) this.pkPrev_o(); this.go('ocgh', rowsOf(n) * 46 - 2, 'def', 0); },
+      () => { const n = this.state.ocm - 1; if (this.pkNext_o) this.pkNext_o(); this.go('ocgh', rowsOf(n) * 46 - 2, 'def', 0); });
+    const flF = this.pager('fcal', 'fcp', 338, () => this.state.cm < 11, () => this.state.cm > 0,
+      () => { const n = this.state.cm + 1; this.setMonth(n); this.go('fcgh', rowsOf(n) * 46 - 2, 'def', 0); },
+      () => { const n = this.state.cm - 1; this.setMonth(n); this.go('fcgh', rowsOf(n) * 46 - 2, 'def', 0); });
+    const swPage = (key, sp, isOpen, close) => this.swipe(key, 'x', isOpen, (d, v) => this.hold(sp, 1 - Math.max(0, d) / 390, -v / 390),
+      (d, v) => { if (d > 120 || v > 700) close(); else this.go(sp, 1, 'def', 0); });
+    const swSet = swPage('set', 'setP', () => this.state.menu && !this.state.lim && !this.state.catPage, () => this.setMenu(false));
+    const swCat = swPage('catp', 'catp', () => this.state.catPage && !this.state.ceOpen, () => this.setCatPage(false));
+    const swCe = this.swipe('ces', 'y', () => this.state.ceOpen, (d, v) => this.hold('ces', d, v),
+      (d, v) => { if (d > 120 || v > 900) this.setCe(false); else this.go('ces', 0, 'def', 780); });
+    const ce = s.ce, ceOk = ce.name.trim() !== '';
+    const cgRow = (dir) => (c) => ({ aria: 'Изменить: ' + this.cats[c[0]].name, name: this.cats[c[0]].name, d: this.cats[c[0]].d, col: this.cats[c[0]].col, open: () => { if (!this.swiped()) this.setCe(true, c[0], dir); } });
+    const swLim = swPage('lim', 'lim', () => this.state.lim, () => this.setLim(false));
+    const setP = this.val('setP', 0);
     const limAll = s.limits.reduce((x, y) => x + y, 0), bigU = this.big;
+    const hcG = this.hcGroups(s.dHf);
+    const effD = inDir(s.dHf, s.dCats);
+    const allOn = effD.length === 0, allFx = cl(this.val('hkf_all', allOn ? 1 : 0));
+    const hcAllTile = { name: 'Все', d: 'M4 6h16M4 12h16M4 18h16', on: allOn ? 'true' : 'false', ic: mix('#1b1b1f', '#ffffff', allFx),
+      bg: mix('#e3e2ea', '#1b1b1f', allFx), fg: mix('#1b1b1f', '#ffffff', allFx), r: px(Math.max(8, L(12, 20, this.val('hk_all', allOn ? 1 : 0)))), w: px(this.chipW('Все')),
+      pick: () => {
+        /* «Все» снимает категории только текущего направления (в режиме «Все» — все) */
+        const drop = inDir(this.state.dHf, this.state.dCats);
+        drop.forEach((k) => { this.go('hk_' + k, 0, 'fast', 1); this.go('hkf_' + k, 0, 'fx', 1); });
+        this.go('hk_all', 1, 'fast', allOn ? 1 : 0); this.go('hkf_all', 1, 'fx', allOn ? 1 : 0); this.setState({ dCats: this.state.dCats.filter((k) => drop.indexOf(k) < 0) });
+      } };
+    const hcTile = (k) => {
+      const on = s.dCats.indexOf(k) >= 0, sp = this.val('hk_' + k, on ? 1 : 0), fx = cl(this.val('hkf_' + k, on ? 1 : 0));
+      return { name: this.cats[k].name, d: this.cats[k].d, on: on ? 'true' : 'false', ic: mix(this.cats[k].col, '#ffffff', fx),
+        bg: mix('#e3e2ea', '#1b1b1f', fx), fg: mix('#1b1b1f', '#ffffff', fx), r: px(Math.max(8, L(12, 20, sp))), w: px(this.chipW(this.cats[k].name)),
+        pick: () => {
+          if (this.swiped()) return;
+          const cur = this.state.dCats, next = on ? cur.filter((x) => x !== k) : cur.concat([k]);
+          this.setState({ dCats: next });
+          this.go('hk_' + k, on ? 0 : 1, 'fast', on ? 1 : 0); this.go('hkf_' + k, on ? 0 : 1, 'fx', on ? 1 : 0);
+          const n1 = inDir(this.state.dHf, next).length === 0 ? 1 : 0, n0 = inDir(this.state.dHf, cur).length === 0 ? 1 : 0;
+          this.go('hkf_all', n1, 'fx', n0); this.go('hk_all', n1, 'fast', n0);
+        } };
+    };
     const subNext = (day) => { const now = new Date(T0), dt = new Date(now.getFullYear(), now.getMonth() + (day > now.getDate() ? 0 : 1), day); return dt.getDate() + ' ' + ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'][dt.getMonth()]; };
     const subOn = s.subsList.filter((x) => x.on), subSum = subOn.reduce((x, d2) => x + d2.amt, 0), subActive = subOn.length;
     const subDays = (day) => { const now = new Date(T0); return day > now.getDate() ? day - now.getDate() : day + 31 - now.getDate(); };
@@ -1152,64 +1683,95 @@ class Component extends DCLogic {
     const customFx = cl(this.val('osf6', 0));
     return Object.assign(ring, tabsFx, pkHome, {
       hFilters: [['all', 'Все'], ['out', 'Расходы'], ['in', 'Доходы']].map((p, pi) => ({
-        name: p[1], on: s.hf === p[0] ? 'true' : 'false',
-        fg: mix('#1b1b1f', '#ffffff', 1 - Math.abs(this.val('per', 4) - (4 + pi * 107.33)) / 54),
-        pick: () => { this.setState({ hf: p[0], hMore: 40 }); this.go('per', 4 + pi * 107.33, 'fast', 4); }
+        name: p[1], on: s.dHf === p[0] ? 'true' : 'false',
+        fg: mix('#1b1b1f', '#ffffff', 1 - Math.abs(this.val('per', 4) - (4 + pi * 118)) / 59),
+        pick: () => {
+          if (this.swiped() || this.state.dHf === p[0]) return;
+          /* при смене направления выбор не сбрасывается; чип «Все» выбран, если в новом направлении ничего не выбрано */
+          const a1 = inDir(p[0], this.state.dCats).length === 0 ? 1 : 0, a0 = inDir(this.state.dHf, this.state.dCats).length === 0 ? 1 : 0;
+          const from = ['all', 'out', 'in'].indexOf(this.state.dHf);
+          this.setState({ dHf: p[0] });
+          /* у «Все» новое значение сразу, без анимации: набор чипов сменился целиком и въезжает сам */
+          const sa = this.get('hk_all', a1), sb = this.get('hkf_all', a1); sa.x = a1; sa.to = a1; sa.v = 0; sb.x = a1; sb.to = a1; sb.v = 0;
+          this.go('per', 4 + pi * 118, 'fast', 4);
+          /* чипы нового направления въезжают с той стороны, куда ушёл переключатель (shared axis X), и проявляются */
+          const sx = this.get('hcx', 0), sf = this.get('hcf', 1); sx.x = (pi > from ? 1 : -1) * 40; sx.v = 0; sf.x = 0; sf.v = 0;
+          this.go('hcx', 0, 'fast', 0); this.go('hcf', 1, 'fx', 1);
+        }
       })),
-      perX: px(this.val('per', 4) - Math.min(14, Math.abs(this.get('per', 4).v) / 70) / 2), perW: px(103.33 + Math.min(14, Math.abs(this.get('per', 4).v) / 70)),
+      perX: px(this.val('per', 4) - Math.min(14, Math.abs(this.get('per', 4).v) / 70) / 2), perW: px(114 + Math.min(14, Math.abs(this.get('per', 4).v) / 70)),
       /* фильтр по дате и категории */
-      hcToggle: (e) => {
-        try { const sc = e.currentTarget.parentElement.parentElement; if (sc && sc.scrollTop) sc.scrollTop = 0; } catch (err) {}
-        this.setHPanel('cat');
-      },
+      hcToggle: () => { if (!this.swiped()) this.setHPanel('cat'); },
+      /* «Готово» — единственное место, где черновик применяется; свайп вниз и тап мимо листа его отбрасывают */
+      hcApply: () => { if (this.swiped()) return; this.setState({ hf: this.state.dHf, hCats: this.state.dCats.slice(), hMore: 40 }); this.setHPanel(null); },
+      hcSlideX: px(this.val('hcx', 0)), hcSlideOp: cl(this.val('hcf', 1)).toFixed(3),
       hcClose: () => this.setHPanel(null), hcScrim: (0.4 * cl(this.val('hpf', 0))).toFixed(3), hcPE: s.hPanel ? 'auto' : 'none',
       hdOpen: s.hPanel && s.hKind === 'date' ? 'true' : 'false', hcOpen: s.hPanel && s.hKind === 'cat' ? 'true' : 'false',
       hdRot: s.hPanel && s.hKind === 'date' ? '180deg' : '0deg', hcRot: s.hPanel && s.hKind === 'cat' ? '180deg' : '0deg',
       hdBg: !hs ? '#e3e2ea' : '#1b1b1f', hdFg: !hs ? '#1b1b1f' : '#ffffff',
-      hcBg: s.hCats.length === 0 ? '#e3e2ea' : '#1b1b1f', hcFg: s.hCats.length === 0 ? '#1b1b1f' : '#ffffff',
+      hcBg: eff.length === 0 ? '#e3e2ea' : '#1b1b1f', hcFg: eff.length === 0 ? '#1b1b1f' : '#ffffff',
       hdLabel: this.selLabel(hs, 'Все время'),
-      hcLabel: s.hCats.length === 0 ? 'Все категории' : s.hCats.length === 1 ? this.cats[s.hCats[0]].name : 'Категорий: ' + s.hCats.length,
-      hcDone: s.hCats.length === 0 ? 'Готово' : 'Готово · выбрано ' + s.hCats.length,
-      hpH: px(Math.max(0, this.val('hp', 0))), hpOp: cl(this.val('hpf', 0)),
+      hcLabel: eff.length === 0 ? 'Все категории' : eff.length === 1 ? this.cats[eff[0]].name : 'Категорий: ' + eff.length,
+      hcDone: effD.length === 0 ? 'Готово' : 'Готово · выбрано ' + effD.length,
+      hpH: px(Math.max(0, this.val('hp', 0))), hcArea: px(this.hcHeight('all') - 211), hsY: px(Math.max(-12, this.val('hs', 780))),
+      hsDown: swHs.down, hsMove: swHs.move, hsUp: swHs.up,
       hpCat: true,
       /* категории: можно отметить несколько */
-      hCats: [null].concat(this.txCats()).map((k) => {
-        const on = k === null ? s.hCats.length === 0 : s.hCats.indexOf(k) >= 0, id = k === null ? 'all' : k;
-        const sp = this.val('hk_' + id, on ? 1 : 0), fx = cl(this.val('hkf_' + id, on ? 1 : 0));
-        return { name: k === null ? 'Все' : this.cats[k].name, d: k === null ? 'M4 6h16M4 12h16M4 18h16' : this.cats[k].d, on: on ? 'true' : 'false',
-          bg: mix('#e3e2ea', '#1b1b1f', fx), fg: mix('#1b1b1f', '#ffffff', fx), r: px(Math.max(10, L(20, 32, sp))),
-          pick: () => {
-            const cur = this.state.hCats, next = k === null ? [] : cur.indexOf(k) >= 0 ? cur.filter((x) => x !== k) : cur.concat([k]);
-            this.setState({ hCats: next });
-            /* форма плитки — на spatial-пружине, цвет — на effects-пружине */
-            [null].concat(this.txCats()).forEach((c2) => {
-              const id2 = c2 === null ? 'all' : c2, on2 = c2 === null ? next.length === 0 : next.indexOf(c2) >= 0, was = c2 === null ? cur.length === 0 : cur.indexOf(c2) >= 0;
-              this.go('hk_' + id2, on2 ? 1 : 0, 'fast', was ? 1 : 0); this.go('hkf_' + id2, on2 ? 1 : 0, 'fx', was ? 1 : 0);
-            });
-          } };
-      }),
+      hCatsOut: (s.dHf === 'out' ? [hcAllTile] : []).concat(hcG.out.map(hcTile)), hCatsIn: (s.dHf === 'in' ? [hcAllTile] : []).concat(hcG.inc.map(hcTile)),
+      hcHasOut: s.dHf !== 'in' && (hcG.out.length > 0 || s.dHf === 'out'), hcHasIn: s.dHf !== 'out' && (hcG.inc.length > 0 || s.dHf === 'in'), hcHeads: s.dHf === 'all',
+      hcTopAll: s.dHf === 'all', hcAllT: hcAllTile,
       /* одна кнопка фильтров: счётчик активных и строка с их перечнем */
-      hfN: (s.hf !== 'all' ? 1 : 0) + s.hCats.length, hfHas: s.hf !== 'all' || s.hCats.length > 0,
-      hfBg: s.hf !== 'all' || s.hCats.length > 0 ? '#1b1b1f' : '#e3e2ea', hfFg: s.hf !== 'all' || s.hCats.length > 0 ? '#ffffff' : '#1b1b1f',
-      hfAria: 'Фильтры' + (s.hf !== 'all' || s.hCats.length > 0 ? ', активно: ' + ((s.hf !== 'all' ? 1 : 0) + s.hCats.length) : ''),
-      hfSummary: [s.hf === 'out' ? 'Расходы' : s.hf === 'in' ? 'Доходы' : ''].concat([s.hCats.map((k) => this.cats[k].name).join(', ')]).filter((x) => x).join(' · '),
-      hfClear: () => {
-        const cur = this.state.hCats;
-        this.setState({ hf: 'all', hCats: [], hMore: 40 }); this.go('per', 4, 'fast', 4);
-        [null].concat(this.txCats()).forEach((c2) => { const id2 = c2 === null ? 'all' : c2; this.go('hk_' + id2, c2 === null ? 1 : 0, 'fast', c2 === null ? (cur.length === 0 ? 1 : 0) : (cur.indexOf(c2) >= 0 ? 1 : 0)); this.go('hkf_' + id2, c2 === null ? 1 : 0, 'fx', 0); });
-      },
+      hfN: (s.hf !== 'all' ? 1 : 0) + eff.length, hfHas: s.hf !== 'all' || eff.length > 0,
+      hfBg: s.hf !== 'all' || eff.length > 0 ? '#1b1b1f' : '#e3e2ea', hfFg: s.hf !== 'all' || eff.length > 0 ? '#ffffff' : '#1b1b1f',
+      hfAria: 'Фильтры' + (s.hf !== 'all' || eff.length > 0 ? ', активно: ' + ((s.hf !== 'all' ? 1 : 0) + eff.length) : ''),
+      hfSummary: [s.hf === 'out' ? 'Расходы' : s.hf === 'in' ? 'Доходы' : ''].concat([eff.map((k) => this.cats[k].name).join(', ')]).filter((x) => x).join(' · '),
+      hfClear: () => this.setState({ hf: 'all', hCats: [], dHf: 'all', dCats: [], hMore: 40 }),
+      /* активные фильтры — чёрные чипы под поиском; тап по чипу снимает этот фильтр */
+      hfChips: (s.hf !== 'all' ? [{ name: s.hf === 'out' ? 'Расходы' : 'Доходы', aria: 'Убрать фильтр: ' + (s.hf === 'out' ? 'расходы' : 'доходы'), remove: () => this.setState({ hf: 'all', hMore: 40 }) }] : [])
+        .concat(eff.map((k) => ({ name: this.cats[k].name, aria: 'Убрать фильтр: ' + this.cats[k].name, remove: () => this.setState({ hCats: this.state.hCats.filter((x) => x !== k), hMore: 40 }) }))),
       hItems: hItems, hEmpty: hItems.length === 0, hq: s.hq, onHq: (e) => this.setState({ hq: e.target.value, hMore: 40 }),
       hHasMore: shown.list.length > hLim, hMoreText: 'Показать ещё · осталось ' + fmt(shown.list.length - hLim), hShowMore: () => this.setState({ hMore: this.state.hMore + 40 }),
       bgRows: bgRows, setBudget: fmt(limSum * 1000),
       goSettings: () => this.setMenu(true),
-      gearRot: (60 * this.val('gear', 0)).toFixed(1) + 'deg',
+      /* цвета кольца и легенды берутся из категорий */
+      rc: { c0: this.cats.food.col, c1: this.cats.taxi.col, c2: this.cats.cafe.col, c3: this.cats.home.col, c4: this.cats.net.col, c5: this.cats.other.col, c6: this.cats.fun.col },
+      /* настройки -> категории */
+      catOpen: () => { if (!this.swiped()) this.setCatPage(true); }, catBack: () => this.setCatPage(false),
+      catSub: 'Расходов: ' + this.catList.length + ' · доходов: ' + this.incList.length,
+      catX: px(Math.max(0, 390 * (1 - this.val('catp', 0)))), catVis: this.val('catp', 0) < 0.003 ? 'hidden' : 'visible',
+      catDown: swCat.down, catMove: swCat.move, catUp: swCat.up,
+      cgOut: this.catList.map(cgRow('out')), cgIn: this.incList.map(cgRow('in')),
+      cgNew: () => { if (!this.swiped()) this.setCe(true, null, 'out'); },
+      /* у новой категории направление выбирается в листе; у существующей оно не меняется */
+      ceNew: !ce.id, ceDirX: px(this.val('cedir', 4)), ceOutOn: ce.dir === 'out' ? 'true' : 'false', ceInOn: ce.dir === 'in' ? 'true' : 'false',
+      ceOutFg: mix('#ffffff', '#1b1b1f', cl((this.val('cedir', 4) - 4) / 177)), ceInFg: mix('#1b1b1f', '#ffffff', cl((this.val('cedir', 4) - 4) / 177)),
+      ceDirOut: () => { if (this.swiped()) return; this.setState({ ce: Object.assign({}, this.state.ce, { dir: 'out' }) }); this.go('cedir', 4, 'fast', 4); },
+      ceDirIn: () => { if (this.swiped()) return; this.setState({ ce: Object.assign({}, this.state.ce, { dir: 'in' }) }); this.go('cedir', 181, 'fast', 4); },
+      /* лист редактора категории */
+      ceClose: () => this.setCe(false), ceScrim: (0.4 * cl(this.val('cesf', 0))).toFixed(3), cePE: s.ceOpen ? 'auto' : 'none', ceY: px(Math.max(-12, this.val('ces', 780))),
+      ceDown: swCe.down, ceMove: swCe.move, ceUp: swCe.up,
+      ceTitle: ce.id ? 'Изменить категорию' : 'Новая категория',
+      ceName: ce.name, onCeName: (e) => this.setState({ ce: Object.assign({}, this.state.ce, { name: e.target.value }) }), ceD: ce.d, ceCol: ce.col,
+      ceIcons: this.ICONS.map((d, i) => ({ d: d, on: d === ce.d ? 'true' : 'false', aria: 'Иконка ' + (i + 1), bg: d === ce.d ? '#1b1b1f' : '#f3f3f9', fg: d === ce.d ? '#ffffff' : '#1b1b1f',
+        pick: () => { if (!this.swiped()) this.setState({ ce: Object.assign({}, this.state.ce, { d: d }) }); } })),
+      ceCols: this.PAL.map((col, i) => ({ col: col, on: col === ce.col ? 'true' : 'false', aria: ['Синий', 'Оранжевый', 'Бирюзовый', 'Жёлтый', 'Розовый', 'Зелёный', 'Фиолетовый'][i],
+        ring: col === ce.col ? '0 0 0 3px #ffffff, 0 0 0 6px ' + col : 'none',
+        pick: () => { if (!this.swiped()) this.setState({ ce: Object.assign({}, this.state.ce, { col: col }) }); } })),
+      ceSave: () => { if (!this.swiped()) this.saveCe(); }, ceOff: ceOk ? 'false' : 'true', ceSaveOp: ceOk ? '1' : '0.35',
+      /* шестерёнка едет из шапки на место кнопки «Назад» и по пути превращается в стрелку; всё привязано к тому же прогрессу, что и страница,
+         поэтому идёт за пальцем при свайпе. Нижняя панель и «+» тем же прогрессом уезжают вниз */
+      gearRot: '0deg', gearOp: setP < 0.003 ? '1' : '0', gearD: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+      mbX: px(L(322, 16, setP)), mbY: px(L(56 - (this.scr[s.tab] || 0), 56 - (this.setScr || 0), setP)),
+      mbGearOp: cl(1 - setP).toFixed(3), mbGearRot: (180 * setP).toFixed(1) + 'deg', mbArrOp: cl(setP).toFixed(3), mbArrRot: (180 * (1 - Math.min(1, setP))).toFixed(1) + 'deg',
+      navY: px(140 * Math.max(0, setP)),
+      setScroll: (e) => { const el = e.currentTarget; this.setScr = el.scrollTop; const b = el.parentElement && el.parentElement.querySelector('[data-mb]'); if (b && this.state.menu) b.style.transform = 'translate(16px, ' + (56 - el.scrollTop).toFixed(1) + 'px)'; },
       menuClose: () => this.setMenu(false), menuOpen: s.menu ? 'true' : 'false',
-      setX: px(72 * (1 - this.val('setP', 0))), setOp: cl(this.val('setF', 0) * 1.6).toFixed(3), setVis: this.val('setF', 0) < 0.01 ? 'hidden' : 'visible',
+      setX: px(Math.max(0, 390 * (1 - this.val('setP', 0)))), setVis: this.val('setP', 0) < 0.003 ? 'hidden' : 'visible',
       pillOp2: L(s.tabFrom < 2 ? 1 : 0, s.tab < 2 ? 1 : 0, tfade).toFixed(3), pillPE2: s.tab < 2 ? 'auto' : 'none',
       /* подписки: регулярные списания; выключенная — на паузе */
       subRows: s.subsList.map((d2) => {
         const on = d2.on, p2 = this.val('sg_' + d2.id, on ? 1 : 0), v2 = Math.min(10, Math.abs(this.get('sg_' + d2.id, on ? 1 : 0).v) * 3);
-        return { name: d2.name, d: this.cats[d2.cat].d, on: on ? 'true' : 'false', aria: d2.name + (on ? ': активна' : ': на паузе'), editAria: 'Изменить: ' + d2.name, dim: on ? 1 : 0.45,
+        return { name: d2.name, d: this.cats[d2.cat].d, col: this.cats[d2.cat].col, on: on ? 'true' : 'false', aria: d2.name + (on ? ': активна' : ': на паузе'), editAria: 'Изменить: ' + d2.name, dim: on ? 1 : 0.45,
           meta: fmt(d2.amt * 1000) + ' · ' + (on ? 'след. ' + subNext(d2.day) : 'на паузе'),
           bg: mix('#d2d1da', '#1b1b1f', this.val('sgf_' + d2.id, on ? 1 : 0)), x: px(L(6, 30, p2) - v2 / 2), w: px(24 + v2),
           edit: (e) => this.openForm('sub', d2, e && e.currentTarget ? this.rectOf(e.currentTarget.parentElement) : null),
@@ -1220,20 +1782,49 @@ class Component extends DCLogic {
       /* в режиме подписки сверху встаёт заголовок, остальное сдвигается на 48 px; клавиши чуть ниже, чтобы всё поместилось */
       fmTitle: s.editId !== null ? 'Изменить подписку' : 'Новая подписка',
       fy50: s.fm === 'sub' ? '98px' : '50px', fy100: s.fm === 'sub' ? '148px' : '100px', fy192: s.fm === 'sub' ? '234px' : '192px',
-      fy220: s.fm === 'sub' ? '262px' : '220px', fy410: s.fm === 'sub' ? '446px' : '410px', keyH: s.fm === 'sub' ? '62px' : '70px',
+      fy220: s.fm === 'sub' ? '262px' : '220px', fy410: s.fm === 'sub' ? '446px' : '460px', keyH: s.fm === 'sub' ? '62px' : '58px',
       fmTx: s.fm === 'tx', fmSub: s.fm === 'sub', fmDel: s.fm === 'sub' && s.editId !== null,
       subName: s.subName, onSubName: (e) => this.setState({ subName: e.target.value.slice(0, 28) }),
       /* удаление — через подтверждение: диалог чуть вырастает на пружине, фон затемняется */
-      delSub: () => this.setConfirm(true),
+      delSub: () => { this.setState({ cfKind: 'sub' }); this.setConfirm(true); },
       cfNo: () => this.setConfirm(false),
-      cfYes: () => { const id = this.state.editId; this.setConfirm(false); this.setAdd(false); this.setState({ subsList: this.state.subsList.filter((x) => x.id !== id), editId: null }); },
-      cfTitle: 'Удалить «' + ((s.subsList.filter((x) => x.id === s.editId)[0] || {}).name || 'подписку') + '»?', cfText: 'Это действие нельзя отменить.',
+      cfYes: () => {
+        this.setConfirm(false);
+        if (this.state.cfKind === 'tx') {
+          /* удаление операции: убираем из истории, все экраны пересчитываются */
+          const i0 = this.tx.indexOf(this.txRef); if (i0 >= 0) this.tx.splice(i0, 1);
+          this.ver++; this.memo = {}; this.setTx(null); this.retarget(false); this.bgRetarget(false);
+          return;
+        }
+        const id = this.state.editId; this.setAdd(false); this.setState({ subsList: this.state.subsList.filter((x) => x.id !== id), editId: null });
+      },
+      cfTitle: s.cfKind === 'tx' ? 'Удалить операцию?' : 'Удалить «' + ((s.subsList.filter((x) => x.id === s.editId)[0] || {}).name || 'подписку') + '»?', cfText: 'Это действие нельзя отменить.',
+      /* лист операции */
+      tsClose: () => this.setTx(null), tsScrim: (0.4 * cl(this.val('tsf', 0))).toFixed(3), tsPE: s.txOpen ? 'auto' : 'none', tsY: px(Math.max(-12, this.val('ts', 780))),
+      tsDown: swTs.down, tsMove: swTs.move, tsUp: swTs.up,
+      tsD: this.cats[txS.cat].d, tsCol: this.cats[txS.cat].col, tsTitle: txS.title, tsCat: this.cats[txS.cat].name + ' · ' + (txS.dir === 'in' ? 'доход' : 'расход'),
+      tsAmt: (txS.dir === 'in' ? '+' : '−') + fmt(txS.amt * 1000), tsAmtC: txS.dir === 'in' ? '#0b7a32' : '#1b1b1f',
+      tsWhen: (txAgo === 0 ? 'Сегодня' : txAgo === 1 ? 'Вчера' : txDt.getDate() + ' ' + longMon[txDt.getMonth()] + (txDt.getFullYear() === 2026 ? '' : ' ' + txDt.getFullYear())) + ', ' + txS.time,
+      tsNote: txS.note || '', tsHasNote: !!txS.note,
+      tsDel: () => { if (this.swiped()) return; this.setState({ cfKind: 'tx' }); this.setConfirm(true); },
+      tsEdit: (e) => { if (this.swiped()) return; this.editTx(this.txRef, e && e.currentTarget ? this.rectOf(e.currentTarget) : null); },
+      /* комментарий в форме */
+      note: s.note, onNote: (e) => this.setState({ note: e.target.value }),
+      /* комментарий — обычное поле отдельной строкой над клавиатурой; Enter убирает системную клавиатуру */
+cmKey: (e) => { if (e.key === 'Enter') { this.setNote(false); try { e.currentTarget.blur(); } catch (err) {} } },
+      /* фокус без прокрутки, чтобы браузер не сдвигал форму */
+      cmOpen: (e) => { this.setNote(true); try { e.currentTarget.parentElement.querySelector('[data-cm]').focus({ preventScroll: true }); } catch (err) {} },
+      cmClose: (e) => { this.setNote(false); try { e.currentTarget.parentElement.querySelector('[data-cm]').blur(); } catch (err) {} },
+      cmLabel: cmHas ? s.note.trim() : 'Добавить комментарий', cmAria: cmHas ? 'Комментарий: ' + s.note.trim() : 'Добавить комментарий',
+      cmIcon: cmHas ? 'M4 5h16v11H9l-5 4z' : 'M12 5v14M5 12h14', cmFg: '#1b1b1f', cmWt: cmHas ? 600 : 700,
+      cmScrim: (0.7 * cmF).toFixed(3), cmOp: cmF.toFixed(3), cmS: L(0.92, 1, cmP).toFixed(3), cmPE: s.noteOpen ? 'auto' : 'none',
+
       cfScrim: (0.5 * cl(this.val('cff', 0))).toFixed(3), cfOp: cl(this.val('cff', 0) * 1.5).toFixed(3), cfScale: (0.9 + 0.1 * this.val('cfp', 0)).toFixed(4),
       cfVis: this.val('cff', 0) < 0.01 ? 'hidden' : 'visible', cfPE: s.confirm ? 'auto' : 'none',
       subsTotal: fmt(subSum * 1000), subsLine: subActive + ' ' + (subActive === 1 ? 'активная' : subActive >= 2 && subActive <= 4 ? 'активные' : 'активных') + ' · ' + fmt(subSum * 1000) + ' в месяц',
       subsNext: subSoon ? 'Ближайшее: ' + subSoon.name + ', ' + subNext(subSoon.day) : 'Активных подписок нет',
-      limOpen: () => this.setLim(true), limClose: () => this.setLim(false),
-      limX: px(72 * (1 - this.val('lim', 0))), limOp: cl(this.val('limf', 0) * 1.6).toFixed(3), limVis: this.val('limf', 0) < 0.01 ? 'hidden' : 'visible',
+      limOpen: () => { if (!this.swiped()) this.setLim(true); }, limClose: () => this.setLim(false),
+      limX: px(Math.max(0, 390 * (1 - this.val('lim', 0)))), limVis: this.val('lim', 0) < 0.003 ? 'hidden' : 'visible',
       /* переключатели: бегунок на spatial-пружине (растягивается на ходу), цвет дорожки на effects */
       tg: ['remind', 'warn'].reduce((acc, k) => {
         const p2 = this.val('tg_' + k, s[k] ? 1 : 0), v2 = Math.min(10, Math.abs(this.get('tg_' + k, s[k] ? 1 : 0).v) * 3);
@@ -1246,16 +1837,17 @@ class Component extends DCLogic {
       bgSpent: fmt(spent * 1000) + ' из ' + fmt(limSum * 1000),
       bgPerDay: left > 0 ? fmt(Math.round(left / 26) * 1000) + ' в день · 26 дней' : 'лимит исчерпан',
       bars: bars, tabs: tabs, keys: keys,
-      quick: s.quick.map((k) => tile(k, false)),
+      quick: this.qk().map((k) => tile(k, false)),
       all: allKeys.map((k) => tile(k, true)),
       noResults: allKeys.length === 0,
-      moreText: 'Ещё ' + (this.list().length - s.quick.length),
+      moreText: 'Ещё ' + (this.list().length - this.qk().length),
       dirX: px(this.val('dir', 4) - Math.min(12, Math.abs(this.get('dir', 4).v) / 70) / 2), dirW: px(93 + Math.min(12, Math.abs(this.get('dir', 4).v) / 70)),
       dirOutFg: mix('#1b1b1f', '#ffffff', 1 - Math.abs(this.val('dir', 4) - 4) / 50), dirInFg: mix('#1b1b1f', '#ffffff', 1 - Math.abs(this.val('dir', 4) - 101) / 50),
       dirOutOn: s.dir === 'out' ? 'true' : 'false', dirInOn: s.dir === 'in' ? 'true' : 'false',
       dirOut: () => this.setDir('out'), dirIn: () => this.setDir('in'),
       dateDays: dateDays,
-      dateLabel: s.fm === 'sub' ? picked.getDate() + '-го числа' : pa === 0 ? 'Сегодня' : pa === 1 ? 'Вчера' : days[(picked.getDay() + 6) % 7] + ', ' + picked.getDate() + ' ' + mon[picked.getMonth()],
+      /* сегодня, вчера и завтра — словом, в обоих режимах формы; остальные дни — датой */
+      dateLabel: pa === 0 ? 'Сегодня' : pa === 1 ? 'Вчера' : pa === -1 ? 'Завтра' : s.fm === 'sub' ? picked.getDate() + '-го числа' : days[(picked.getDay() + 6) % 7] + ', ' + picked.getDate() + ' ' + mon[picked.getMonth()],
       dateOpen: s.dateOpen ? 'true' : 'false',
       dateW: px(L(148, 358, dp)), dateH: px(Math.max(44, L(44, this.val('calH', this.calH(0)), dp))), dateR: px(L(22, 28, dp)),
       dateShadow: (0.18 * dfx2).toFixed(3), dateRot: (180 * dp).toFixed(1) + 'deg',
@@ -1268,32 +1860,98 @@ class Component extends DCLogic {
       mpDown: () => this.press('mp', true), mpUp: () => this.press('mp', false),
       mnDown: () => { if (this.state.cm > 0) this.press('mn', true); }, mnUp: () => this.press('mn', false),
       toggleDate: () => this.setDate(!this.state.dateOpen),
+      /* режим настройки быстрых категорий */
+      eqClose: () => this.setEq(false), eqScrim: (0.7 * emF).toFixed(3), eqPE: s.eqOn ? 'auto' : 'none', eqVis: s.eqOn || emP > 0.004 || emF > 0.004 ? 'visible' : 'hidden',
+      qVis: s.eqOn || emP > 0.004 || emF > 0.004 ? 'hidden' : 'visible', eqDoneOp: emF.toFixed(3),
+      eqMoreFg: mix('#1b1b1f', '#ffffff', emF), eqMoreOp: L(1, 0.45, emF).toFixed(3),
+      eqMoreX: px(this.val('ex___more', 290.5)), eqMoreY: px(this.val('ey___more', 308)),
+      /* пустые места верхней группы — пунктирный контур */
+      eqEmpty: (() => {
+        /* контур у свободных мест и у места, над которым сейчас держат плитку: сама плитка под пальцем, место под ней ещё пустое */
+        const g = this.dq && this.dq.on ? this.dq : null, first = s.lastOn ? 1 : 0, cur = g && g.next ? g.next : s.pins;
+        const used = first + cur.length, hole = g && cur.indexOf(g.k) >= 0 ? first + cur.indexOf(g.k) : -1;
+        return [0, 1, 2, 3, 4, 5, 6].map((i) => { const p = this.qPos(i, 96); return { x: px(p[0]), y: px(p[1]), op: i >= used || i === hole ? (0.5 * emF).toFixed(3) : '0' }; });
+      })(),
+      eq: eqKeys.map((k) => {
+        const special = k === '__last', c = special ? { name: 'Последняя', d: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', col: '#1b1b1f' } : this.cats[k];
+        const inTop = special ? s.lastOn : s.pins.indexOf(k) >= 0, isLast = special, drag = this.dq && this.dq.on && this.dq.k === k;
+        const cap = s.lastOn ? 6 : 7, back = 1 - emF, lastShown = s.lastOn && s.lastK && s.pins.indexOf(s.lastK) < 0;
+        const lastC = special && lastShown ? this.cats[s.lastK] : null, realK = special ? s.lastK : k, selK = (special ? lastShown : inTop) && realK === s.cat;
+        return {
+          key: k, name: c.name, d: c.d, ic: special ? mix('#1b1b1f', '#1b1b1f', 0) : mix(c.col, selK ? '#ffffff' : c.col, back),
+          /* выход из режима без скачков: плитка плавно приходит к тому виду, который у неё в обычной сетке (выбранная — чёрная),
+             а «Последняя» превращается в саму последнюю категорию */
+          bg: mix('#e3e2ea', selK ? '#1b1b1f' : '#e3e2ea', back), fg: mix('#1b1b1f', selK ? '#ffffff' : '#1b1b1f', back), r: px(L(20, selK ? Math.max(20, L(20, 34, this.val('t_' + realK, 0))) : 20, back)),
+          mOp: special && lastC ? emF.toFixed(3) : '1', aOp: special && lastC ? back.toFixed(3) : '0',
+          aName: lastC ? lastC.name : '', aD: lastC ? lastC.d : c.d, aIc: lastC ? mix(lastC.col, selK ? '#ffffff' : lastC.col, back) : '#1b1b1f',
+          xOp: emF.toFixed(3), xS: L(0.6, 1, emF).toFixed(3),
+          x: px(this.val('ex_' + k, 0)), y: px(this.val('ey_' + k, 900)), s: drag ? '1.08' : '1', z: drag ? 3 : 1,
+          sh: drag ? '0 12px 28px rgba(0,0,0,0.45)' : 'none', op: '1', pe: s.eqOn ? 'auto' : 'none',
+          aria: special ? 'Последняя выбранная категория' + (inTop ? '' : ': вернуть') : c.name + (inTop ? ': закреплена' : ': закрепить'), xDisp: inTop ? 'flex' : 'none', xAria: 'Убрать: ' + c.name,
+          unpin: () => {
+            if (isLast) { this.setState({ lastOn: false }); this.layoutQ({ open: true, lastOn: false, kind: 'fast' }); return; }
+            const next = this.state.pins.filter((x) => x !== k); this.setState({ pins: next }); this.layoutQ({ open: true, pins: next, kind: 'fast' });
+          },
+          down: (e) => {
+            if (!this.state.eqOn) return;
+            this.onRelease(() => { const t = this.renderVals().eq.filter((x) => x.key === k)[0]; if (t) t.up(); });
+            let kk = 1; try { kk = e.currentTarget.getBoundingClientRect().width / 83.5 || 1; e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+            this.dq = { k: k, x0: e.clientX, y0: e.clientY, sx: this.val('ex_' + k, 0), sy: this.val('ey_' + k, 0), kk: kk, on: false, prev: null };
+          },
+          move: (e) => {
+            const g = this.dq; if (!g || g.k !== k) return;
+            const dx = (e.clientX - g.x0) / g.kk, dy = (e.clientY - g.y0) / g.kk;
+            /* «Последняя» и плитка-возврат не перетаскиваются: их место занято правилом, а не пользователем */
+            if (e.pointerType === 'mouse' && e.buttons === 0) { const t = this.renderVals().eq.filter((x) => x.key === k)[0]; if (t) t.up(); return; }
+            if (!g.on) { if (special || isLast || Math.abs(dx) + Math.abs(dy) < 8) return; g.on = true; }
+            const x = g.sx + dx, y = g.sy + dy;
+            this.hold('ex_' + k, x, 0); this.hold('ey_' + k, y, 0);
+            /* над верхней зоной — вставка: плитки правее сдвигаются, если есть свободное место; ниже — открепление */
+            const base = this.state.pins.filter((p) => p !== k), first = 7 - cap;
+            let next = base;
+            if (y + 40 < 290 && (this.state.pins.indexOf(k) >= 0 || this.state.pins.length < cap)) {
+              const col = Math.max(0, Math.min(3, Math.round((x - 16) / 91.5))), row = Math.max(0, Math.min(1, Math.round((y - 96) / 88)));
+              const at = Math.max(0, Math.min(base.length, row * 4 + col - first));
+              next = base.slice(0, at).concat([k], base.slice(at));
+            }
+            const sig = next.join(',');
+            if (sig !== g.prev) { g.prev = sig; g.next = next; this.layoutQ({ open: true, pins: next, kind: 'fast' }); }
+          },
+          up: () => {
+            const g = this.dq; if (!g || g.k !== k) return;
+            this.dq = null;
+            if (!g.on) {
+              /* простое нажатие: нижняя категория встаёт в первое свободное место; «Последняя» возвращает первую плитку */
+              if (special) { if (!this.state.lastOn && this.state.pins.length < 7) { this.setState({ lastOn: true }); this.layoutQ({ open: true, lastOn: true, kind: 'fast' }); } return; }
+              if (!inTop && this.state.pins.length < cap) { const next = this.state.pins.concat([k]); this.setState({ pins: next }); this.layoutQ({ open: true, pins: next, kind: 'fast' }); }
+              return;
+            }
+            const next = g.next || this.state.pins;
+            this.get('ex_' + k, 0).held = false; this.get('ey_' + k, 0).held = false;
+            this.setState({ pins: next }); this.layoutQ({ open: true, pins: next, kind: 'fast' });
+          }
+        };
+      }),
       closeDate: () => this.setDate(false), dateScrim: (0.4 * dfx2).toFixed(3), dateZ: s.dateOpen || dp > 0.01 ? 4 : 'auto',
+      ocX: '0px', ocOp: '1', fcX: '0px', fcOp: '1',
+      ocTX: px(-326 + this.val('ocp', 0)), fcTX: px(-338 + this.val('fcp', 0)),
+      ocGridH: px(this.val('ocgh', ocT)), fcGridH: px(this.val('fcgh', fcT)),
+      dateDaysPrev: daysFor(s.cm + 1), dateDaysNext: s.cm > 0 ? daysFor(s.cm - 1) : [],
+      ocDown: flO.down, ocMove: flO.move, ocUp: flO.up, fcDown: flF.down, fcMove: flF.move, fcUp: flF.up,
       monthPrev: () => this.setMonth(Math.min(11, this.state.cm + 1)),
       monthNext: () => this.setMonth(Math.max(0, this.state.cm - 1)),
       q: s.q, onQ: (e) => this.setState({ q: e.target.value }),
-      openAll: () => this.setAll(true),
+      openAll: () => { if (this.lpFired) { this.lpFired = false; return; } this.setAll(true); },
+      /* долгое нажатие на «Ещё» тоже включает режим настройки — иначе в него не попасть, когда закреплённых категорий нет */
+      moreDown: () => { clearTimeout(this.lpT); this.lpFired = false; this.lpT = setTimeout(() => { this.lpT = null; this.lpFired = true; this.setEq(true); }, 450); },
+      moreUp: () => { if (this.lpT) { clearTimeout(this.lpT); this.lpT = null; } },
       saveOp: cl(1 - cl(1 - this.val('panel', 780) / 780) * 2.5).toFixed(3),
       saveY: px(cl(1 - this.val('panel', 780) / 780) * 60),
       savePE: s.all ? 'none' : 'auto',
-      /* лист категорий: тянем вниз за шапку — закрывается; пружина подхватывает скорость пальца */
-      pDown: (e) => {
-        if (!this.state.all) return;
-        this.pd = { y0: e.clientY, ly: 0, lt: performance.now(), v: 0 };
-        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
-      },
-      pMove: (e) => {
-        const g = this.pd; if (!g) return;
-        let y = e.clientY - g.y0; if (y < 0) y = y * 0.2;
-        const now = performance.now();
-        g.v = 0.6 * g.v + 0.4 * ((y - g.ly) / Math.max(0.001, (now - g.lt) / 1000)); g.ly = y; g.lt = now;
-        this.hold('panel', y, g.v);
-      },
-      pUp: () => {
-        const g = this.pd; if (!g) return;
-        this.pd = null;
-        if (g.ly > 120 || g.v > 900) this.setAll(false); else this.go('panel', 0, 'def', 780);
-      },
+      /* лист категорий: тянем вниз за любое место — закрывается; пружина подхватывает скорость пальца */
+      pDown: swSheet.down, pMove: swSheet.move, pUp: swSheet.up,
+      /* настройки и лимиты: свайп вправо — назад */
+      setDown: swSet.down, setMove: swSet.move, setUp: swSet.up, limDown: swLim.down, limMove: swLim.move, limUp: swLim.up,
       panelY: px(Math.max(-12, this.val('panel', 780))),
       /* главная: период и сводка */
       oShort: oShort, oIsList: s.oView === 'list', oIsCustom: s.oView === 'custom',
@@ -1321,7 +1979,8 @@ class Component extends DCLogic {
       hasBars: H.vals.length > 0, barsTitle: H.title, barsGap: many ? '4px' : '8px', barsFont: many ? '11px' : '12px',
       dayText: H.vals.length ? H.items[selI].full + ' · ' + fmt(H.vals[selI] * 1000) : '',
       hasLast: !!H.last,
-      lastD: H.last ? this.cats[H.last.cat].d : '', lastTitle: H.last ? H.last.title : '',
+      lastAmtC: H.last && H.last.dir === 'in' ? '#0b7a32' : '#1b1b1f',
+      lastD: H.last ? this.cats[H.last.cat].d : '', lastCol: H.last ? this.cats[H.last.cat].col : '#1b1b1f', lastTitle: H.last ? H.last.title : '',
       lastMeta: H.last ? this.cats[H.last.cat].name + ' · ' + H.last.time : '', lastAmount: H.last ? (H.last.dir === 'in' ? '+' : '−') + fmt(H.last.amt * 1000) : '',
       popS: this.val('pop', 1).toFixed(3),
       navX: px(navX - stretch / 2), navW: px(64 + stretch),
@@ -1331,6 +1990,8 @@ class Component extends DCLogic {
       surfOp: O === this.FAB ? 1 : cl(ff * 6).toFixed(3),
       scrimOp: (0.55 * cl(ff)).toFixed(3),
       formOp: cl((ff - 0.25) / 0.75), formPE: s.add ? 'auto' : 'none',
+      /* правка из листа операции: форма раскрывается поверх листа, лист остаётся под ней и виден снова после закрытия */
+      formZ: overSheet ? 12 : 6, btnZ: overSheet ? 13 : 7, btnOp: ((overSheet ? cl(ff * 3) : 1) * (1 - emF)).toFixed(3), btnPE: s.eqOn ? 'none' : 'auto',
       btnBg: mix('#1b1b1f', '#e3e2ea', ff), btnFg: mix('#ffffff', '#1b1b1f', ff),
       btnRot: (45 * f).toFixed(1) + 'deg',
       fabLabel: s.add ? (s.dateOpen ? 'Закрыть календарь' : s.all ? 'Закрыть список категорий' : 'Закрыть') : s.tab === 2 ? 'Добавить подписку' : 'Добавить расход',
@@ -1351,7 +2012,7 @@ class Component extends DCLogic {
       },
       delUp: () => { clearTimeout(this.delT); clearInterval(this.delI); this.press('del', false); },
       save: () => {
-        const sum = parseInt(this.state.amt, 10) || 0;
+        const sum = parseInt(this.state.amt, 10) || 0, ed = this.editRef;
         this.setAdd(false);
         if (sum <= 0) return;
         if (this.state.fm === 'sub') {
@@ -1365,10 +2026,18 @@ class Component extends DCLogic {
         const k = sum / 1000, c = this.cats[this.state.cat], when = this.state.date, income = this.state.dir === 'in';
         /* операция встаёт в историю по дате; все экраны пересчитываются из истории */
         let pos = 0; while (pos < this.tx.length && this.tx[pos].date > when) pos++;
-        this.tx.splice(pos, 0, { date: when, time: 'только что', title: c.name, cat: this.state.cat, amt: k, dir: income ? 'in' : 'out' });
+        const note = this.state.note.trim();
+        /* правка: старая запись убирается, новая встаёт по своей дате; название магазина (если было) сохраняется */
+        if (ed) { const i0 = this.tx.indexOf(ed); if (i0 >= 0) this.tx.splice(i0, 1); pos = 0; while (pos < this.tx.length && this.tx[pos].date > when) pos++; }
+        const keepTitle = ed && ed.title !== this.cats[ed.cat].name;
+        const rec = { date: when, time: ed ? ed.time : 'только что', title: keepTitle ? ed.title : c.name, cat: this.state.cat, amt: k, dir: income ? 'in' : 'out', note: note };
+        this.tx.splice(pos, 0, rec);
+        /* лист операции остаётся открытым и показывает уже изменённую запись */
+        if (ed && this.txRef === ed) this.txRef = rec;
+        this.stale = false;
         this.ver++; this.memo = {};
         this.go('amtF', 64, 'fast', 64);
-        this.setState({ amt: '', cm: 0, date: today.getTime() });
+        this.setState({ amt: '', cm: 0, date: today.getTime(), note: '' });
         this.timers.push(setTimeout(() => {
           this.retarget(false); this.bgRetarget(false);
           this.get('pop', 1).x = 0.9; this.go('pop', 1, 'fast', 1);
