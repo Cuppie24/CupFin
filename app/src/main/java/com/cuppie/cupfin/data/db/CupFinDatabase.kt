@@ -419,11 +419,11 @@ abstract class FinanceDao {
     protected abstract suspend fun clearTemplates()
 
     /**
-     * Удалить все данные (HANDOFF §12c): everything goes; the catalogue and limits start over and one
-     * cash account remains.
+     * Удалить все данные (HANDOFF §12c): everything goes, monthly limits too; the catalogue starts
+     * over and one cash account remains.
      */
     @Transaction
-    open suspend fun wipe(limits: List<LimitEntity>, categories: List<CategoryEntity>) {
+    open suspend fun wipe(categories: List<CategoryEntity>) {
         clearTransactions()
         clearSubscriptions()
         clearTransfers()
@@ -432,7 +432,6 @@ abstract class FinanceDao {
         clearLimits()
         clearCategories()
         clearQuickTiles()
-        insertLimits(limits)
         upsertCategories(categories)
         upsertAccounts(listOf(cashAccount))
     }

@@ -115,7 +115,7 @@ object Categories {
      */
     val coreIds: List<String> = listOf("food", "taxi", "cafe", "home", "net", "other", "fun")
 
-    /** HANDOFF §13: the limits of a fresh install and of Удалить все данные, total 6 000 000. */
+    /** HANDOFF §13: the limits of a fresh install, total 6 000 000 (Удалить все данные leaves none). */
     val defaultLimits: List<Limit> = listOf(
         Limit("food", 2_000_000), Limit("taxi", 700_000), Limit("cafe", 800_000), Limit("home", 600_000),
         Limit("net", 350_000), Limit("other", 1_150_000), Limit("fun", 400_000),

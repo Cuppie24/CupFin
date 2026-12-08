@@ -340,8 +340,8 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
     }
 
     /**
-     * Удалить все данные (HANDOFF §12c): operations, transfers, subscriptions and templates go; categories,
-     * limits and quick tiles return to the defaults; one cash account remains. The screens empty on the
+     * Удалить все данные (HANDOFF §12c): operations, transfers, subscriptions, templates and
+     * monthly limits go; categories and quick tiles return to the defaults; one cash account remains. The screens empty on the
      * tap, the database follows.
      */
     fun wipe() {
@@ -351,9 +351,9 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
         _transfers.value = emptyList()
         _templates.value = emptyList()
         _accounts.value = listOf(Account(1, CASH_NAME, "cash", 0, true))
-        _limits.value = Categories.defaultLimits
+        _limits.value = emptyList()
         _quick.value = mapOf(Direction.Out to QuickTiles.defaultOut, Direction.In to QuickTiles.defaultIn)
-        write { dao.wipe(limitEntities(Categories.defaultLimits), positions(Categories.defaults)) }
+        write { dao.wipe(positions(Categories.defaults)) }
     }
 
     private fun limitEntities(list: List<Limit>) = list.mapIndexed { i, l -> LimitEntity(l.categoryId, l.amount, i) }
