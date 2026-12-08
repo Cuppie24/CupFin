@@ -612,6 +612,27 @@ button{font-family:inherit;cursor:pointer}
     <div style="margin-top: 6px; display: flex; justify-content: center"><button onClick="{{ taManage }}" onPointerDown="{{ stopDown }}" style="align-self: center; height: 44px; padding: 0 8px; border: 0; border-radius: 22px; background: transparent; color: var(--ink2); font-family: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 4px">Изменить шаблоны<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button></div>
   </div>
 
+  <button onClick="{{ nlClose }}" aria-label="Закрыть" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 0; border: 0; background: var(--scrim); opacity: {{nlScrim}}; cursor: default; z-index: 8; pointer-events: {{nlPE}}"></button>
+  <div onPointerDown="{{ nlDown }}" onPointerMove="{{ nlMove }}" onPointerUp="{{ nlUp }}" onPointerCancel="{{ nlUp }}" style="position: absolute; left: 0; bottom: 0; width: 390px; box-sizing: border-box; padding: 10px 16px 24px 16px; border-radius: 32px 32px 0 0; background: var(--surface); box-shadow: 0 -8px 32px rgba(27,27,31,0.12); z-index: 9; pointer-events: {{nlPE}}; transform: translateY({{nlY}}); touch-action: none; display: flex; flex-direction: column">
+    <div style="width: 48px; height: 5px; border-radius: 3px; background: var(--line); align-self: center"></div>
+    <div style="margin-top: 14px; padding: 0 4px; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; line-height: 28px">Новый лимит</div>
+    <div style="margin-top: 16px; padding: 0 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: var(--ink2)">Категория</div>
+    <div data-scroll="1" style="margin-top: 8px; max-height: 260px; overflow-y: auto; scrollbar-width: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{nlCats}}" as="nc" hint-placeholder-count="8">
+        <button onClick="{{ nc.pick }}" aria-pressed="{{nc.on}}" style="height: 76px; padding: 0 2px; border: 0; border-radius: 20px; background: {{nc.bg}}; color: {{nc.fg}}; font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{nc.ic}}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{nc.d}}"></path></svg>
+          <span style="max-width: 100%; font-size: 12px; font-weight: 700; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{nc.name}}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="margin-top: 16px; padding: 0 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: var(--ink2)">Лимит на месяц</div>
+    <div style="margin-top: 8px; height: 56px; box-sizing: border-box; padding: 0 18px; border-radius: 28px; background: var(--s2); display: flex; align-items: center; gap: 8px">
+      <input data-nlamt="1" aria-label="Лимит на месяц" type="text" inputmode="numeric" pattern="[0-9 ]*" enterkeyhint="done" placeholder="0" value="{{nlAmt}}" onChange="{{ onNlAmt }}" style="flex: 1; min-width: 0; height: 56px; box-sizing: border-box; border: 0; outline: none; background: transparent; padding: 0; font-family: inherit; font-size: 22px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; user-select: text">
+      <span style="font-size: 16px; font-weight: 700; color: var(--ink2)">{{cur}}</span>
+    </div>
+    <button onClick="{{ nlSave }}" aria-disabled="{{nlOff}}" style="margin-top: 22px; height: 52px; border: 0; border-radius: 26px; background: var(--ink); color: var(--onInk); font-family: inherit; font-size: 16px; font-weight: 700; opacity: {{nlOp}}">Добавить</button>
+  </div>
+
   <div data-hdr="1" style="position: absolute; left: 16px; top: 56px; width: 358px; z-index: 5; opacity: {{hdrOp}}; pointer-events: {{hdrPE}}; transform: translateY({{hdrY}})">
   <div style="height: 48px; padding: 0 4px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
     <button onClick="{{ oToggle }}" aria-expanded="{{oOpen}}" style="opacity: {{pillOp2}}; pointer-events: {{pillPE2}}; height: 48px; max-width: 270px; min-width: 0; padding: 0 16px 0 20px; border: 0; border-radius: 24px; background: var(--s2); color: var(--ink); font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px">
@@ -639,7 +660,7 @@ button{font-family:inherit;cursor:pointer}
     </div>
     <div style="padding: 22px 4px 8px 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: var(--ink2)">Бюджет</div>
     <button onClick="{{ limOpen }}" style="width: 100%; min-height: 68px; box-sizing: border-box; padding: 12px 18px; border: 0; border-radius: 28px; background: var(--surface); color: var(--ink); font-family: inherit; text-align: left; display: flex; align-items: center; gap: 12px">
-      <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><div style="font-size: 16px; font-weight: 700">Месячные лимиты</div><div style="font-size: 13px; font-weight: 600; color: var(--ink2)">{{limCount}} категорий · всего {{setBudget}}</div></div>
+      <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><div style="font-size: 16px; font-weight: 700">Месячные лимиты</div><div style="font-size: 13px; font-weight: 600; color: var(--ink2)">{{limSub}}</div></div>
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink2)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
     </button>
     <button onClick="{{ spOpen }}" style="width: 100%; min-height: 68px; margin-top: 8px; box-sizing: border-box; padding: 12px 18px; border: 0; border-radius: 28px; background: var(--surface); color: var(--ink); font-family: inherit; text-align: left; display: flex; align-items: center; gap: 12px">
@@ -696,12 +717,18 @@ button{font-family:inherit;cursor:pointer}
   <div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; box-sizing: border-box; padding: 56px 16px 40px 16px; overflow-y: auto; scrollbar-width: none; background: var(--bg); z-index: 6; transform: translateX({{limX}}); visibility: {{limVis}}; touch-action: pan-y" onPointerDown="{{ limDown }}" onPointerMove="{{ limMove }}" onPointerUp="{{ limUp }}" onPointerCancel="{{ limUp }}">
     <div style="height: 48px; display: flex; align-items: center; gap: 12px">
       <button onClick="{{ limClose }}" aria-label="Назад к настройкам" style="width: 48px; height: 48px; flex-shrink: 0; border: 0; border-radius: 24px; background: var(--s2); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(180deg)"><path d="M9 5l7 7-7 7"></path></svg></button>
-      <div style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px">Месячные лимиты</div>
+      <div style="flex: 1; min-width: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px">Месячные лимиты</div>
+      <sc-if value="{{ limCanAdd }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ limNew }}" aria-label="Новый лимит" style="width: 48px; height: 48px; flex-shrink: 0; padding: 0; border: 0; border-radius: 24px; background: var(--s2); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></button>
+      </sc-if>
     </div>
     <div style="margin: 16px 0 12px 0; padding: 18px 20px; border-radius: 28px; background: var(--ink); color: var(--onInk); display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
       <div style="font-size: 14px; font-weight: 600; opacity: 0.9">Всего в месяц</div>
       <div style="font-size: 26px; font-weight: 800; letter-spacing: -0.6px; font-variant-numeric: tabular-nums">{{setBudget}} <span style="font-size: 15px; font-weight: 700; opacity: 0.9">{{cur}}</span></div>
     </div>
+    <sc-if value="{{ bgEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 28px 8px; text-align: center; font-size: 15px; font-weight: 600; color: var(--ink2)">Лимитов пока нет. Нажмите «+» вверху, чтобы добавить первый.</div>
+    </sc-if>
     <div style="border-radius: 28px; background: var(--surface); overflow: hidden">
       <sc-for list="{{bgRows}}" as="r" hint-placeholder-count="7">
         <div>
@@ -720,7 +747,8 @@ button{font-family:inherit;cursor:pointer}
           </button>
           <div style="height: {{r.h}}; overflow: hidden">
             <div style="height: 64px; box-sizing: border-box; padding: 0 18px 12px 18px; display: flex; align-items: center; gap: 10px; opacity: {{r.op}}">
-              <div style="flex-grow: 1; font-size: 14px; font-weight: 700; color: var(--ink2)">Лимит на месяц</div>
+              <button onClick="{{ r.del }}" aria-label="{{r.delAria}}" style="width: 44px; height: 44px; margin-left: -10px; flex-shrink: 0; padding: 0; border: 0; border-radius: 22px; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg></button>
+              <div style="flex-grow: 1"></div>
               <button onClick="{{ r.minus }}" onPointerDown="{{ r.mDown }}" onPointerUp="{{ r.mUp }}" onPointerLeave="{{ r.mUp }}" onPointerCancel="{{ r.mUp }}" aria-label="Уменьшить лимит" style="width: 52px; height: 48px; border: 0; border-radius: {{r.mR}}; background: var(--s2); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
               <div style="width: 84px; text-align: center; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums">{{r.limit}}</div>
               <button onClick="{{ r.plus }}" onPointerDown="{{ r.pDown }}" onPointerUp="{{ r.pUp }}" onPointerLeave="{{ r.pUp }}" onPointerCancel="{{ r.pUp }}" aria-label="Увеличить лимит" style="width: 52px; height: 48px; border: 0; border-radius: {{r.pR}}; background: var(--ink); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--onInk)" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></button>
@@ -1073,7 +1101,7 @@ class Component extends DCLogic {
         ['t4', 'Интернет', 'out', 'net', 70, 'card', 'Домашний', 3], ['t5', 'Аренда квартиры', 'out', 'home', 3000, 'card', '', 2], ['t6', 'Зарплата', 'in', 'salary', 9000, 'card', '', 1], ['t7', 'Кофе', 'out', 'cafe', 0, 'cash', '', 4]]
         .map((x) => ({ id: x[0], name: x[1], dir: x[2], cat: x[3], amt: x[4], acc: x[5], note: x[6], used: x[7] })), tplPage: false, tplName: '', tm: false, ta: false,
       fAcc: null, defAcc: 'cash', faOpen: false, ad: { open: false, id: null, mode: 'merge', to: null, dd: false }, adHolding: false, ringDir: 'out', accounts: [{ id: 'cash', name: 'Наличные', ic: 'cash', start: 0 }], acc: { open: false, id: null, name: '', ic: 'wallet', def: false, fix: false, bal: '' }, note: '', noteOpen: false, link: { id: null, name: '', dir: 'out', n: 0, ns: 0 }, catPage: false, subPage: false, ce: { id: null, dir: 'out', name: '', d: 'M6 12h.01M12 12h.01M18 12h.01', col: '#257de0' }, ceOpen: false, txOpen: false, cfKind: 'sub', hPanel: false, hKind: 'date', hcm: 0, bgOpen: null, lim: false, menu: false, fm: 'tx', confirm: false, editId: null, subName: '', subSeq: 5,
-      subsList: [['s1', 'Онлайн-кинотеатр', 45, 15, 'fun', true], ['s2', 'Мобильная связь', 65, 4, 'net', true], ['s3', 'Музыка', 29, 5, 'fun', true], ['s4', 'Облачное хранилище', 25, 21, 'work', false], ['s5', 'Фитнес-клуб', 350, 1, 'sport', true]].map((x) => ({ id: x[0], name: x[1], amt: x[2], day: x[3], cat: x[4], on: x[5] })), remind: true, warn: true, subPush: true, nt: { open: false, title: '', text: '' }, limits: [2000, 700, 800, 600, 350, 1150, 400], date: new Date(2026, 11, 5).getTime(), q: '', cat: 'food', amt: '', tab: 0,
+      subsList: [['s1', 'Онлайн-кинотеатр', 45, 15, 'fun', true], ['s2', 'Мобильная связь', 65, 4, 'net', true], ['s3', 'Музыка', 29, 5, 'fun', true], ['s4', 'Облачное хранилище', 25, 21, 'work', false], ['s5', 'Фитнес-клуб', 350, 1, 'sport', true]].map((x) => ({ id: x[0], name: x[1], amt: x[2], day: x[3], cat: x[4], on: x[5] })), remind: true, warn: true, subPush: true, nt: { open: false, title: '', text: '' }, limits: [['food', 2000], ['taxi', 700], ['cafe', 800], ['home', 600], ['net', 350], ['other', 1150], ['fun', 400]].map((x) => ({ cat: x[0], amt: x[1] })), nl: { open: false, cat: null, amt: '' }, date: new Date(2026, 11, 5).getTime(), q: '', cat: 'food', amt: '', tab: 0,
       /* быстрые категории: первая — последняя использованная (не из закреплённых), остальные закреплены пользователем */
       pins: ['cafe', 'taxi', 'net', 'fun', 'home', 'health'], lastK: 'food', lastOn: true, eqOn: false,
       date: new Date(2026, 11, 5).getTime()
@@ -1520,7 +1548,16 @@ class Component extends DCLogic {
     });
   }
   /* лимиты привязаны к семи категориям кольца по месту; у удалённой категории лимит не действует */
-  limSum() { const ks = ['food', 'taxi', 'cafe', 'home', 'net', 'other', 'fun']; return this.state.limits.reduce((x, y, i) => x + (this.cats[ks[i]].deleted ? 0 : y), 0); }
+  /* месячные лимиты: список «категория — сумма»; лимит можно добавить на любую категорию расходов и удалить */
+  limList() { return this.state.limits.filter((l) => this.cats[l.cat] && !this.cats[l.cat].deleted); }
+  limSum() { return this.limList().reduce((x, l) => x + l.amt, 0); }
+  /* расходы текущего месяца по каждой категории (точно по категории, без сложения в «Другое») */
+  monthSpend() { return this.keep('mspend|' + this.ver, () => { const a = new Date(2026, 11, 1).getTime(), b = new Date(2027, 0, 1).getTime(), m = {}; this.tx.forEach((t) => { if (t.dir === 'out' && t.date >= a && t.date < b) m[t.cat] = (m[t.cat] || 0) + t.amt; }); return m; }); }
+  setNl(open) {
+    if (open) { const free = this.catList.map((c) => c[0]).filter((k) => !this.cats[k].deleted && !this.state.limits.some((l) => l.cat === k)); this.setState({ nl: { open: true, cat: free[0] || null, amt: '' } }); }
+    else this.setState({ nl: Object.assign({}, this.state.nl, { open: false }) });
+    this.go('nls', open ? 0 : 780, 'def', 780); this.go('nlsf', open ? 1 : 0, 'fx', 0);
+  }
   dec() { return this.agg(new Date(2026, 11, 1).getTime(), new Date(2027, 0, 1).getTime()); }
   retarget(replay) {
     const h = this.home(), lim = this.limSum();
@@ -1529,7 +1566,7 @@ class Component extends DCLogic {
     this.go('total', mid, 'fxs', 0);
     this.go('bal', this.balTotal(), 'fxs', 0);
     { const d = this.dec(), sum = d.total + d.inc; this.go('io', sum > 0 ? d.total / sum : 0.5, 'def', 0); }
-    this.go('pct', h.isMonth ? Math.min(100, h.total / lim * 100) : 0, 'def', 0);
+    this.go('pct', h.isMonth && lim > 0 ? Math.min(100, h.total / lim * 100) : 0, 'def', 0);
     (rIn ? h.catsIn : h.cats).forEach((v, i) => this.go('d' + i, v, 'ring', 0));
     if (replay) this.get('sweep', 0).x = 0;
     this.go('sweep', 1, 'ring', 0);
@@ -1689,10 +1726,10 @@ class Component extends DCLogic {
     this.go('hpf', open ? 1 : 0, 'fx', 0);
   }
   bgRetarget(replay) {
-    const dec = this.dec(), lim = this.state.limits, sum = this.limSum();
-    dec.cats.forEach((v, i) => { if (replay) this.get('bp' + i, 0).x = 0; this.go('bp' + i, Math.min(1, v / lim[i]), 'def', 0); });
+    const dec = this.dec(), sp = this.monthSpend(), sum = this.limSum();
+    this.limList().forEach((l) => { if (replay) this.get('bp_' + l.cat, 0).x = 0; this.go('bp_' + l.cat, Math.min(1, (sp[l.cat] || 0) / l.amt), 'def', 0); });
     if (replay) this.get('bgAll', 0).x = 0;
-    this.go('bgAll', Math.min(1, dec.total / sum), 'def', 0);
+    this.go('bgAll', sum > 0 ? Math.min(1, dec.total / sum) : 0, 'def', 0);
     this.go('bgLeftN', sum - dec.total, 'fxs', sum - dec.total);
   }
   /* сегмент кольца -> история с фильтром по этой категории; «Другое» раскрывается во все категории, которые в него сложены */
@@ -2240,7 +2277,7 @@ class Component extends DCLogic {
       else if (j === s.tabFrom) { op = cl(1 - tfade * 2.5); x = -s.tabDir * 72 * tp; }
       tabsFx['t' + j + 'op'] = op.toFixed(3); tabsFx['t' + j + 'x'] = px(x); tabsFx['t' + j + 'vis'] = op < 0.01 ? 'hidden' : 'visible';
     });
-    const tabBlocked = () => this.state.tm || this.state.ta || this.state.pk.open || this.state.ad.open || this.state.tr.open || this.state.acc.open || this.state.add || this.state.menu || this.state.oPanel || this.state.hPanel || this.state.txOpen || this.state.confirm;
+    const tabBlocked = () => this.state.nl.open || this.state.tm || this.state.ta || this.state.pk.open || this.state.ad.open || this.state.tr.open || this.state.acc.open || this.state.add || this.state.menu || this.state.oPanel || this.state.hPanel || this.state.txOpen || this.state.confirm;
     const pgTab = this.pager('tabs', 'tsw', 390, () => this.state.tab > 0, () => this.state.tab < 2, () => this.swipeTab(this.state.tab - 1), () => this.swipeTab(this.state.tab + 1));
     /* история: фильтр и поиск, затем группировка по дням в плоский список «заголовок + строки» */
     const catKeys = ['food', 'taxi', 'cafe', 'home', 'net', 'other', 'fun'];
@@ -2267,26 +2304,33 @@ class Component extends DCLogic {
       hItems.push({ head: false, row: true, amtC: t.dir === 'in' ? 'var(--green)' : 'var(--ink)', open: () => { if (!this.swiped()) this.setTx(t); }, d: this.cats[t.cat].d, col: this.cats[t.cat].col, title: this.ttl(t), meta: this.sub2(t), amount: (t.dir === 'in' ? '+' : t.dir === 'tr' ? '' : '−') + fmt(t.amt * 1000), r: (firstOfDay ? '28px 28px ' : '0 0 ') + (lastOfDay ? '28px 28px' : '0 0') });
     }
     /* бюджеты */
-    const lim = s.limits, limSum = this.limSum(), decA = this.dec(), spent = decA.total, left = limSum - spent;
-    const bgRows = decA.cats.map((v, i) => {
-      const over = v > lim[i], open = s.bgOpen === i, e = this.val('be' + i, 0);
-      const setLimit = (d) => { const next = this.state.limits.slice(); next[i] = Math.max(50, next[i] + d); this.setState({ limits: next }); this.timers.push(setTimeout(() => this.bgRetarget(false), 0)); };
+    const limSum = this.limSum(), decA = this.dec(), spent = decA.total, left = limSum - spent;
+    const nlFree = this.catList.map((c) => c[0]).filter((k) => !this.cats[k].deleted && !s.limits.some((l) => l.cat === k));
+    const nlOk = !!s.nl.cat && nlFree.indexOf(s.nl.cat) >= 0 && parseInt(String(s.nl.amt).replace(/[^0-9]/g, ''), 10) >= 1000;
+    const swNl = this.swipe('nls', 'y', () => this.state.nl.open, (d, v) => this.hold('nls', d, v), (d, v) => { if (d > 120 || v > 900) this.setNl(false); else this.go('nls', 0, 'def', 780); });
+    const msp = this.monthSpend();
+    const bgRows = this.limList().map((l) => {
+      const k = l.cat, v = msp[k] || 0, over = v > l.amt, open = s.bgOpen === k, e = this.val('be_' + k, 0);
+      const setLimit = (d) => { this.setState({ limits: this.state.limits.map((x) => (x.cat === k ? Object.assign({}, x, { amt: Math.max(50, x.amt + d) }) : x)) }); this.timers.push(setTimeout(() => this.bgRetarget(false), 0)); };
       return {
-        name: this.cats[catKeys[i]].name, d: this.cats[catKeys[i]].d, col: this.cats[catKeys[i]].col, open: open ? 'true' : 'false',
-        sub: over ? 'Превышен на ' + fmt((v - lim[i]) * 1000) : fmt(v * 1000) + ' из ' + fmt(lim[i] * 1000),
+        name: this.cats[k].name, d: this.cats[k].d, col: this.cats[k].col, open: open ? 'true' : 'false',
+        sub: over ? 'Превышен на ' + fmt((v - l.amt) * 1000) : fmt(v * 1000) + ' из ' + fmt(l.amt * 1000),
         subW: over ? 800 : 600, subC: over ? 'var(--ink)' : 'var(--ink2)',
-        pct: Math.round(v / lim[i] * 100) + '%', w: (cl(this.val('bp' + i, 0)) * 100).toFixed(1) + '%',
-        h: px(Math.max(0, 64 * e)), op: cl(this.val('bef' + i, 0)), limit: fmt(lim[i] * 1000),
+        pct: Math.round(v / l.amt * 100) + '%', w: (cl(this.val('bp_' + k, 0)) * 100).toFixed(1) + '%',
+        h: px(Math.max(0, 64 * e)), op: cl(this.val('bef_' + k, 0)), limit: fmt(l.amt * 1000),
         toggle: () => {
+          if (this.swiped()) return;
           const prev = this.state.bgOpen;
-          if (prev !== null && prev !== i) { this.go('be' + prev, 0, 'def', 0); this.go('bef' + prev, 0, 'fx', 0); }
-          this.setState({ bgOpen: open ? null : i });
-          this.go('be' + i, open ? 0 : 1, 'def', 0); this.go('bef' + i, open ? 0 : 1, 'fx', 0);
+          if (prev !== null && prev !== k) { this.go('be_' + prev, 0, 'def', 0); this.go('bef_' + prev, 0, 'fx', 0); }
+          this.setState({ bgOpen: open ? null : k });
+          this.go('be_' + k, open ? 0 : 1, 'def', 0); this.go('bef_' + k, open ? 0 : 1, 'fx', 0);
         },
         minus: () => setLimit(-50), plus: () => setLimit(50),
-        mR: px(Math.max(8, L(24, 12, this.val('k_bm' + i, 0)))), pR: px(Math.max(8, L(24, 12, this.val('k_bp' + i, 0)))),
-        mDown: () => this.press('bm' + i, true), mUp: () => this.press('bm' + i, false),
-        pDown: () => this.press('bp' + i, true), pUp: () => this.press('bp' + i, false)
+        del: () => { this.limDel = k; this.setState({ cfKind: 'lim' }); this.setConfirm(true); },
+        delAria: 'Удалить лимит: ' + this.cats[k].name,
+        mR: px(Math.max(8, L(24, 12, this.val('k_bm' + k, 0)))), pR: px(Math.max(8, L(24, 12, this.val('k_bp' + k, 0)))),
+        mDown: () => this.press('bm' + k, true), mUp: () => this.press('bm' + k, false),
+        pDown: () => this.press('bp' + k, true), pUp: () => this.press('bp' + k, false)
       };
     });
     /* общий выбор периода: день, неделя, месяц, год или произвольный отрезок дней */
@@ -2427,7 +2471,7 @@ class Component extends DCLogic {
       (d, v) => { if (d > 120 || v > 900) this.setCe(false); else this.go('ces', 0, 'def', 780); });
     const ce = s.ce, ceOk = ce.name.trim() !== '';
     const cgRow = (dir) => (c) => ({ aria: 'Изменить: ' + this.cats[c[0]].name, name: this.cats[c[0]].name, d: this.cats[c[0]].d, col: this.cats[c[0]].col, open: () => { if (!this.swiped()) this.setCe(true, c[0], dir); } });
-    const swLim = swPage('lim', 'lim', () => this.state.lim, () => this.setLim(false));
+    const swLim = swPage('lim', 'lim', () => this.state.lim && !this.state.nl.open, () => this.setLim(false));
     const setP = this.val('setP', 0);
     const limAll = this.limSum(), bigU = this.big;
     const hcG = this.hcGroups(s.dHf);
@@ -2526,7 +2570,18 @@ class Component extends DCLogic {
         .concat(eff.map((k) => ({ name: this.cats[k].name, aria: 'Убрать фильтр: ' + this.cats[k].name, remove: () => this.setState({ hCats: this.state.hCats.filter((x) => x !== k), hMore: 40 }) }))),
       hItems: hItems, hEmpty: hItems.length === 0, hq: s.hq, onHq: (e) => this.setState({ hq: e.target.value, hMore: 40 }),
       hHasMore: shown.list.length > hLim, hMoreText: 'Показать ещё · осталось ' + fmt(shown.list.length - hLim), hShowMore: () => this.setState({ hMore: this.state.hMore + 40 }),
-      bgRows: bgRows.filter((r, i) => !this.cats[catKeys[i]].deleted), setBudget: fmt(limSum * 1000), limCount: catKeys.filter((k) => !this.cats[k].deleted).length,
+      bgRows: bgRows, bgEmpty: bgRows.length === 0, setBudget: fmt(limSum * 1000), limCount: this.limList().length, limSub: this.limList().length ? plural(this.limList().length, 'лимит', 'лимита', 'лимитов') + ' · всего ' + fmt(limSum * 1000) : 'Пока нет',
+      /* новый лимит: лист снизу — категория без лимита и сумма */
+      limNew: () => { if (this.swiped()) return; try { const el = document.querySelector('[data-nlamt]'); if (el) el.focus({ preventScroll: true }); } catch (err) {} this.setNl(true); },
+      limCanAdd: nlFree.length > 0,
+      nlClose: () => this.setNl(false), nlScrim: (0.4 * cl(this.val('nlsf', 0))).toFixed(3), nlPE: s.nl.open ? 'auto' : 'none', nlY: px(Math.max(-12, this.val('nls', 780))),
+      nlDown: swNl.down, nlMove: swNl.move, nlUp: swNl.up,
+      nlCats: nlFree.map((k) => { const on = s.nl.cat === k; return { name: this.cats[k].name, d: this.cats[k].d, ic: on ? 'var(--onInk)' : this.cats[k].col, bg: on ? 'var(--ink)' : 'var(--s2)', fg: on ? 'var(--onInk)' : 'var(--ink)', on: on ? 'true' : 'false',
+        pick: () => { if (!this.swiped()) this.setState({ nl: Object.assign({}, this.state.nl, { cat: k }) }); } }; }),
+      nlAmt: s.nl.amt, onNlAmt: (e) => { const d = String(e.target.value).replace(/[^0-9]/g, ''); this.setState({ nl: Object.assign({}, this.state.nl, { amt: d ? fmt(parseInt(d, 10)) : '' }) }); },
+      nlOff: nlOk ? 'false' : 'true', nlOp: nlOk ? '1' : '0.35',
+      nlSave: () => { if (this.swiped() || !nlOk) return; const n = parseInt(String(s.nl.amt).replace(/[^0-9]/g, ''), 10); const k = s.nl.cat;
+        this.setState({ limits: this.state.limits.filter((x) => x.cat !== k).concat([{ cat: k, amt: Math.max(1, Math.round(n / 1000)) }]) }); this.setNl(false); this.timers.push(setTimeout(() => this.bgRetarget(false), 0)); },
       goSettings: () => this.setMenu(true),
       /* цвета кольца и легенды берутся из категорий */
       rc: ringRc,
@@ -2743,6 +2798,7 @@ class Component extends DCLogic {
       cfYes: () => {
         this.setConfirm(false);
         if (this.state.cfKind === 'wipe') { this.wipe(); return; }
+        if (this.state.cfKind === 'lim') { const k = this.limDel; this.setState({ limits: this.state.limits.filter((x) => x.cat !== k), bgOpen: null }); this.timers.push(setTimeout(() => this.bgRetarget(false), 0)); return; }
         if (this.state.cfKind === 'tpl') { const id = this.state.editId; this.setAdd(false); this.setState({ tplList: this.state.tplList.filter((x) => x.id !== id), editId: null }); return; }
         if (this.state.cfKind === 'merge') { this.mergeAcc(this.state.ad.id, this.state.ad.to); return; }
         if (this.state.cfKind === 'fix') {
@@ -2763,9 +2819,9 @@ class Component extends DCLogic {
         }
         const id = this.state.editId; this.setAdd(false); this.setState({ subsList: this.state.subsList.filter((x) => x.id !== id), editId: null });
       },
-      cfTitle: s.cfKind === 'tpl' ? 'Удалить шаблон «' + ((s.tplList.find((x) => x.id === s.editId) || {}).name || '') + '»?' : s.cfKind === 'merge' ? 'Перенести «' + (adA ? adA.name : '') + '»?' : s.cfKind === 'fix' ? 'Исправить баланс?' : s.cfKind === 'wipe' ? 'Удалить все данные?' : s.cfKind === 'tx' ? 'Удалить операцию?' : s.cfKind === 'cat' ? 'Удалить «' + (s.ce.name || (this.cats[s.ce.id] || {}).name || 'категорию') + '»?'
+      cfTitle: s.cfKind === 'lim' ? 'Удалить лимит «' + (this.limDel && this.cats[this.limDel] ? this.cats[this.limDel].name : '') + '»?' : s.cfKind === 'tpl' ? 'Удалить шаблон «' + ((s.tplList.find((x) => x.id === s.editId) || {}).name || '') + '»?' : s.cfKind === 'merge' ? 'Перенести «' + (adA ? adA.name : '') + '»?' : s.cfKind === 'fix' ? 'Исправить баланс?' : s.cfKind === 'wipe' ? 'Удалить все данные?' : s.cfKind === 'tx' ? 'Удалить операцию?' : s.cfKind === 'cat' ? 'Удалить «' + (s.ce.name || (this.cats[s.ce.id] || {}).name || 'категорию') + '»?'
         : s.cfKind === 'link' ? 'Найдены операции «' + s.link.name + '»' : 'Удалить «' + ((s.subsList.filter((x) => x.id === s.editId)[0] || {}).name || 'подписку') + '»?',
-      cfText: s.cfKind === 'tpl' ? 'Операции, добавленные по нему, останутся.' : s.cfKind === 'merge' ? (adN ? plural(adN, 'операция', 'операции', 'операций') + ' и баланс' : 'Баланс') + ' перейдут в «' + (adTo ? adTo.name : '') + '». Счёт «' + (adA ? adA.name : '') + '» исчезнет из списка.' : s.cfKind === 'fix' ? 'Лучше добавить пропущенные операции. Исправляйте, только если не помните, куда ушли деньги.' : s.cfKind === 'wipe' ? 'Все операции, подписки и шаблоны удалятся, категории и лимиты вернутся к исходным. Отменить нельзя.' : s.cfKind === 'cat' ? 'Операции не удалятся: в истории они останутся «Без категории».'
+      cfText: s.cfKind === 'lim' ? 'Расходы по категории останутся, просто без лимита. Общий бюджет месяца уменьшится.' : s.cfKind === 'tpl' ? 'Операции, добавленные по нему, останутся.' : s.cfKind === 'merge' ? (adN ? plural(adN, 'операция', 'операции', 'операций') + ' и баланс' : 'Баланс') + ' перейдут в «' + (adTo ? adTo.name : '') + '». Счёт «' + (adA ? adA.name : '') + '» исчезнет из списка.' : s.cfKind === 'fix' ? 'Лучше добавить пропущенные операции. Исправляйте, только если не помните, куда ушли деньги.' : s.cfKind === 'wipe' ? 'Все операции, подписки и шаблоны удалятся, категории и лимиты вернутся к исходным. Отменить нельзя.' : s.cfKind === 'cat' ? 'Операции не удалятся: в истории они останутся «Без категории».'
         : s.cfKind === 'link' ? 'От удалённой категории с этим именем остались ' + (s.link.n ? s.link.n + ' ' + (s.link.n % 10 === 1 && s.link.n % 100 !== 11 ? 'операция' : s.link.n % 10 >= 2 && s.link.n % 10 <= 4 && (s.link.n % 100 < 12 || s.link.n % 100 > 14) ? 'операции' : 'операций') : '') + (s.link.n && s.link.ns ? ' и ' : '') + (s.link.ns ? s.link.ns + ' подписк' + (s.link.ns === 1 ? 'а' : 'и') : '') + '. Привязать к новой?'
         : 'Это действие нельзя отменить.',
       cfYesText: s.cfKind === 'merge' ? 'Перенести' : s.cfKind === 'fix' ? 'Исправить' : s.cfKind === 'link' ? 'Привязать' : s.cfKind === 'wipe' ? 'Удалить всё' : 'Удалить', cfNoText: s.cfKind === 'link' ? 'Не надо' : 'Отмена', cfYesBg: s.cfKind === 'link' || s.cfKind === 'fix' || s.cfKind === 'merge' ? 'var(--ink)' : 'var(--red)',
