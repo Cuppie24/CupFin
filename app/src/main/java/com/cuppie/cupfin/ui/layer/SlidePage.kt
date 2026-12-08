@@ -141,14 +141,14 @@ fun SlidePage(
 }
 
 /**
- * 48 dp title row. Месячные лимиты and Категории have a round back button whose arrow points right,
- * since these pages close by sliding right (HANDOFF §5.2); on Настройки the header's gear becomes that
- * button, so the row only leaves room for it ([onBack] = null). [trailing] sits at the right end.
+ * 48 dp title row. Pages inside Настройки have a round back button whose arrow points left (HANDOFF
+ * §5.2); only Настройки itself points right, and there the header's gear becomes that button, so the
+ * row only leaves room for it ([onBack] = null). [trailing] sits at the right end.
  */
 @Composable
 fun PageTitle(title: String, backLabel: String, onBack: (() -> Unit)?, trailing: (@Composable () -> Unit)? = null) {
     Row(Modifier.height(48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (onBack != null) RoundIconButton(Glyphs.ChevronRight, backLabel, onBack) else Spacer(Modifier.width(48.dp))
+        if (onBack != null) RoundIconButton(Glyphs.ChevronLeft, backLabel, onBack) else Spacer(Modifier.width(48.dp))
         Text(title, style = cupText(24, 800, letterSpacingPx = -0.5f), maxLines = 1, modifier = Modifier.weight(1f))
         trailing?.invoke()
     }

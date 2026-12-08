@@ -27,7 +27,7 @@ fun filterHistory(all: List<Transaction>, f: HistoryFilter, today: LocalDate): H
         (f.dir == DirFilter.All || (f.dir == DirFilter.Out) == (t.direction == Direction.Out)) &&
             t.date in range &&
             (cats.isEmpty() || t.categoryId in cats) &&
-            (q.isEmpty() || t.title.lowercase().contains(q) || t.comment.lowercase().contains(q) || Categories[t.categoryId].name.lowercase().contains(q))
+            (q.isEmpty() || t.comment.lowercase().contains(q) || Categories[t.categoryId].name.lowercase().contains(q))
     }
     val net = HashMap<LocalDate, Long>()
     for (t in list) net[t.date] = (net[t.date] ?: 0L) + if (t.direction == Direction.In) t.amount else -t.amount

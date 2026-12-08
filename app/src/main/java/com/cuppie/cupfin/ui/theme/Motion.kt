@@ -1,6 +1,7 @@
 package com.cuppie.cupfin.ui.theme
 
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.spring
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -26,9 +27,12 @@ object Springs {
     @Composable @ReadOnlyComposable
     fun <T> spatial(): FiniteAnimationSpec<T> = MaterialTheme.motionScheme.defaultSpatialSpec()
 
-    /** Ring segment values. */
+    /** Other slow values. */
     @Composable @ReadOnlyComposable
     fun <T> spatialSlow(): FiniteAnimationSpec<T> = MaterialTheme.motionScheme.slowSpatialSpec()
+
+    /** The category ring's sweep and segment values: slower on purpose (HANDOFF §5.1, "make the ring animation slower"). */
+    fun <T> ring(): FiniteAnimationSpec<T> = spring(dampingRatio = 0.9f, stiffness = 90f)
 
     /** Colour and opacity. */
     @Composable @ReadOnlyComposable

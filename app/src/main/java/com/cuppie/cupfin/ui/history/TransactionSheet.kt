@@ -72,9 +72,9 @@ fun TransactionSheet(
                     PathIcon(c.icon, size = 24.dp, tint = c.tint)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(t.title, style = cupText(20, 800, lineHeight = 26, letterSpacingPx = -0.3f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(c.name, style = cupText(20, 800, lineHeight = 26, letterSpacingPx = -0.3f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        c.name + " · " + if (t.direction == Direction.In) "доход" else "расход",
+                        if (t.direction == Direction.In) "Доход" else "Расход",
                         style = cupText(14, 600, lineHeight = 20),
                         color = CupFinColors.TextSecondary,
                     )

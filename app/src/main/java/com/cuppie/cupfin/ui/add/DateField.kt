@@ -55,13 +55,8 @@ fun formDateLabel(date: LocalDate, today: LocalDate): String = when (date) {
     else -> "${Ru.weekdayShort[date.dayOfWeek.value - 1]}, ${date.dayOfMonth} ${Ru.monthShort[date.monthValue - 1]}"
 }
 
-/** HANDOFF §11.3: the charge day; today, yesterday and tomorrow by name, else "10-го числа". */
-fun subDayLabel(day: Int, today: LocalDate): String = when (day) {
-    today.dayOfMonth -> "Сегодня"
-    today.minusDays(1).dayOfMonth -> "Вчера"
-    today.plusDays(1).dayOfMonth -> "Завтра"
-    else -> "$day-го числа"
-}
+/** HANDOFF §11.3: always the day of the month ("10-го числа"), never a relative word. */
+fun subDayLabel(day: Int): String = "$day-го числа"
 
 /**
  * The date pill in the form's top-right corner. It grows in place into a month calendar over a

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -29,6 +30,7 @@ import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.cupText
+import kotlin.math.roundToInt
 
 /** "Категории": the ring and its single-column legend (HANDOFF §8.3). */
 @Composable
@@ -53,32 +55,34 @@ fun CategoryCard(slots: List<Long>, total: Long, replayKey: String, onOpen: (Int
             return@Column
         }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            CategoryRing(slots, total, replayKey, onOpen)
+            CategoryRing(slots, total, replayKey)
         }
         Column {
             // Largest first, in the ring's order.
             slots.indices.filter { slots[it] > 0 }.sortedWith(compareByDescending<Int> { slots[it] }.thenBy { it }).forEach { i ->
-                LegendRow(Categories[Categories.ringSlots[i]].name, slots[i], i) { onOpen(i) }
+                LegendRow(Categories[Categories.ringSlots[i]].name, slots[i], (slots[i] * 100.0 / total).roundToInt(), i) { onOpen(i) }
             }
         }
     }
 }
 
 @Composable
-private fun LegendRow(name: String, amount: Long, slot: Int, onClick: () -> Unit) {
+private fun LegendRow(name: String, amount: Long, percent: Int, slot: Int, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
             .height(44.dp)
             .clip(RoundedCornerShape(12.dp))
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "$name: ${groupDigits(amount)} сум, открыть в истории" },
+            .semantics { contentDescription = "$name: ${groupDigits(amount)} сум, $percent%, открыть в истории" },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(Modifier.size(12.dp).clip(CircleShape).background(ringColor(slot)))
         Text(name, style = cupText(14, 700), modifier = Modifier.weight(1f))
         Text(groupDigits(amount), style = cupText(14, 700, tabular = true), color = CupFinColors.TextSecondary, maxLines = 1)
+        // HANDOFF §8.3: the share, right-aligned in a fixed column so the percents line up.
+        Text("$percent%", style = cupText(14, 700, tabular = true), maxLines = 1, textAlign = TextAlign.End, modifier = Modifier.width(40.dp))
         PathIcon(Glyphs.ChevronRight, size = 14.dp, strokeWidth = 2.8f, tint = CupFinColors.Disabled)
     }
 }

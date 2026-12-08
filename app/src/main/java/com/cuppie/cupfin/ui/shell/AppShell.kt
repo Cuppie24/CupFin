@@ -261,7 +261,14 @@ fun AppShell(vm: AppViewModel) {
                 .zIndex(if (formActive) 3f else 0f),
             // Over the details sheet the X belongs to the form: it fades with the form, so dropping under
             // the sheet when the form is gone changes nothing on screen.
-            alpha = { if (formActive) 1f - detailsMotion.progress * (1f - formMotion.fade.value.coerceIn(0f, 1f)) else 1f },
+            alpha = {
+                if (formActive) {
+                    // HANDOFF §5.2: hidden while "Все категории" is up; it fades as the sheet rises.
+                    (1f - detailsMotion.progress * (1f - formMotion.fade.value.coerceIn(0f, 1f))) * (1f - form.sheetMotion.progress)
+                } else {
+                    1f
+                }
+            },
         )
 
         DropdownOverlay(

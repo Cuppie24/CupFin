@@ -99,12 +99,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    /** Spending total of each period shortcut, for the period list. */
+    /** Net result (income minus expenses) of each period shortcut, for the period list (HANDOFF §8.1). */
     fun shortcutTotals(): List<Long> {
         val list = store.transactionsNow
         return periodShortcuts(today).map { (_, p) ->
             val r = p.range(today)
-            list.sumOf { if (it.direction == Direction.Out && it.date in r) it.amount else 0L }
+            list.sumOf { if (it.date !in r) 0L else if (it.direction == Direction.In) it.amount else -it.amount }
         }
     }
 

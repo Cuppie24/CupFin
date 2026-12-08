@@ -73,7 +73,7 @@ import kotlin.math.roundToInt
 
 @Composable
 internal fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Unit) {
-    val sheet = remember { SheetMotion() }
+    val sheet = form.sheetMotion
     val tileEdit = remember { TileEditMotion() }
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val sub = form.mode == FormMode.Subscription
@@ -139,7 +139,7 @@ internal fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Uni
         }
         DateField(
             form, today,
-            label = if (sub) subDayLabel(form.subDay, today) else formDateLabel(form.date, today),
+            label = if (sub) subDayLabel(form.subDay) else formDateLabel(form.date, today),
             top = top + if (sub) 50.dp else 2.dp,
         )
         if (!sub) NoteOverlay(form, top = top + 188.dp)

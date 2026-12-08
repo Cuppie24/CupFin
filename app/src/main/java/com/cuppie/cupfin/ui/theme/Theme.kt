@@ -24,6 +24,10 @@ object CupFinColors {
     /** HANDOFF §10: income amounts. */
     val Income = Color(0xFF0B7A32)
 
+    /** HANDOFF §8.1: green and red that stay readable on the black (selected) row. */
+    val OnAccentGreen = Color(0xFF7EE2A0)
+    val OnAccentRed = Color(0xFFFF9B93)
+
     /** HANDOFF §5.2: weekends in both calendars. */
     val Weekend = Color(0xFFCC3D33)
 

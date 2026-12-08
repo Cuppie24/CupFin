@@ -39,15 +39,16 @@ fun CategoryTile(icon: String, tileSize: Dp, iconSize: Dp, color: Color = CupFin
 /** HANDOFF §10: income amounts are green, with their "+" sign; expenses stay black. */
 fun amountColor(d: Direction): Color = if (d == Direction.In) CupFinColors.Income else CupFinColors.Accent
 
-/** Icon, title, "category · time · comment", signed amount: shared by Главная and История. */
+/** Icon, category, "time · comment", signed amount: shared by Главная and История. */
 @Composable
 fun TransactionContent(t: Transaction, tileSize: Dp = 40.dp, iconSize: Dp = 20.dp, modifier: Modifier = Modifier) {
     val cat = Categories[t.categoryId]
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         CategoryTile(cat.icon, tileSize, iconSize, cat.tint)
         Column(Modifier.weight(1f)) {
-            Text(t.title, style = cupText(16, 700, lineHeight = 22), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val sub = if (t.comment.isEmpty()) "${cat.name} · ${t.time.format(hhmm)}" else "${cat.name} · ${t.time.format(hhmm)} · ${t.comment}"
+            // HANDOFF §10: an operation has no name of its own, only its category and comment.
+            Text(cat.name, style = cupText(16, 700, lineHeight = 22), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val sub = if (t.comment.isEmpty()) t.time.format(hhmm) else "${t.time.format(hhmm)} · ${t.comment}"
             Text(sub, style = cupText(13, 600, lineHeight = 18), color = CupFinColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text(signedAmount(t.amount, t.direction), style = cupText(16, 800, tabular = true), maxLines = 1, color = amountColor(t.direction))

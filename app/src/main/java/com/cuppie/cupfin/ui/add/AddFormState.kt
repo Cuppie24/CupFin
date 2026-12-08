@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import com.cuppie.cupfin.ui.layer.SheetMotion
 import androidx.compose.ui.geometry.Rect
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Category
@@ -47,6 +48,9 @@ class AddFormState(private val today: LocalDate, private val saveQuick: (Directi
         private set
     var sheetOpen by mutableStateOf(false)
         private set
+
+    /** The "Все категории" sheet's position, also read by the "×" button, which hides while it is up. */
+    val sheetMotion = SheetMotion()
     val sheetQuery = TextFieldState()
 
     /** Subscription mode: the subscription being edited (null = new), its name and charge day. */

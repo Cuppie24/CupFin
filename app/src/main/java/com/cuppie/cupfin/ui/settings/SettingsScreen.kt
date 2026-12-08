@@ -58,25 +58,6 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pagePadding()) {
         // The header's gear turns into this page's back button, so the title only leaves room for it.
         item { PageTitle("Настройки", "Назад", null) }
-        item {
-            Row(
-                Modifier
-                    .padding(top = 16.dp)
-                    .fillMaxWidth()
-                    .background(CupFinColors.Card, RoundedCornerShape(28.dp))
-                    .padding(18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Box(Modifier.size(56.dp).background(CupFinColors.Accent, RoundedCornerShape(28.dp)), contentAlignment = Alignment.Center) {
-                    Text("С", style = cupText(22, 700), color = Color.White)
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Саидназар", style = cupText(20, 800, letterSpacingPx = -0.3f))
-                    Text("Личный профиль", style = cupText(14, 600), color = CupFinColors.TextSecondary)
-                }
-            }
-        }
         item { Section("Бюджет") }
         item { NavRow("Месячные лимиты", "${Categories.ringSlots.size} категорий · всего ${groupDigits(limits.sum())}", onLimits) }
         item {

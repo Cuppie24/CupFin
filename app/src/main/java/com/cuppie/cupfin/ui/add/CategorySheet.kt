@@ -4,9 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -28,9 +28,10 @@ import com.cuppie.cupfin.ui.theme.cupText
 
 /**
  * "Все категории": search and a grid of every category of the current direction, on the shared
- * [BottomSheet] (swipe down, tap above it or back closes it; HANDOFF §5.2, §9). It reaches [top] and has
- * no scrim of its own, the form is already behind it; it stays composed while closed, so opening it
- * composes nothing.
+ * [BottomSheet] (swipe down, tap the dimmed form above it or back closes it; HANDOFF §5.2, §9). As tall as
+ * its content, never above [top]; the grid scrolls past 520 dp and keeps the full list's height while
+ * searching, so the sheet does not jump as tiles are filtered out. It stays composed while closed, so
+ * opening it composes nothing.
  */
 @Composable
 fun CategorySheet(form: AddFormState, motion: SheetMotion, top: Dp, modifier: Modifier = Modifier) {
@@ -38,12 +39,12 @@ fun CategorySheet(form: AddFormState, motion: SheetMotion, top: Dp, modifier: Mo
         open = form.sheetOpen,
         onDismiss = form::closeSheet,
         modifier = modifier,
-        sheetModifier = Modifier.padding(top = top).fillMaxHeight(),
+        sheetModifier = Modifier.padding(top = top).heightIn(max = 756.dp),
         motion = motion,
-        scrimAlpha = 0f,
+        scrimAlpha = 0.3f,
         keepComposed = true,
     ) {
-        Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
+        Column(Modifier.weight(1f, fill = false).padding(horizontal = 16.dp).navigationBarsPadding().imePadding()) {
             Text(
                 "Все категории",
                 style = cupText(20, 800, lineHeight = 28, letterSpacingPx = -0.3f),
@@ -55,14 +56,16 @@ fun CategorySheet(form: AddFormState, motion: SheetMotion, top: Dp, modifier: Mo
             )
             val q = form.sheetQuery.text.toString().trim().lowercase()
             val shown = form.categories.filter { q.isEmpty() || it.name.lowercase().contains(q) }
+            // The full list's height (80 dp tiles, 8 dp gaps), capped at 520 dp; shrinks only if the
+            // keyboard leaves less room.
+            val rows = (form.categories.size + 3) / 4
+            val gridHeight = (rows * 80 + (rows - 1).coerceAtLeast(0) * 8).coerceAtMost(520).dp
             Column(
                 Modifier
                     .padding(top = 12.dp)
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .navigationBarsPadding()
-                    .imePadding()
-                    .padding(bottom = 8.dp),
+                    .weight(1f, fill = false)
+                    .heightIn(min = gridHeight, max = gridHeight)
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (shown.isEmpty()) {

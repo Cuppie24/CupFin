@@ -35,6 +35,13 @@ fun groupDigits(value: Long): String {
 fun signedAmount(amount: Long, direction: Direction): String =
     (if (direction == Direction.In) "+" else MINUS.toString()) + groupDigits(amount)
 
+/** A net result: "+7 769 000", "−436 000", or "0". */
+fun signedNet(net: Long): String = when {
+    net > 0 -> "+" + groupDigits(net)
+    net < 0 -> MINUS + groupDigits(-net)
+    else -> "0"
+}
+
 /** The big headline number and its unit (HANDOFF §4.4). */
 data class Headline(val number: String, val unit: String)
 

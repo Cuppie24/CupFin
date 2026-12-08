@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.domain.Period
 import com.cuppie.cupfin.domain.Ru
 import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.signedNet
 import com.cuppie.cupfin.domain.periodLabel
 import com.cuppie.cupfin.domain.periodShortcuts
 import com.cuppie.cupfin.ui.components.PillButton
@@ -75,8 +76,16 @@ private fun ShortcutList(current: Period, today: LocalDate, totals: List<Long>, 
     val isCustom = shortcuts.none { it.second == current }
     Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         shortcuts.forEachIndexed { i, (name, p) ->
-            PanelRow(name, selected = p == current, onClick = { onPick(p) }) { fg2 ->
-                Text(groupDigits(totals.getOrElse(i) { 0 }), style = cupText(14, 700, tabular = true), color = fg2, maxLines = 1)
+            val selected = p == current
+            PanelRow(name, selected = selected, onClick = { onPick(p) }) { fg2 ->
+                // HANDOFF §8.1: the period's net, income minus expenses; lighter tones on the black row.
+                val net = totals.getOrElse(i) { 0 }
+                val color = when {
+                    net > 0 -> if (selected) CupFinColors.OnAccentGreen else CupFinColors.Income
+                    net < 0 -> if (selected) CupFinColors.OnAccentRed else CupFinColors.Destructive
+                    else -> fg2
+                }
+                Text(signedNet(net), style = cupText(14, 700, tabular = true), color = color, maxLines = 1)
             }
         }
         Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(CupFinColors.Tonal))
