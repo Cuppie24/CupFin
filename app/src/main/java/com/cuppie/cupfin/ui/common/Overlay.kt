@@ -1,6 +1,6 @@
 package com.cuppie.cupfin.ui.common
 
-import androidx.activity.compose.BackHandler
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -44,9 +44,14 @@ fun DropdownOverlay(
     val effects = Springs.effects<Float>()
     val spatial = Springs.spatial<Float>()
 
+    val back = remember { Animatable(0f) }
+    LaunchedEffect(open) {
+        if (open) back.snapTo(0f) else back.animateTo(0f, spatial)
+    }
     LaunchedEffect(open) { fade.animateTo(if (open) 1f else 0f, effects) }
     LaunchedEffect(open, contentHeight) { height.animateTo(if (open) contentHeight.toFloat() else 0f, spatial) }
-    BackHandler(enabled = open, onBack = onDismiss)
+    // Edge swipe shrinks the panel towards its top edge; release closes it as an outside tap would.
+    BackGesture(enabled = open, progress = back, onBack = onDismiss)
 
     // Read through derivedStateOf so the fade itself does not recompose the panel every frame.
     val visible by remember { derivedStateOf { fade.value > 0f || height.value > 0f } }
@@ -68,6 +73,12 @@ fun DropdownOverlay(
                     if (p.height != contentHeight) contentHeight = p.height
                     val h = height.value.coerceAtLeast(0f).roundToInt()
                     layout(p.width, h) { p.place(0, 0) }
+                }
+                .graphicsLayer {
+                    val s = 1f - 0.1f * back.value.coerceIn(0f, 1f)
+                    scaleX = s
+                    scaleY = s
+                    transformOrigin = TransformOrigin(0.5f, 0f)
                 }
                 .clip(RoundedCornerShape(28.dp))
                 // Swallow taps inside the panel that miss its controls, so they do not close it.

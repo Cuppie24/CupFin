@@ -72,7 +72,9 @@ import androidx.compose.ui.unit.em
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.ui.common.BackGesture
 import com.cuppie.cupfin.ui.common.CategoryToggleTile
+import com.cuppie.cupfin.ui.shell.BACK_SHRINK
 import com.cuppie.cupfin.ui.common.SegmentedSwitch
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.PathIcon
@@ -119,8 +121,16 @@ fun rememberFormMotion(open: Boolean): FormMotion {
 @Composable
 fun AddFormHost(form: AddFormState, motion: FormMotion, today: LocalDate, onSave: () -> Unit, modifier: Modifier = Modifier) {
     val active by remember { derivedStateOf { motion.active } }
+    // Edge swipe on the form itself shrinks it (Material predictive back); on release it collapses
+    // into its origin as the shrink springs back, so it lands exactly on "+" or the row.
+    val back = remember { Animatable(0f) }
+    val spatial = Springs.spatial<Float>()
+    LaunchedEffect(form.open) { if (form.open) back.snapTo(0f) else back.animateTo(0f, spatial) }
     if (!form.open && !active) return
-    BackHandler(enabled = form.open, onBack = form::back)
+    val layered = form.dateOpen || form.sheetOpen
+    BackGesture(enabled = form.open && !layered, progress = back, onBack = form::back)
+    // The calendar or the category sheet closes on release, without a gesture preview.
+    BackHandler(enabled = form.open && layered, onBack = form::back)
     val navBottom = WindowInsets.navigationBars.getBottom(LocalDensity.current).toFloat()
 
     Box(modifier.fillMaxSize()) {
@@ -147,6 +157,9 @@ fun AddFormHost(form: AddFormState, motion: FormMotion, today: LocalDate, onSave
                     )
                     shape = GenericShape { _, _ -> addRoundRect(rect) }
                     clip = true
+                    val s = 1f - BACK_SHRINK * back.value.coerceIn(0f, 1f)
+                    scaleX = s
+                    scaleY = s
                     shadowElevation = 12.dp.toPx()
                     // A white row is already on screen: fade the surface in over it quickly.
                     alpha = if (o == null) 1f else (motion.fade.value * 6f).coerceIn(0f, 1f)

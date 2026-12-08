@@ -57,7 +57,15 @@ Gradle needs a JDK: on Windows use Android Studio's, e.g.
 
 **Done:** app shell and tab transitions; Главная (total, budget line, category ring, bar chart, last
 transaction); История with filters; add form; Подписки with add/edit/delete; Настройки and Месячные лимиты;
-Room persistence; baseline and startup profiles (emulator: cold start 628 → 539 ms).
+Room persistence; baseline and startup profiles (emulator: cold start 628 → 539 ms); tab pages kept alive
+(`ui/shell/TabPages.kt`); back through layers and a loop-free tab history, with predictive back everywhere
+(`ui/common/BackGesture.kt`).
 
-**Not done:** measuring on a real phone; persisting the two notification switches; reduced motion
-(system animation scale); predictive back; app icon; plus the `[OPEN]` items in HANDOFF §14.
+**Measured on the user's phone** (Redmi Note 12, Snapdragon 685, 120 Hz, HyperOS / Android 15), benchmark
+build: cold start ≈ 530 ms (debug: 2.7 s); about 3 % janky frames in everyday use, mostly "slow issue draw
+commands". The phone is reached over wireless debugging; it blocks `adb shell input` and UiAutomator until
+"USB debugging (Security settings)" is turned on.
+
+**Not done:** finding the remaining hitches; regenerating the baseline profile for the new shell code;
+persisting the two notification switches; reduced motion (system animation scale); app icon; plus the
+`[OPEN]` items in HANDOFF §14.

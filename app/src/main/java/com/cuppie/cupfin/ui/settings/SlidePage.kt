@@ -1,6 +1,8 @@
 package com.cuppie.cupfin.ui.settings
 
-import androidx.activity.compose.BackHandler
+import com.cuppie.cupfin.ui.common.BackGesture
+import com.cuppie.cupfin.ui.shell.BACK_SHRINK
+import com.cuppie.cupfin.ui.shell.BackCorner
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -44,10 +46,12 @@ import kotlinx.coroutines.launch
 fun SlidePage(open: Boolean, onClose: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val slide = remember { Animatable(0f) }
     val fade = remember { Animatable(0f) }
+    val back = remember { Animatable(0f) }
     val spatial = Springs.spatial<Float>()
     val effectsSlow = Springs.effectsSlow<Float>()
     LaunchedEffect(open) {
         val target = if (open) 1f else 0f
+        if (open) back.snapTo(0f)
         coroutineScope {
             launch { slide.animateTo(target, spatial) }
             fade.animateTo(target, effectsSlow)
@@ -55,14 +59,21 @@ fun SlidePage(open: Boolean, onClose: () -> Unit, modifier: Modifier = Modifier,
     }
     val visible by remember { derivedStateOf { fade.value > 0.01f } }
     if (!open && !visible) return
-    BackHandler(enabled = open, onBack = onClose)
+    // Edge swipe: the page shrinks and moves half its travel right, the tabs showing around it;
+    // release closes it with the usual slide (the page leaves still shrunk).
+    BackGesture(enabled = open, progress = back, onBack = onClose)
 
     Box(
         modifier
             .fillMaxSize()
             .graphicsLayer {
-                translationX = 72.dp.toPx() * (1f - slide.value)
+                val b = back.value.coerceIn(0f, 1f)
+                translationX = 72.dp.toPx() * (1f - slide.value + 0.5f * b)
                 alpha = (fade.value * 1.6f).coerceIn(0f, 1f)
+                scaleX = 1f - BACK_SHRINK * b
+                scaleY = 1f - BACK_SHRINK * b
+                shape = BackCorner
+                clip = b > 0f
             }
             .background(CupFinColors.Page)
             // Nothing underneath reacts while the page is up.
