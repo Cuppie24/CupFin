@@ -40,6 +40,7 @@ import com.cuppie.cupfin.domain.MINUS
 import com.cuppie.cupfin.domain.dayHeader
 import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.ui.common.BottomSheet
+import com.cuppie.cupfin.ui.common.SheetMotion
 import com.cuppie.cupfin.ui.common.amountColor
 import com.cuppie.cupfin.ui.common.hhmm
 import com.cuppie.cupfin.ui.common.tint
@@ -63,9 +64,10 @@ fun TransactionSheet(
     onDismiss: () -> Unit,
     onDelete: () -> Unit,
     onEdit: (Transaction, Rect?) -> Unit,
+    motion: SheetMotion = remember { SheetMotion() },
 ) {
     val editBounds = remember { arrayOfNulls<Rect>(1) }
-    BottomSheet(open = open && t != null, onDismiss = onDismiss) {
+    BottomSheet(open = open && t != null, onDismiss = onDismiss, motion = motion) {
         if (t == null) return@BottomSheet
         val c = Categories[t.categoryId]
         Column(Modifier.padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 24.dp)) {
