@@ -71,7 +71,35 @@ object Categories {
     val expense: List<Category> get() = catalog.expense
     val income: List<Category> get() = catalog.income
 
-    operator fun get(id: String): Category = catalog.byId[id] ?: catalog.byId["other"] ?: defaults.last { it.id == "other" }
+    /**
+     * HANDOFF §12b: where a deleted category's operations go, one per direction so filters keep the
+     * direction. Never in the lists; [get] finds them.
+     */
+    const val NONE_OUT = "none_out"
+    const val NONE_IN = "none_in"
+    private const val NONE_ICON = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5v.7M12 17h.01"
+    private const val NONE_COLOR = 0xFF8E8F99.toInt()
+    private val noneOut = Category(NONE_OUT, "Без категории", NONE_ICON, Direction.Out, NONE_COLOR)
+    private val noneIn = Category(NONE_IN, "Без категории", NONE_ICON, Direction.In, NONE_COLOR)
+
+    fun none(dir: Direction): Category = if (dir == Direction.Out) noneOut else noneIn
+
+    fun isNone(id: String): Boolean = id == NONE_OUT || id == NONE_IN
+
+    operator fun get(id: String): Category = catalog.byId[id] ?: when (id) {
+        NONE_OUT -> noneOut
+        NONE_IN -> noneIn
+        else -> catalog.byId["other"] ?: defaults.last { it.id == "other" }
+    }
+
+    fun exists(id: String): Boolean = id in catalog.byId
+
+    /** A category the form can show: [id] itself, or (deleted, Без категории) «Другое» or the first income one (§12b). */
+    fun pickable(id: String, dir: Direction): String = when {
+        exists(id) -> id
+        dir == Direction.Out -> "other"
+        else -> income.firstOrNull()?.id ?: "other_in"
+    }
 
     fun of(dir: Direction): List<Category> = if (dir == Direction.Out) expense else income
 
@@ -81,8 +109,8 @@ object Categories {
     }
 
     /**
-     * HANDOFF §8.3: the ring's seven fixed segments, in drawing order. Every other expense category
-     * is summed into "other" (index [OTHER_SLOT]).
+     * HANDOFF §8.3: the seven expense categories with a monthly limit, in limit order. Every other
+     * expense category is summed into "other" (index [OTHER_SLOT]) on the ring.
      */
     val ringSlots: List<String> = listOf("food", "taxi", "cafe", "home", "net", "other", "fun")
     const val OTHER_SLOT = 5
@@ -91,6 +119,53 @@ object Categories {
     val defaultLimits: List<Long> = listOf(2_000_000, 700_000, 800_000, 600_000, 350_000, 1_150_000, 400_000)
 
     fun ringSlotOf(categoryId: String): Int = ringSlots.indexOf(categoryId).let { if (it < 0) OTHER_SLOT else it }
+
+    /** Limit slots whose category still exists; a deleted ring category's limit stops counting (§12b). */
+    val liveLimitSlots: List<Int> get() = ringSlots.indices.filter { exists(ringSlots[it]) }
+
+    /**
+     * HANDOFF §8.3, the ring's eight places per direction, numbered 0…15: expenses 0…7 (the seven ring
+     * categories, then Без категории), income 8…15 (the first six income categories in list order,
+     * "Другие доходы" for the rest, then Без категории). Both directions share one numbering so the
+     * ring can flow from one to the other with every colour staying on its category.
+     */
+    const val RING_PLACES = 8
+
+    private val firstIncome: List<Category> get() = income.take(6)
+
+    /** Maps an operation to its ring place; made once per computation so the catalogue is read once. */
+    fun ringPlacer(): (Transaction) -> Int {
+        val incomeIndex = firstIncome.withIndex().associate { (i, c) -> c.id to i }
+        val slotIndex = ringSlots.withIndex().associate { (i, id) -> id to i }
+        return { t ->
+            if (t.direction == Direction.Out) {
+                if (t.categoryId == NONE_OUT) RING_PLACES - 1 else slotIndex[t.categoryId] ?: OTHER_SLOT
+            } else {
+                RING_PLACES + (incomeIndex[t.categoryId] ?: if (t.categoryId == NONE_IN) 7 else 6)
+            }
+        }
+    }
+
+    /** What a ring place shows: its name, icon and colour. */
+    fun ringCategory(place: Int): Category = when {
+        place < RING_PLACES -> if (place == RING_PLACES - 1) noneOut else this[ringSlots[place]]
+        place == 2 * RING_PLACES - 1 -> noneIn
+        place == 2 * RING_PLACES - 2 -> {
+            val used = firstIncome.map { it.color }.toSet()
+            Category("other_income", "Другие доходы", OTHER_ICON, Direction.In, palette.firstOrNull { it !in used } ?: palette.first())
+        }
+        else -> firstIncome.getOrNull(place - RING_PLACES) ?: noneIn
+    }
+
+    /** The category ids a ring place stands for, among [used] (for История's filter). */
+    fun ringIds(place: Int, used: Collection<String>): Set<String> = when {
+        place == RING_PLACES - 1 -> setOf(NONE_OUT)
+        place == Categories.OTHER_SLOT -> used.filter { id -> expense.any { it.id == id } && ringSlotOf(id) == OTHER_SLOT }.toSet()
+        place < RING_PLACES -> setOf(ringSlots[place])
+        place == 2 * RING_PLACES - 1 -> setOf(NONE_IN)
+        place == 2 * RING_PLACES - 2 -> used.filter { id -> income.any { it.id == id } && firstIncome.none { it.id == id } }.toSet()
+        else -> setOfNotNull(firstIncome.getOrNull(place - RING_PLACES)?.id)
+    }
 
     const val NAME_MAX = 14
 }

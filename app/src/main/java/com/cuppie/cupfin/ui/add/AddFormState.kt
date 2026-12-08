@@ -139,8 +139,9 @@ class AddFormState(private val today: LocalDate, private val saveQuick: (Directi
         mode = FormMode.Transaction
         editingTx = t
         dir = t.direction
-        selected[t.direction] = t.categoryId
-        useCategory(t.direction, t.categoryId)
+        val cat = Categories.pickable(t.categoryId, t.direction)
+        selected[t.direction] = cat
+        useCategory(t.direction, cat)
         date = t.date
         amount = t.amount.toString().take(MAX_DIGITS)
         comment.setTextAndPlaceCursorAtEnd(t.comment)
@@ -158,7 +159,7 @@ class AddFormState(private val today: LocalDate, private val saveQuick: (Directi
         subName.setTextAndPlaceCursorAtEnd(sub?.name ?: "")
         subDay = sub?.dayOfMonth ?: today.dayOfMonth
         amount = sub?.amount?.toString()?.take(MAX_DIGITS) ?: ""
-        val cat = sub?.categoryId ?: "fun"
+        val cat = sub?.categoryId?.let { Categories.pickable(it, Direction.Out) } ?: "fun"
         selected[Direction.Out] = cat
         useCategory(Direction.Out, cat)
         origin = from

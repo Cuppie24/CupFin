@@ -83,7 +83,7 @@ fun LimitsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text("Всего в месяц", style = cupText(14, 600), color = CupFinColors.OnAccent.copy(alpha = 0.7f))
-                Text("${groupDigits(limits.sum())} $currencySign", style = cupText(26, 800, letterSpacingPx = -0.5f, tabular = true), color = CupFinColors.OnAccent)
+                Text("${groupDigits(Categories.liveLimitSlots.sumOf { limits[it] })} $currencySign", style = cupText(26, 800, letterSpacingPx = -0.5f, tabular = true), color = CupFinColors.OnAccent)
             }
         }
         item {
@@ -95,7 +95,9 @@ fun LimitsScreen(vm: AppViewModel, onBack: () -> Unit) {
                     .background(CupFinColors.Card)
                     .padding(vertical = 6.dp),
             ) {
-                Categories.ringSlots.forEachIndexed { i, id ->
+                // A deleted ring category's limit stops counting (HANDOFF §12b).
+                Categories.liveLimitSlots.forEach { i ->
+                    val id = Categories.ringSlots[i]
                     LimitRow(
                         name = Categories[id].name,
                         icon = Categories[id].icon,

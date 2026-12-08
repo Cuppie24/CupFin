@@ -38,13 +38,18 @@ fun ConfirmDialog(
     modifier: Modifier = Modifier,
     message: String = "Это действие нельзя отменить.",
     confirm: String = "Удалить",
+    cancel: String = "Отмена",
+    confirmColor: Color = CupFinColors.Destructive,
 ) {
     val reveal = rememberReveal(open, Springs.spatialFast())
     BackGesture(open, reveal.back, onCancel)
     if (!reveal.shown(open)) return
-    // Keep the title while the dialog fades out after what it named is gone.
-    val shownTitle = remember { arrayOf(title) }
-    if (open) shownTitle[0] = title
+    // Keep the text while the dialog fades out after what it named is gone.
+    val shownTitle = remember { arrayOf(title, message) }
+    if (open) {
+        shownTitle[0] = title
+        shownTitle[1] = message
+    }
 
     Box(modifier.fillMaxSize()) {
         Scrim({ 0.5f * reveal.fade.value.coerceIn(0f, 1f) }, if (open) onCancel else null)
@@ -66,11 +71,11 @@ fun ConfirmDialog(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(shownTitle[0], style = cupText(22, 800, letterSpacingPx = -0.4f))
-            Text(message, style = cupText(15, 600, lineHeight = 21), color = CupFinColors.TextTertiary)
+            Text(shownTitle[1], style = cupText(15, 600, lineHeight = 21), color = CupFinColors.TextTertiary)
             Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val text = cupText(16, 700)
-                PillButton("Отмена", onCancel, Modifier.weight(1f), 52.dp, CupFinColors.Tonal, CupFinColors.Accent, text)
-                PillButton(confirm, onConfirm, Modifier.weight(1f), 52.dp, CupFinColors.Destructive, CupFinColors.OnAccent, text)
+                PillButton(cancel, onCancel, Modifier.weight(1f), 52.dp, CupFinColors.Tonal, CupFinColors.Accent, text)
+                PillButton(confirm, onConfirm, Modifier.weight(1f), 52.dp, confirmColor, CupFinColors.OnAccent, text)
             }
         }
     }

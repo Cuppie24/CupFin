@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.settings
 
+import com.cuppie.cupfin.domain.plural
 import java.time.DayOfWeek
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -62,7 +63,7 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
         // The header's gear turns into this page's back button, so the title only leaves room for it.
         item { PageTitle("Настройки", "Назад", null) }
         item { Section("Бюджет") }
-        item { NavRow("Месячные лимиты", "${Categories.ringSlots.size} категорий · всего ${groupDigits(limits.sum())}", onLimits) }
+        item { NavRow("Месячные лимиты", Categories.liveLimitSlots.let { s -> "${s.size} ${plural(s.size, "категория", "категории", "категорий")} · всего ${groupDigits(s.sumOf { limits[it] })}" }, onLimits) }
         item {
             NavRow(
                 "Категории",

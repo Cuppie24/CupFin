@@ -91,3 +91,10 @@ fun rangeLabel(a: LocalDate, b: LocalDate, today: LocalDate): String {
         else -> "${a.dayOfMonth} ${sm[a.monthValue - 1]} – ${b.dayOfMonth} ${sm[b.monthValue - 1]}${yearSuffix(b, today)}"
     }
 }
+
+/** Russian plural: 1 операция, 2 операции, 5 операций (11–14 take [many]). */
+fun plural(n: Int, one: String, few: String, many: String): String = when {
+    n % 10 == 1 && n % 100 != 11 -> one
+    n % 10 in 2..4 && n % 100 !in 12..14 -> few
+    else -> many
+}

@@ -1,5 +1,7 @@
 package com.cuppie.cupfin.ui
 
+import com.cuppie.cupfin.data.Category
+import com.cuppie.cupfin.data.FinanceStore
 import java.time.DayOfWeek
 import com.cuppie.cupfin.domain.WeekStart
 import androidx.compose.runtime.getValue
@@ -99,7 +101,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val historyCategoryIds: StateFlow<List<String>> = store.transactions
         .map { list ->
             val used = list.mapTo(HashSet()) { it.categoryId }
-            (Categories.expense + Categories.income).map { it.id }.filter { it in used }
+            // Без категории closes its direction's group (HANDOFF §12b).
+            (Categories.expense.map { it.id } + Categories.NONE_OUT + Categories.income.map { it.id } + Categories.NONE_IN).filter { it in used }
         }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -171,6 +174,33 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { store.transactions.collect { refreshDetails(it) } }
     }
 
+    /** "Удалить «…»?" for the category open in the editor (HANDOFF §12b). */
+    var confirmCategoryDelete by mutableStateOf<Category?>(null)
+
+    fun deleteCategory() {
+        val c = confirmCategoryDelete ?: return
+        confirmCategoryDelete = null
+        store.deleteCategory(c)
+        _historyCategories.value -= c.id
+    }
+
+    /** A new category whose name matches operations left by a deleted one, waiting for Привязать / Не надо. */
+    var relinkOffer by mutableStateOf<Pair<Category, FinanceStore.LostMatch>?>(null)
+        private set
+
+    /** Saves a category from the editor; a new one may first ask to take back lost operations. */
+    fun saveCategory(c: Category) {
+        val match = if (Categories.exists(c.id)) null else store.lostMatch(c.name, c.direction)
+        if (match != null) relinkOffer = c to match else store.saveCategory(c)
+    }
+
+    /** The category is created either way; [link] moves the lost operations and subscriptions to it. */
+    fun answerRelink(link: Boolean) {
+        val (c, match) = relinkOffer ?: return
+        relinkOffer = null
+        if (link) store.saveCategoryRelinked(c, match) else store.saveCategory(c)
+    }
+
     /** "Удалить все данные?" in Настройки. */
     var confirmWipe by mutableStateOf(false)
 
@@ -219,7 +249,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // Name falls back to the category's; editing keeps the pause state.
             val name = f.subName.text.toString().trim().ifEmpty { Categories[f.category].name }
             val base = f.editing ?: Subscription(0, name, sum, f.subDay, f.category, active = true)
-            store.upsertSubscription(base.copy(name = name, amount = sum, dayOfMonth = f.subDay, categoryId = f.category))
+            val moved = f.category != base.categoryId
+            store.upsertSubscription(
+                base.copy(
+                    name = name, amount = sum, dayOfMonth = f.subDay, categoryId = f.category,
+                    lostId = if (moved) null else base.lostId, lostName = if (moved) null else base.lostName,
+                ),
+            )
             return
         }
         val now = LocalTime.now().withSecond(0).withNano(0)
@@ -263,19 +299,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _historyCategories.value = emptySet()
     }
 
+    /** Главная's Расходы / Доходы switch over the ring (HANDOFF §8.3); kept while the app runs. */
+    var ringDir by mutableStateOf(Direction.Out)
+
     /**
-     * A tap on a ring segment or legend row opens История filtered to that category, keeping the
-     * period. "Другое" selects every expense category folded into it that occurs in the history.
+     * A tap on a legend row opens История filtered to that ring place, keeping the period. "Другое"
+     * and "Другие доходы" select every category folded into them that occurs in the history.
      */
-    fun openRingSlotInHistory(slot: Int) {
-        _historyCategories.value = if (slot == Categories.OTHER_SLOT) {
-            store.transactionsNow.asSequence()
-                .filter { it.direction == Direction.Out && Categories.ringSlotOf(it.categoryId) == Categories.OTHER_SLOT }
-                .map { it.categoryId }
-                .toSet()
-        } else {
-            setOf(Categories.ringSlots[slot])
-        }
+    fun openRingSlotInHistory(place: Int) {
+        val used = store.transactionsNow.mapTo(HashSet()) { it.categoryId }
+        _historyCategories.value = Categories.ringIds(place, used)
         _historyDir.value = DirFilter.All
         historyQuery.clearText()
         selectTab(Tab.History)

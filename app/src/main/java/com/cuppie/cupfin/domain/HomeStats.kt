@@ -10,9 +10,14 @@ data class Bucket(val label: String, val full: String, val range: DateRange)
 
 /** Everything Главная shows for a period. Income never counts as spending (HANDOFF §9). */
 data class HomeStats(
+    /** The period's expenses. */
     val total: Long,
-    /** Spending per ring segment, in [Categories.ringSlots] order. */
+    /** The period's income. */
+    val income: Long,
+    /** Expenses per limit slot, in [Categories.ringSlots] order (Без категории has no limit). */
     val slots: List<Long>,
+    /** Amount per ring place, 0…15 (see [Categories.RING_PLACES]). */
+    val ring: List<Long>,
     /** Newest transaction of either direction in the period. */
     val last: Transaction?,
     val barsTitle: String,
@@ -37,16 +42,23 @@ fun homeStats(transactions: List<Transaction>, period: Period, today: LocalDate)
     val barsFrom = buckets.firstOrNull()?.range?.start ?: range.start
     val barsTo = buckets.lastOrNull()?.range?.endExclusive ?: range.endExclusive
     val slots = LongArray(Categories.ringSlots.size)
+    val ring = LongArray(2 * Categories.RING_PLACES)
+    val placeOf = Categories.ringPlacer()
+    var income = 0L
     val perBucket = LongArray(buckets.size)
     var total = 0L
     var last: Transaction? = null
     for (t in transactions) {
         val inPeriod = t.date in range
-        if (inPeriod && last == null) last = t
+        if (inPeriod) {
+            if (last == null) last = t
+            ring[placeOf(t)] += t.amount
+            if (t.direction == Direction.In) income += t.amount
+        }
         if (t.direction != Direction.Out) continue
         if (inPeriod) {
             total += t.amount
-            slots[Categories.ringSlotOf(t.categoryId)] += t.amount
+            if (t.categoryId != Categories.NONE_OUT) slots[Categories.ringSlotOf(t.categoryId)] += t.amount
         }
         if (t.date >= barsFrom && t.date < barsTo) {
             val b = buckets.indexOfFirst { t.date in it.range }
@@ -57,7 +69,9 @@ fun homeStats(transactions: List<Transaction>, period: Period, today: LocalDate)
     val end = minOf(range.endExclusive, today.plusDays(1))
     return HomeStats(
         total = total,
+        income = income,
         slots = slots.toList(),
+        ring = ring.toList(),
         last = last,
         barsTitle = title,
         buckets = buckets,

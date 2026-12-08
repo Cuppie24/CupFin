@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.home
 
+import com.cuppie.cupfin.data.Categories
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,10 +24,10 @@ fun HomeScreen(vm: AppViewModel, list: LazyListState) {
 
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pagePadding()) {
         item(key = "header") { Spacer(Modifier.height(48.dp)) }
-        item(key = "total") { TotalBlock(s, monthlyBudget = limits.sum()) }
+        item(key = "total") { TotalBlock(s, monthlyBudget = Categories.liveLimitSlots.sumOf { limits[it] }) }
         item(key = "ring") {
             Spacer(Modifier.height(20.dp))
-            CategoryCard(s.slots, s.total, replayKey = period.toString(), onOpen = vm::openRingSlotInHistory)
+            CategoryCard(s.ring, vm.ringDir, { vm.ringDir = it }, replayKey = period.toString(), onOpen = vm::openRingSlotInHistory)
         }
         if (s.buckets.isNotEmpty()) {
             item(key = "bars") {

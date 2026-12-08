@@ -1,5 +1,7 @@
 package com.cuppie.cupfin.ui.home
 
+import com.cuppie.cupfin.data.Direction
+import com.cuppie.cupfin.ui.components.SegmentedSwitch
 import com.cuppie.cupfin.domain.currencySign
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,9 +35,15 @@ import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.cupText
 import kotlin.math.roundToInt
 
-/** "Категории": the ring and its single-column legend (HANDOFF §8.3). */
+/**
+ * The ring card (HANDOFF §8.3): a Расходы / Доходы switch, the ring of that direction and its
+ * single-column legend. [ring] holds all sixteen places; [dir] picks the eight shown.
+ */
 @Composable
-fun CategoryCard(slots: List<Long>, total: Long, replayKey: String, onOpen: (Int) -> Unit) {
+fun CategoryCard(ring: List<Long>, dir: Direction, onDir: (Direction) -> Unit, replayKey: String, onOpen: (Int) -> Unit) {
+    val base = if (dir == Direction.Out) 0 else Categories.RING_PLACES
+    val slots = ring.subList(base, base + Categories.RING_PLACES)
+    val total = slots.sum()
     Column(
         Modifier
             .fillMaxWidth()
@@ -44,10 +52,10 @@ fun CategoryCard(slots: List<Long>, total: Long, replayKey: String, onOpen: (Int
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Категории", style = cupText(17, 800))
+        SegmentedSwitch(listOf("Расходы", "Доходы"), dir.ordinal, { onDir(Direction.entries[it]) }, Modifier.fillMaxWidth(), height = 44.dp)
         if (total <= 0) {
             Text(
-                "За этот период расходов нет",
+                if (dir == Direction.Out) "За этот период расходов нет" else "За этот период доходов нет",
                 style = cupText(15, 600),
                 color = CupFinColors.TextSecondary,
                 textAlign = TextAlign.Center,
@@ -56,19 +64,21 @@ fun CategoryCard(slots: List<Long>, total: Long, replayKey: String, onOpen: (Int
             return@Column
         }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            CategoryRing(slots, total, replayKey)
+            // A new direction draws the ring in again, like a new period.
+            CategoryRing(slots, total, "$replayKey/$dir", base = base)
         }
         Column {
             // Largest first, in the ring's order.
             slots.indices.filter { slots[it] > 0 }.sortedWith(compareByDescending<Int> { slots[it] }.thenBy { it }).forEach { i ->
-                LegendRow(Categories[Categories.ringSlots[i]].name, slots[i], (slots[i] * 100.0 / total).roundToInt(), i) { onOpen(i) }
+                val place = base + i
+                LegendRow(Categories.ringCategory(place).name, slots[i], (slots[i] * 100.0 / total).roundToInt(), place) { onOpen(place) }
             }
         }
     }
 }
 
 @Composable
-private fun LegendRow(name: String, amount: Long, percent: Int, slot: Int, onClick: () -> Unit) {
+private fun LegendRow(name: String, amount: Long, percent: Int, place: Int, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -79,7 +89,7 @@ private fun LegendRow(name: String, amount: Long, percent: Int, slot: Int, onCli
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.size(12.dp).clip(CircleShape).background(ringColor(slot)))
+        Box(Modifier.size(12.dp).clip(CircleShape).background(ringColor(place)))
         Text(name, style = cupText(14, 700), modifier = Modifier.weight(1f))
         Text(groupDigits(amount), style = cupText(14, 700, tabular = true), color = CupFinColors.TextSecondary, maxLines = 1)
         // HANDOFF §8.3: the share, right-aligned in a fixed column so the percents line up.

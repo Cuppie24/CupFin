@@ -1,5 +1,7 @@
 package com.cuppie.cupfin.ui.shell
 
+import com.cuppie.cupfin.domain.plural
+import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.ui.settings.SettingsChoice
 import com.cuppie.cupfin.ui.settings.ChoiceSheet
 import com.cuppie.cupfin.ui.theme.LocalThemeReveal
@@ -217,15 +219,50 @@ fun AppShell(vm: AppViewModel) {
             open = categoriesOpen,
             onClose = { categoriesOpen = false },
             motion = categoriesMotion,
-            swipeEnabled = !editor.open,
+            swipeEnabled = !editor.open && vm.confirmCategoryDelete == null && vm.relinkOffer == null,
             onCovering = { categoriesCover = it },
         ) {
             CategoriesScreen(editor, onBack = { categoriesOpen = false })
         }
-        CategoryEditorSheet(editor, onSave = {
-            vm.store.saveCategory(it)
-            editor.close()
-        })
+        CategoryEditorSheet(
+            editor,
+            onSave = {
+                editor.close()
+                vm.saveCategory(it)
+            },
+            onDelete = { id -> vm.confirmCategoryDelete = Categories[id] },
+        )
+        ConfirmDialog(
+            open = vm.confirmCategoryDelete != null,
+            title = "Удалить «${vm.confirmCategoryDelete?.name.orEmpty()}»?",
+            pane = "Удаление категории",
+            message = "Операции не удалятся: в истории они останутся «Без категории».",
+            onCancel = { vm.confirmCategoryDelete = null },
+            onConfirm = {
+                editor.close()
+                vm.deleteCategory()
+            },
+            modifier = Modifier.zIndex(4f),
+        )
+        val relink = vm.relinkOffer
+        ConfirmDialog(
+            open = relink != null,
+            title = "Найдены операции «${relink?.first?.name.orEmpty()}»",
+            pane = "Привязать операции",
+            message = relink?.second?.let { m ->
+                val parts = listOfNotNull(
+                    m.operations.takeIf { it > 0 }?.let { "$it ${plural(it, "операция", "операции", "операций")}" },
+                    m.subscriptions.takeIf { it > 0 }?.let { "$it ${plural(it, "подписка", "подписки", "подписок")}" },
+                )
+                "От удалённой категории с этим именем остались ${parts.joinToString(" и ")}. Привязать к новой?"
+            }.orEmpty(),
+            confirm = "Привязать",
+            cancel = "Не надо",
+            confirmColor = CupFinColors.Accent,
+            onCancel = { vm.answerRelink(false) },
+            onConfirm = { vm.answerRelink(true) },
+            modifier = Modifier.zIndex(4f),
+        )
         ChoiceSheet(
             choice,
             vm.settings,

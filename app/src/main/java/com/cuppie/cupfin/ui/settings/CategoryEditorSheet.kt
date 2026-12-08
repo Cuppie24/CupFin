@@ -1,5 +1,9 @@
 package com.cuppie.cupfin.ui.settings
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import com.cuppie.cupfin.ui.components.CircleButton
+import com.cuppie.cupfin.ui.theme.Glyphs
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.animation.animateColorAsState
@@ -99,14 +103,21 @@ class CategoryEditor {
  * inert while the name is empty.
  */
 @Composable
-fun CategoryEditorSheet(editor: CategoryEditor, onSave: (Category) -> Unit) {
+fun CategoryEditorSheet(editor: CategoryEditor, onSave: (Category) -> Unit, onDelete: (String) -> Unit) {
     BottomSheet(open = editor.open, onDismiss = editor::close) {
         Column(Modifier.padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 24.dp)) {
-            Text(
-                if (editor.id == null) "Новая категория" else "Изменить категорию",
-                style = cupText(20, 800, lineHeight = 28, letterSpacingPx = -0.3f),
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
+            Row(Modifier.heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (editor.id == null) "Новая категория" else "Изменить категорию",
+                    style = cupText(20, 800, lineHeight = 28, letterSpacingPx = -0.3f),
+                    modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+                )
+                // HANDOFF §12b: an existing category can be deleted, except «Другое», where the ring folds the rest.
+                val id = editor.id
+                if (id != null && id != "other") {
+                    CircleButton(Glyphs.Trash, "Удалить категорию", { onDelete(id) }, Modifier.offset(x = 3.dp), tint = CupFinColors.Destructive)
+                }
+            }
             if (editor.id == null) {
                 SegmentedSwitch(
                     listOf("Расход", "Доход"),

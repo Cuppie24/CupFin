@@ -68,7 +68,8 @@ private const val LABEL_MIN_DEG = 14f
 private class Seg(val slot: Int, val start: Float, val end: Float, val share: Float, val target: Float)
 
 /**
- * Thick ring of the seven ring slots. Each segment ends in a rounded cap that overlaps the start of
+ * Thick ring of one direction's eight ring places ([base] 0 = expenses, 8 = income, see
+ * [Categories.ringCategory]). Each segment ends in a rounded cap that overlaps the start of
  * the next one, with a thin white rim on the overlapping side only and a white badge with the
  * category icon. The geometry took the prototype five attempts; it is kept exactly: a body runs from
  * (start − DG) to (end − DG), so its cap ends exactly at its end angle, and the closing joint at the top
@@ -83,6 +84,7 @@ fun CategoryRing(
     total: Long,
     replayKey: String,
     modifier: Modifier = Modifier,
+    base: Int = 0,
 ) {
     // Replay the reveal on first show and on a period change, not on a tab switch.
     var shownKey by rememberSaveable { mutableStateOf<String?>(null) }
@@ -113,7 +115,8 @@ fun CategoryRing(
     val pctStyle = cupText(13, 700, lineHeight = 18, tabular = true).copy(color = CupFinColors.TextSecondary)
     val totalStyle = cupText(26, 800, lineHeight = 30, letterSpacingPx = -0.8f, tabular = true).copy(color = CupFinColors.Accent)
     val unitStyle = cupText(12, 700).copy(color = CupFinColors.TextSecondary)
-    val icons = Categories.ringSlots.map { rememberVectorPainter(PathIcons.vector(Categories[it].icon, 2.5f)) }
+    val icons = List(slots.size) { rememberVectorPainter(PathIcons.vector(Categories.ringCategory(base + it).icon, 2.5f)) }
+    val colors = List(slots.size) { ringColor(base + it) }
 
     // Largest first, clockwise from the top, like the legend. Sorted by the final values, so the
     // order holds for the whole animation: sorting by the animated values swapped two arcs (and their
@@ -139,7 +142,7 @@ fun CategoryRing(
     Canvas(
         modifier
             .size(BOX.dp)
-            .semantics { contentDescription = "Доли категорий в расходах" },
+            .semantics { contentDescription = if (base == 0) "Доли категорий в расходах" else "Доли категорий в доходах" },
     ) {
         val k = size.width / BOX
         val segs = segments()
@@ -163,11 +166,11 @@ fun CategoryRing(
         // HANDOFF §8.3, the closing joint, piece 1: an underlay in the first segment's colour beneath
         // everything in the zone of the last cap, so the corners around that cap are filled while small
         // segments near the joint stay on top.
-        arc(ringColor(first.slot), -90f - DG - 3f, -90f + HG + 0.6f)
+        arc(colors[first.slot], -90f - DG - 3f, -90f + HG + 0.6f)
 
         // Back to front: each cap lies over the start of the next segment.
         for (s in segs.asReversed()) {
-            val color = ringColor(s.slot)
+            val color = colors[s.slot]
             val capAt = s.end - DG
             val cap = pt(capAt, R)
             // Piece 3: the first segment's rim is only the front half; a full one would cut the underlay.
@@ -186,7 +189,7 @@ fun CategoryRing(
             if (arcLen < CAP + CAP_RIM) {
                 val c1 = pt(capAt, R)
                 val c0 = pt(last.start - DG, R)
-                for ((r, color) in listOf(CAP_RIM to CupFinColors.OnAccent, CAP to ringColor(last.slot))) {
+                for ((r, color) in listOf(CAP_RIM to CupFinColors.OnAccent, CAP to colors[last.slot])) {
                     val crescent = Path().apply {
                         op(
                             Path().apply { addOval(Rect(c1, r * k)) },
@@ -198,7 +201,7 @@ fun CategoryRing(
                 }
             } else {
                 frontHalf(CupFinColors.OnAccent, capAt, CAP_RIM)
-                frontHalf(ringColor(last.slot), capAt, CAP)
+                frontHalf(colors[last.slot], capAt, CAP)
             }
         }
 

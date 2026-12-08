@@ -148,8 +148,13 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
 
     /** HANDOFF §12a: saves an edited category, or adds a new one just before its direction's "Другое". */
     fun saveCategory(c: Category) {
-        val old = Categories.all.firstOrNull { it.id == c.id }
-        val list = if (old != null) {
+        val list = withCategory(c)
+        Categories.replace(list)
+        write { dao.upsertCategories(positions(list)) }
+    }
+
+    private fun withCategory(c: Category): List<Category> =
+        if (Categories.exists(c.id)) {
             Categories.all.map { if (it.id == c.id) c else it }
         } else {
             val same = Categories.of(c.direction)
@@ -157,8 +162,54 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
             val withNew = same.dropLast(1) + c + same.takeLast(1)
             if (c.direction == Direction.Out) withNew + other else other + withNew
         }
+
+    /**
+     * HANDOFF §12b: the category leaves the catalogue, the quick tiles and the last-used slot; its
+     * operations and subscriptions show "Без категории" and keep its id and name.
+     */
+    fun deleteCategory(c: Category) {
+        val list = Categories.all.filterNot { it.id == c.id }
+        val none = Categories.none(c.direction).id
         Categories.replace(list)
-        write { dao.upsertCategories(positions(list)) }
+        fun Transaction.orphan() = if (categoryId == c.id) copy(categoryId = none, lostId = c.id, lostName = c.name) else this
+        fun Subscription.orphan() = if (categoryId == c.id) copy(categoryId = none, lostId = c.id, lostName = c.name) else this
+        _transactions.update { l -> l?.map { it.orphan() } }
+        _subscriptions.update { l -> l.map { it.orphan() } }
+        _quick.value[c.direction]?.let { q ->
+            setQuick(c.direction, q.copy(pins = q.pins - c.id, lastId = q.lastId.takeIf { it != c.id }))
+        }
+        write { dao.deleteCategory(c.id, c.name, none, none, positions(list)) }
+    }
+
+    /** What a deleted category of some name left on "Без категории": its ids, operations and subscriptions. */
+    class LostMatch(val lostIds: Set<String>, val operations: Int, val subscriptions: Int)
+
+    /** The lost operations and subscriptions a new category named [name] in [dir] could take back, if any. */
+    fun lostMatch(name: String, dir: Direction): LostMatch? {
+        val key = name.trim().lowercase()
+        val none = Categories.none(dir).id
+        val ops = transactionsNow.filter { it.categoryId == none && it.lostName?.trim()?.lowercase() == key }
+        val subs = _subscriptions.value.filter { it.categoryId == none && it.lostName?.trim()?.lowercase() == key }
+        if (ops.isEmpty() && subs.isEmpty()) return null
+        return LostMatch((ops.mapNotNull { it.lostId } + subs.mapNotNull { it.lostId }).toSet(), ops.size, subs.size)
+    }
+
+    /**
+     * Привязать (HANDOFF §12b): saves the new category and moves to it what [match] found. If the
+     * deleted category was a ring category, the new one gets its id back, and with it the ring place
+     * and the monthly limit.
+     */
+    fun saveCategoryRelinked(c: Category, match: LostMatch) {
+        val ringId = match.lostIds.firstOrNull { it in Categories.ringSlots && !Categories.exists(it) }
+        val cat = if (ringId != null) c.copy(id = ringId) else c
+        val list = withCategory(cat)
+        val none = Categories.none(c.direction).id
+        Categories.replace(list)
+        fun Transaction.relink() = if (categoryId == none && lostId in match.lostIds) copy(categoryId = cat.id, lostId = null, lostName = null) else this
+        fun Subscription.relink() = if (categoryId == none && lostId in match.lostIds) copy(categoryId = cat.id, lostId = null, lostName = null) else this
+        _transactions.update { l -> l?.map { it.relink() } }
+        _subscriptions.update { l -> l.map { it.relink() } }
+        write { dao.saveCategoryRelinked(positions(list), none, none, match.lostIds.toList(), cat.id) }
     }
 
     fun setQuick(dir: Direction, q: QuickTiles) {

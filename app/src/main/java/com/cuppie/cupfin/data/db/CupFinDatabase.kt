@@ -240,6 +240,41 @@ abstract class FinanceDao {
     @Upsert
     abstract suspend fun upsertCategories(c: List<CategoryEntity>)
 
+    @Query("DELETE FROM categories WHERE id = :id")
+    protected abstract suspend fun deleteCategoryRow(id: String)
+
+    @Query("UPDATE transactions SET categoryId = :none, lostId = :id, lostName = :name WHERE categoryId = :id")
+    protected abstract suspend fun orphanTransactions(id: String, none: String, name: String)
+
+    @Query("UPDATE subscriptions SET categoryId = :none, lostId = :id, lostName = :name WHERE categoryId = :id")
+    protected abstract suspend fun orphanSubscriptions(id: String, none: String, name: String)
+
+    /**
+     * HANDOFF §12b: the category goes; its operations and subscriptions move to "Без категории" and keep
+     * its id and name. [positions] is the catalogue without it.
+     */
+    @Transaction
+    open suspend fun deleteCategory(id: String, name: String, noneTx: String, noneSub: String, positions: List<CategoryEntity>) {
+        deleteCategoryRow(id)
+        orphanTransactions(id, noneTx, name)
+        orphanSubscriptions(id, noneSub, name)
+        upsertCategories(positions)
+    }
+
+    @Query("UPDATE transactions SET categoryId = :target, lostId = NULL, lostName = NULL WHERE categoryId = :none AND lostId IN (:lostIds)")
+    protected abstract suspend fun relinkTransactions(none: String, lostIds: List<String>, target: String)
+
+    @Query("UPDATE subscriptions SET categoryId = :target, lostId = NULL, lostName = NULL WHERE categoryId = :none AND lostId IN (:lostIds)")
+    protected abstract suspend fun relinkSubscriptions(none: String, lostIds: List<String>, target: String)
+
+    /** A new category takes back what a deleted one of that name left (HANDOFF §12b, Привязать). */
+    @Transaction
+    open suspend fun saveCategoryRelinked(positions: List<CategoryEntity>, noneTx: String, noneSub: String, lostIds: List<String>, target: String) {
+        upsertCategories(positions)
+        relinkTransactions(noneTx, lostIds, target)
+        relinkSubscriptions(noneSub, lostIds, target)
+    }
+
     @Upsert
     abstract suspend fun upsertQuickTiles(q: QuickTilesEntity)
 

@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.domain
 
+import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.data.Transaction
 import org.junit.Assert.assertEquals
@@ -28,6 +29,34 @@ class HomeStatsTest {
         assertEquals(124_000, s.slots[0]) // Продукты
         assertEquals(325_000, s.slots[5]) // Другое = Здоровье + Коммуналка
         assertEquals("t", s.last?.comment)
+    }
+
+    @Test fun ringPlacesCoverBothDirections() {
+        val extra = listOf(
+            tx(3, Categories.NONE_OUT, 10_000),
+            tx(2, "debt_in", 300_000, Direction.In), // seventh income category: Другие доходы
+            tx(2, Categories.NONE_IN, 5_000, Direction.In),
+        )
+        val s = homeStats(list + extra, Period.Month(YearMonth.of(2026, 12)), today)
+        val r = s.ring
+        assertEquals(16, r.size)
+        assertEquals(124_000, r[0])
+        assertEquals(325_000, r[5])
+        assertEquals(10_000, r[7]) // Без категории, expenses
+        assertEquals(325_000, s.slots[5]) // and no limit counts it
+        assertEquals(9_000_000, r[8]) // Зарплата, first income category
+        assertEquals(300_000, r[14])
+        assertEquals(5_000, r[15])
+        assertEquals(9_305_000, s.income)
+        assertEquals(459_000, s.total)
+    }
+
+    @Test fun russianPlural() {
+        assertEquals("операция", plural(1, "операция", "операции", "операций"))
+        assertEquals("операции", plural(3, "операция", "операции", "операций"))
+        assertEquals("операций", plural(11, "операция", "операции", "операций"))
+        assertEquals("операций", plural(25, "операция", "операции", "операций"))
+        assertEquals("операция", plural(101, "операция", "операции", "операций"))
     }
 
     @Test fun currentMonthShowsFiveRollingWeeks() {
