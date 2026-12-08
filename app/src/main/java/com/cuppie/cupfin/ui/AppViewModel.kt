@@ -124,11 +124,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     val form = AddFormState(today, store::setQuick)
 
-    init {
-        viewModelScope.launch { store.quick.collect { form.loadQuick(it) } }
-        viewModelScope.launch { store.transactions.collect { refreshDetails(it) } }
-    }
-
     /** Id of the transaction just saved, until Главная has played its pop for it. */
     var justSaved by mutableStateOf<Long?>(null)
         private set
@@ -158,6 +153,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** "Удалить операцию?" over the details sheet. */
     var confirmTxDelete by mutableStateOf(false)
+
+    // After the state above: on the main dispatcher these collectors run at once, inside the constructor.
+    init {
+        viewModelScope.launch { store.quick.collect { form.loadQuick(it) } }
+        viewModelScope.launch { store.transactions.collect { refreshDetails(it) } }
+    }
 
     /** Confirmed delete from the details sheet: the sheet closes and every screen recomputes. */
     fun deleteDetails() {
