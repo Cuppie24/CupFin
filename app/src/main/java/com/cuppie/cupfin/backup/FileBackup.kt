@@ -66,6 +66,8 @@ class FileBackup(private val app: CupFinApp) {
             val now = System.currentTimeMillis()
             lastExport = now
             prefs.edit { putLong(KEY_LAST, now) }
+        } catch (e: IllegalStateException) {
+            exportError = e.message ?: "Не удалось сохранить файл"
         } catch (e: Exception) {
             exportError = "Не удалось сохранить файл"
         } finally {

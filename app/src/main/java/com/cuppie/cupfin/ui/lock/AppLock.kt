@@ -37,7 +37,11 @@ class AppLock(context: Context) {
     var enabled by mutableStateOf(prefs.getBoolean(KEY, false))
         private set
 
-    var locked by mutableStateOf(enabled)
+    private val appContext = context.applicationContext
+
+    // On by setting but no screen lock on this phone (say, settings restored from a copy): the prompt
+    // could not succeed, so the lock stays off rather than shutting the user out.
+    var locked by mutableStateOf(enabled && available(appContext))
         private set
 
     /** The lock asks by itself once each time it engages; after that, the button asks. */
@@ -69,7 +73,7 @@ class AppLock(context: Context) {
     }
 
     fun onStart() {
-        if (enabled && leftAt != 0L && SystemClock.elapsedRealtime() - leftAt >= RELOCK_MS) {
+        if (enabled && available(appContext) && leftAt != 0L && SystemClock.elapsedRealtime() - leftAt >= RELOCK_MS) {
             locked = true
             askOnShow = true
         }
