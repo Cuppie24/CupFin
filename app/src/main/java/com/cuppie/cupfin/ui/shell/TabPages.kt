@@ -24,6 +24,13 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.horizontalDrag
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -84,6 +91,7 @@ fun TabPages(
     backTarget: Tab?,
     onBack: () -> Unit,
     busy: () -> Boolean,
+    onSwipe: (Tab) -> Unit,
     page: @Composable (Tab) -> Unit,
 ) {
     val motion = remember { TabMotion(tab) }
@@ -132,6 +140,7 @@ fun TabPages(
 
     val target by rememberUpdatedState(backTarget)
     val back by rememberUpdatedState(onBack)
+    val swipeTo by rememberUpdatedState(onSwipe)
     PredictiveBackHandler(enabled = backTarget != null) { events ->
         val to = target
         if (to == null) {
@@ -167,7 +176,7 @@ fun TabPages(
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().tabSwipe(motion, { shown }, built, travel, scope, slideSpec, fadeOutSpec) { swipeTo(it) }) {
         for (t in Tab.entries) if (built[t.ordinal]) key(t) {
             val i = t.ordinal
             val visible by remember { derivedStateOf { motion.alpha[i].value > 0.001f } }
@@ -212,4 +221,79 @@ fun TabPages(
 private fun Modifier.notPlaced() = layout { measurable, constraints ->
     val p = measurable.measure(constraints)
     layout(p.width, p.height) { }
+}
+
+/**
+ * A horizontal swipe anywhere on a page drives the same shared-axis switch as the tab bar: the page
+ * slides aside and fades while the neighbour comes in from its side, following the finger across the
+ * screen's width. Release past 22 % of it, or faster than 500 dp/s, switches; otherwise the pages
+ * spring back. Vertical scrolling is untouched: the swipe starts only once the finger has moved
+ * sideways past the touch slop. At the first and last tab the page only gives a little.
+ */
+private fun Modifier.tabSwipe(
+    motion: TabMotion,
+    current: () -> Tab,
+    built: MutableList<Boolean>,
+    travel: Float,
+    scope: kotlinx.coroutines.CoroutineScope,
+    slideSpec: androidx.compose.animation.core.FiniteAnimationSpec<Float>,
+    fadeSpec: androidx.compose.animation.core.FiniteAnimationSpec<Float>,
+    onSwipe: (Tab) -> Unit,
+) = pointerInput(Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        if (motion.leaving != null) return@awaitEachGesture
+        var dx = 0f
+        val slop = awaitHorizontalTouchSlopOrCancellation(down.id) { change, over ->
+            change.consume()
+            dx = over
+        } ?: return@awaitEachGesture
+        val c = current().ordinal
+        val last = Tab.entries.size - 1
+        for (n in listOf(c - 1, c + 1)) if (n in 0..last) built[n] = true
+        val width = size.width.toFloat().coerceAtLeast(1f)
+        val tracker = VelocityTracker()
+        tracker.addPosition(slop.uptimeMillis, slop.position)
+
+        fun apply() {
+            val dir = if (dx < 0f) 1 else -1
+            val n = c + dir
+            scope.launch {
+                for (o in listOf(c - 1, c + 1)) if (o in 0..last && o != n) motion.alpha[o].snapTo(0f)
+                if (n !in 0..last) {
+                    // Nothing on that side: the page gives a little and comes back.
+                    motion.slide[c].snapTo((dx / travel * 0.15f).coerceIn(-0.3f, 0.3f))
+                    return@launch
+                }
+                val f = (kotlin.math.abs(dx) / width).coerceIn(0f, 1f)
+                motion.slide[c].snapTo(-dir * f)
+                motion.alpha[c].snapTo(1f - f)
+                motion.slide[n].snapTo(dir * (1f - f))
+                motion.alpha[n].snapTo(f)
+            }
+        }
+        apply()
+        horizontalDrag(slop.id) { change ->
+            dx += change.positionChange().x
+            change.consume()
+            tracker.addPosition(change.uptimeMillis, change.position)
+            apply()
+        }
+        val v = tracker.calculateVelocity().x / density
+        val dir = if (dx < 0f) 1 else -1
+        val n = c + dir
+        val commit = n in 0..last && (kotlin.math.abs(dx) / width > 0.22f || (v * -dir > 500f))
+        if (commit) {
+            onSwipe(Tab.entries[n])
+        } else {
+            scope.launch {
+                launch { motion.slide[c].animateTo(0f, slideSpec) }
+                launch { motion.alpha[c].animateTo(1f, fadeSpec) }
+                if (n in 0..last) {
+                    launch { motion.slide[n].animateTo(dir.toFloat(), slideSpec) }
+                    launch { motion.alpha[n].animateTo(0f, fadeSpec) }
+                }
+            }
+        }
+    }
 }

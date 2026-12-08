@@ -147,6 +147,7 @@ fun AppShell(vm: AppViewModel) {
             backTarget = vm.backTab(),
             onBack = vm::goBackTab,
             busy = { lists.any { it.isScrollInProgress } },
+            onSwipe = vm::selectTab,
         ) { t ->
             val list = lists[t.ordinal]
             pages.SaveableStateProvider(t.name) {
