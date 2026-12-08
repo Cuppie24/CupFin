@@ -1,9 +1,7 @@
 package com.cuppie.cupfin.ui.home
 
-import com.cuppie.cupfin.domain.currencySign
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,60 +12,85 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
-import com.cuppie.cupfin.domain.HomeStats
+import com.cuppie.cupfin.domain.MINUS
+import com.cuppie.cupfin.domain.currencySign
 import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.domain.headline
+import com.cuppie.cupfin.domain.inMonthCaption
+import com.cuppie.cupfin.domain.shortSum
 import com.cuppie.cupfin.ui.theme.CupFinColors
+import com.cuppie.cupfin.ui.theme.Glyphs
+import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
-import kotlin.math.roundToLong
+import java.time.LocalDate
+import kotlin.math.abs
 
-/** "Потрачено", the big counting number, and the budget line (HANDOFF §8.2). */
+/**
+ * HANDOFF §8.2: "Баланс ›" and the counting sum of all accounts (a tap opens Счета), then this month's
+ * money out and in as one split bar with its two labels.
+ */
 @Composable
-fun TotalBlock(s: HomeStats, monthlyBudget: Long) {
+fun BalanceBlock(balance: Long, monthOut: Long, monthIn: Long, today: LocalDate, onOpenAccounts: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 28.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text("Потрачено", style = cupText(15, 700), color = CupFinColors.TextSecondary)
-        CountingTotal(s.total)
-
-        if (s.isMonth) {
-            Spacer(Modifier.height(4.dp))
-            BudgetBar(fraction = if (monthlyBudget > 0) s.total.toFloat() / monthlyBudget else 1f)
+        val aria = "Баланс ${groupDigits(balance)} $currencySign, открыть счета"
+        Column(
+            Modifier
+                .clickable(interactionSource = null, indication = null, onClick = onOpenAccounts)
+                .clearAndSetSemantics {
+                    contentDescription = aria
+                    role = Role.Button
+                    onClick { onOpenAccounts(); true }
+                },
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Баланс", style = cupText(15, 700), color = CupFinColors.TextSecondary)
+                PathIcon(Glyphs.ChevronRight, size = 14.dp, strokeWidth = 2.8f, tint = CupFinColors.TextSecondary)
+            }
+            CountingTotal(balance)
         }
-        val left: String
-        val right: String
-        if (s.isMonth) {
-            left = "из ${groupDigits(monthlyBudget)} $currencySign"
-            right = if (s.total <= monthlyBudget) "осталось ${groupDigits(monthlyBudget - s.total)}"
-            else "перерасход ${groupDigits(s.total - monthlyBudget)}"
-        } else {
-            left = "${s.days} дн."
-            right = "в среднем ${groupDigits((s.total.toDouble() / s.days / 1000).roundToLong() * 1000)} в день"
-        }
+        Text(
+            inMonthCaption(today),
+            style = cupText(13, 700),
+            color = CupFinColors.TextSecondary,
+            modifier = Modifier.padding(top = 10.dp),
+        )
+        MoneyBar(monthOut, monthIn)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(left, style = cupText(13, 700, tabular = true), color = CupFinColors.TextSecondary)
-            Text(right, style = cupText(13, 700, tabular = true), color = CupFinColors.TextSecondary)
+            Text("Расходы ${shortSum(monthOut)}", style = cupText(14, 800, tabular = true), color = CupFinColors.Accent)
+            Text("Доходы ${shortSum(monthIn)}", style = cupText(14, 800, tabular = true), color = CupFinColors.Income)
         }
     }
 }
 
 /**
  * The number counts on a slow effects spring: on a spatial spring it would overshoot and come
- * back (HANDOFF §5.1). Only this row recomposes while it counts.
+ * back (HANDOFF §5.1). Only this row recomposes while it counts. A negative balance gets a "−".
  */
 @Composable
 private fun CountingTotal(target: Long) {
-    // Counts from 0 on first show and from the old total on change, but not again on a tab switch.
+    // Counts from 0 on first show and from the old value on change, but not again on a tab switch.
     var settled by rememberSaveable { mutableFloatStateOf(0f) }
     val value = remember { Animatable(settled) }
     val spec = Springs.effectsSlow<Float>()
@@ -75,10 +98,10 @@ private fun CountingTotal(target: Long) {
         value.animateTo(target.toFloat(), spec)
         settled = target.toFloat()
     }
-    val h = headline(value.value.toDouble(), target)
+    val h = headline(abs(value.value.toDouble()), abs(target))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            h.number,
+            (if (target < 0) MINUS.toString() else "") + h.number,
             style = cupText(84, 800, lineHeight = 84, letterSpacingPx = -4f, tabular = true),
             color = CupFinColors.Accent,
             modifier = Modifier.alignByBaseline(),
@@ -87,26 +110,45 @@ private fun CountingTotal(target: Long) {
     }
 }
 
-/** 20 dp bar of spent vs. monthly budget; the fill moves on the default spatial spring, drawn without relayout. */
+/**
+ * 20 dp bar: expenses (black) on the left, income (green) on the right, by their shares, 3 dp apart.
+ * Neither side gets thinner than a 20 dp circle; a side that is zero goes away with the gap; with no
+ * money either way both halves are grey. The share moves on the default spatial spring, drawn only.
+ */
 @Composable
-private fun BudgetBar(fraction: Float) {
-    var settled by rememberSaveable { mutableFloatStateOf(0f) }
+private fun MoneyBar(out: Long, income: Long) {
+    val sum = out + income
+    val share = if (sum > 0) out.toFloat() / sum else 0.5f
+    var settled by rememberSaveable { mutableFloatStateOf(0.5f) }
     val f = remember { Animatable(settled) }
     val spec = Springs.spatial<Float>()
-    LaunchedEffect(fraction) {
-        val to = fraction.coerceIn(0f, 1f)
-        f.animateTo(to, spec)
-        settled = to
+    LaunchedEffect(share) {
+        f.animateTo(share, spec)
+        settled = share
     }
     Spacer(
         Modifier
             .fillMaxWidth()
             .height(20.dp)
             .drawBehind {
-                val r = CornerRadius(10.dp.toPx())
-                drawRoundRect(CupFinColors.TrackStrong, cornerRadius = r)
-                val w = size.width * f.value.coerceIn(0f, 1f)
-                if (w > 0f) drawRoundRect(CupFinColors.Accent, size = Size(maxOf(w, size.height), size.height), cornerRadius = r)
+                val w = size.width
+                val h = size.height
+                val r = CornerRadius(h / 2f)
+                val gap = 3.dp.toPx()
+                when {
+                    sum <= 0L -> {
+                        val half = (w - gap) / 2f
+                        drawRoundRect(CupFinColors.TrackStrong, size = Size(half, h), cornerRadius = r)
+                        drawRoundRect(CupFinColors.TrackStrong, Offset(half + gap, 0f), Size(w - half - gap, h), r)
+                    }
+                    out <= 0L -> drawRoundRect(CupFinColors.Income, cornerRadius = r)
+                    income <= 0L -> drawRoundRect(CupFinColors.Accent, cornerRadius = r)
+                    else -> {
+                        val left = (w * f.value).coerceIn(h, w - h - gap)
+                        drawRoundRect(CupFinColors.Accent, size = Size(left, h), cornerRadius = r)
+                        drawRoundRect(CupFinColors.Income, Offset(left + gap, 0f), Size(w - left - gap, h), r)
+                    }
+                }
             },
     )
 }

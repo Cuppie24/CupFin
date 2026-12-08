@@ -98,3 +98,21 @@ fun plural(n: Int, one: String, few: String, many: String): String = when {
     n % 10 in 2..4 && n % 100 !in 12..14 -> few
     else -> many
 }
+
+/** HANDOFF §8.2, the labels under the money in / out bar: "1,23 млн", "12,5 млн", "450 тыс". */
+fun shortSum(sum: Long): String {
+    val k = sum / 1000.0
+    if (k < 1000) return "${k.roundToLong()} тыс"
+    val decimals = if (k >= 100_000) 0 else if (k >= 10_000) 1 else 2
+    var s = String.format(Locale.ROOT, "%.${decimals}f", k / 1000).replace('.', ',')
+    if (',' in s) s = s.trimEnd('0').trimEnd(',')
+    return "$s млн"
+}
+
+private val monthsIn = listOf(
+    "январе", "феврале", "марте", "апреле", "мае", "июне",
+    "июле", "августе", "сентябре", "октябре", "ноябре", "декабре",
+)
+
+/** "В декабре": the caption over this month's money in / out. */
+fun inMonthCaption(d: LocalDate): String = "В " + monthsIn[d.monthValue - 1]

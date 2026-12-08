@@ -12,19 +12,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuppie.cupfin.ui.AppViewModel
+import com.cuppie.cupfin.ui.Tab
 import com.cuppie.cupfin.ui.shell.pagePadding
 
-/** Главная, in the user's order (HANDOFF §8): total and budget → category ring → bars → last transaction. */
+/** Главная, in the user's order (HANDOFF §8): balance and this month's money → category ring → bars → last transaction. */
 @Composable
 fun HomeScreen(vm: AppViewModel, list: LazyListState) {
     val stats by vm.home.collectAsStateWithLifecycle()
-    val limits by vm.store.limits.collectAsStateWithLifecycle()
+    val balances by vm.balances.collectAsStateWithLifecycle()
+    val money by vm.monthMoney.collectAsStateWithLifecycle()
     val period by vm.period.collectAsStateWithLifecycle()
     val s = stats ?: return
 
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pagePadding()) {
         item(key = "header") { Spacer(Modifier.height(48.dp)) }
-        item(key = "total") { TotalBlock(s, monthlyBudget = limits.sumOf { it.amount }) }
+        item(key = "total") {
+            BalanceBlock(balances.values.sum(), money.first, money.second, vm.today) { vm.selectTab(Tab.Accounts) }
+        }
         item(key = "ring") {
             Spacer(Modifier.height(20.dp))
             CategoryCard(s.ring, vm.ringDir, { vm.ringDir = it }, replayKey = period.toString(), onOpen = vm::openRingSlotInHistory)

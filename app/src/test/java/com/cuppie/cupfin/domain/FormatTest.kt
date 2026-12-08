@@ -39,4 +39,14 @@ class FormatTest {
         assertEquals("Сентябрь", periodLabel(Period.Month(YearMonth.of(2026, 9)), today))
         assertEquals("Сентябрь 2025", periodLabel(Period.Month(YearMonth.of(2025, 9)), today))
     }
+
+    @Test fun shortSums() {
+        assertEquals("0 тыс", shortSum(0))
+        assertEquals("450 тыс", shortSum(450_000))
+        assertEquals("1,23 млн", shortSum(1_234_000))
+        assertEquals("9 млн", shortSum(9_000_000))
+        assertEquals("12,5 млн", shortSum(12_500_000))
+        assertEquals("150 млн", shortSum(150_400_000))
+        assertEquals("В декабре", inMonthCaption(java.time.LocalDate.of(2026, 12, 8)))
+    }
 }
