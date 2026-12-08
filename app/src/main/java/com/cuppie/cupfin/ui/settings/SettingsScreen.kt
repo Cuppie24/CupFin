@@ -1,5 +1,11 @@
 package com.cuppie.cupfin.ui.settings
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+
 import com.cuppie.cupfin.domain.subscriptionsSummary
 import com.cuppie.cupfin.domain.plural
 import java.time.DayOfWeek
@@ -57,6 +63,7 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
     val limits by vm.store.limits.collectAsStateWithLifecycle()
     val subs by vm.store.subscriptions.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "—"
     }
@@ -94,7 +101,12 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
                 SwitchRow("Напоминание вечером", "Если за день нет ни одной записи", s.remindEvening) { s.changeRemindEvening(!s.remindEvening) }
                 SwitchRow("Превышение лимита", "Когда категория выходит за лимит", s.warnLimit) { s.changeWarnLimit(!s.warnLimit) }
                 SwitchRow("Подписки в расходах", "Когда наступает день оплаты подписки", s.subscriptionCharges) {
-                    s.changeSubscriptionCharges(!s.subscriptionCharges)
+                    val on = !s.subscriptionCharges
+                    s.changeSubscriptionCharges(on)
+                    // Android 13+: turning it on is the moment to ask for the permission it needs.
+                    if (on && Build.VERSION.SDK_INT >= 33 &&
+                        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    ) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             }
         }

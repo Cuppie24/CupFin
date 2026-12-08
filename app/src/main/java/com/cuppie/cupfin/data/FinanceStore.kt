@@ -1,6 +1,7 @@
 package com.cuppie.cupfin.data
 
 import com.cuppie.cupfin.domain.merge
+import com.cuppie.cupfin.domain.subscriptionCharges
 import com.cuppie.cupfin.domain.withoutAccount
 import com.cuppie.cupfin.data.db.LimitEntity
 import com.cuppie.cupfin.BuildConfig
@@ -116,6 +117,24 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
 
     /** [id] if that account exists, otherwise the main one (HANDOFF §10a). */
     fun accountOf(id: Long): Account? = _accounts.value.firstOrNull { it.id == id } ?: mainAccount
+
+    /**
+     * HANDOFF §11.2: records every subscription charge due by [today] and moves the next dates on, in
+     * the write queue (so after loading, and never twice for the same date). Returns the new expenses.
+     */
+    suspend fun chargeSubscriptions(today: LocalDate): List<Transaction> {
+        val done = CompletableDeferred<List<Transaction>>()
+        write {
+            val plan = subscriptionCharges(dao.subscriptions().first().map { it.toModel() }, today)
+            if (plan.changed.isEmpty()) {
+                done.complete(emptyList())
+            } else {
+                val ids = dao.recordCharges(plan.charges.map { it.toEntity() }, plan.changed.map { it.toEntity() })
+                done.complete(plan.charges.zip(ids) { t, id -> t.copy(id = id) })
+            }
+        }
+        return done.await()
+    }
 
     /** Saves a transaction and returns its new id once it is stored. */
     suspend fun add(t: Transaction): Long {

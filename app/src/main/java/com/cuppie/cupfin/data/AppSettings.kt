@@ -77,6 +77,11 @@ class AppSettings(context: Context) {
         prefs.edit { putBoolean("warn_limit", on) }
     }
 
+    /** The Android 13+ notification permission is asked for once on its own (HANDOFF §11.2). */
+    var notificationsAsked: Boolean
+        get() = prefs.getBoolean("notifications_asked", false)
+        set(v) = prefs.edit { putBoolean("notifications_asked", v) }
+
     fun changeSubscriptionCharges(on: Boolean) {
         subscriptionCharges = on
         prefs.edit { putBoolean("subscription_charges", on) }

@@ -8,11 +8,14 @@ import com.cuppie.cupfin.ui.lock.AppLock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import com.cuppie.cupfin.notify.SubscriptionCharges
 import java.time.LocalDate
 
 /** Owns the database and the store for the whole process, so writes finish even if a screen goes away. */
 class CupFinApp : Application() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    /** Outlives every screen: database writes and the subscription check run here. */
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val store: FinanceStore by lazy { FinanceStore(CupFinDatabase.create(this).dao(), scope, LocalDate.now()) }
 
@@ -26,5 +29,10 @@ class CupFinApp : Application() {
         super.onCreate()
         // Start loading the database now, while the activity is still being created.
         store
+        // HANDOFF §11.2: record subscription charges that came due, and keep the daily check set.
+        scope.launch {
+            SubscriptionCharges.schedule(this@CupFinApp)
+            SubscriptionCharges.run(this@CupFinApp)
+        }
     }
 }

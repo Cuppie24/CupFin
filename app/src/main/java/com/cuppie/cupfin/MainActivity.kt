@@ -16,6 +16,15 @@ import androidx.compose.runtime.getValue
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import com.cuppie.cupfin.notify.SubscriptionCharges
 import android.view.View
 import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
@@ -59,12 +68,26 @@ class MainActivity : ComponentActivity() {
         window.setBackgroundDrawable(ColorDrawable((if (dark) DarkPalette else LightPalette).bg.toArgb()))
     }
 
+    /** A tap on a subscription notification (HANDOFF §11.2). */
+    private fun openFrom(intent: Intent?) {
+        val id = intent?.getLongExtra(SubscriptionCharges.EXTRA_TRANSACTION, 0L) ?: 0L
+        if (id == 0L) return
+        intent?.removeExtra(SubscriptionCharges.EXTRA_TRANSACTION)
+        vm.openCharge(id)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openFrom(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // The palette is known before the first frame, so a dark start never flashes light.
         val startDark = paletteDark(vm.settings.theme, isSystemDark())
         CupFinColors.palette = if (startDark) DarkPalette else LightPalette
         applySystemColors(startDark)
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) openFrom(intent)
         setContent {
             val dark = paletteDark(vm.settings.theme, isSystemInDarkTheme())
             LaunchedEffect(dark) { applySystemColors(dark) }
@@ -77,6 +100,7 @@ class MainActivity : ComponentActivity() {
                         if (home != null) {
                             AppShell(vm)
                             LockScreen(vm.lock)
+                            if (Build.VERSION.SDK_INT >= 33) AskNotifications(vm)
                             SideEffect { contentReady = true }
                         }
                         // With the lock on, the recent-apps preview shows no numbers (screenshots still work).
@@ -96,5 +120,24 @@ class MainActivity : ComponentActivity() {
                 return true
             }
         })
+    }
+}
+
+/**
+ * Android 13+: the notification permission is asked for once, when there is an active subscription to
+ * notify about and the app is not locked (so it never lands on top of the biometric prompt).
+ */
+@RequiresApi(33)
+@Composable
+private fun AskNotifications(vm: AppViewModel) {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val subs by vm.store.subscriptions.collectAsStateWithLifecycle()
+    val want = !vm.lock.locked && vm.settings.subscriptionCharges && subs.any { it.active }
+    LaunchedEffect(want) {
+        if (!want || vm.settings.notificationsAsked) return@LaunchedEffect
+        if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return@LaunchedEffect
+        vm.settings.notificationsAsked = true
+        launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 }

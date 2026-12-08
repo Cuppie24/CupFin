@@ -197,6 +197,20 @@ abstract class FinanceDao {
     @Insert
     abstract suspend fun insert(t: TransactionEntity): Long
 
+    @Insert
+    protected abstract suspend fun insertAll(t: List<TransactionEntity>): List<Long>
+
+    @Upsert
+    protected abstract suspend fun upsertSubscriptions(s: List<SubscriptionEntity>)
+
+    /** HANDOFF §11.2: the recorded charges and the subscriptions' next dates, together; returns the new ids. */
+    @Transaction
+    open suspend fun recordCharges(charges: List<TransactionEntity>, subs: List<SubscriptionEntity>): List<Long> {
+        val ids = insertAll(charges)
+        upsertSubscriptions(subs)
+        return ids
+    }
+
     @Update
     abstract suspend fun update(t: TransactionEntity)
 

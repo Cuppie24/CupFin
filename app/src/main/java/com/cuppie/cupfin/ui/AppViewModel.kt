@@ -28,6 +28,7 @@ import com.cuppie.cupfin.domain.Period
 import com.cuppie.cupfin.domain.defaultPeriod
 import com.cuppie.cupfin.domain.homeStats
 import com.cuppie.cupfin.domain.monthSpending
+import com.cuppie.cupfin.domain.nextCharge
 import com.cuppie.cupfin.domain.periodShortcuts
 import com.cuppie.cupfin.domain.range
 import com.cuppie.cupfin.data.Transaction
@@ -46,6 +47,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
 
 enum class Tab { Home, History, Accounts }
@@ -209,6 +212,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         transferShown?.let { store.deleteTransfer(it.id) }
     }
 
+    /** A tap on a subscription notification: that expense's details, or История for several. */
+    fun openCharge(id: Long) {
+        viewModelScope.launch {
+            if (id < 0) {
+                selectTab(Tab.History)
+                return@launch
+            }
+            val t = withTimeoutOrNull(3_000) { store.transactions.first { list -> list.any { it.id == id } } }?.firstOrNull { it.id == id }
+            if (t != null) openDetails(t)
+        }
+    }
+
     fun openDetails(t: Transaction) {
         detailsShown = t
         detailsId = t.id
@@ -315,9 +330,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val name = f.subName.text.toString().trim().ifEmpty { Categories[f.category].name }
             val base = f.editing ?: Subscription(0, name, sum, f.subDay, f.category, active = true)
             val moved = f.category != base.categoryId
+            // A new subscription never records today; a new day starts over from the next future date.
+            val next = if (f.editing == null || base.dayOfMonth != f.subDay || base.nextDate == null) nextCharge(f.subDay, LocalDate.now()) else base.nextDate
             store.upsertSubscription(
                 base.copy(
-                    name = name, amount = sum, dayOfMonth = f.subDay, categoryId = f.category, accountId = account,
+                    name = name, amount = sum, dayOfMonth = f.subDay, categoryId = f.category, accountId = account, nextDate = next,
                     lostId = if (moved) null else base.lostId, lostName = if (moved) null else base.lostName,
                 ),
             )
@@ -338,7 +355,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         store.deleteSubscription(id)
     }
 
-    fun toggleSubscription(s: Subscription) = store.upsertSubscription(s.copy(active = !s.active))
+    /** Resuming starts again from the next future date: paused months are not caught up (HANDOFF §11.2). */
+    fun toggleSubscription(s: Subscription) = store.upsertSubscription(
+        if (s.active) s.copy(active = false) else s.copy(active = true, nextDate = nextCharge(s.dayOfMonth, LocalDate.now())),
+    )
 
     fun selectTab(t: Tab) {
         val cur = _tab.value
