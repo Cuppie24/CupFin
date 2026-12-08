@@ -48,6 +48,7 @@ const val LIMIT_STEP = 50_000L
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     val today: LocalDate = LocalDate.now()
     val store = (app as CupFinApp).store
+    val lock = (app as CupFinApp).lock
 
     private val _tab = MutableStateFlow(Tab.Home)
     val tab: StateFlow<Tab> = _tab.asStateFlow()

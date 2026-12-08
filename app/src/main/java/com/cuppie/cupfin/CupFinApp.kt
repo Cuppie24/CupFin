@@ -3,6 +3,7 @@ package com.cuppie.cupfin
 import android.app.Application
 import com.cuppie.cupfin.data.FinanceStore
 import com.cuppie.cupfin.data.db.CupFinDatabase
+import com.cuppie.cupfin.ui.lock.AppLock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -13,6 +14,9 @@ class CupFinApp : Application() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val store: FinanceStore by lazy { FinanceStore(CupFinDatabase.create(this).dao(), scope, LocalDate.now()) }
+
+    /** Вход по биометрии; reads one small preferences file. */
+    val lock: AppLock by lazy { AppLock(this) }
 
     override fun onCreate() {
         super.onCreate()

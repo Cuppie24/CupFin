@@ -1,7 +1,13 @@
 package com.cuppie.cupfin.ui.settings
 
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.cuppie.cupfin.ui.layer.PageTitle
+import com.cuppie.cupfin.ui.lock.AppLock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,7 +45,7 @@ import com.cuppie.cupfin.ui.theme.cupText
 
 /**
  * Настройки (HANDOFF §12): profile, Бюджет → Месячные лимиты and Категории, two notification switches (they
- * hold their state; notifications themselves are not built), read-only general settings, version.
+ * hold their state; notifications themselves are not built), Вход по биометрии, read-only general settings, version.
  */
 @Composable
 fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, onCategories: () -> Unit) {
@@ -88,6 +94,8 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
                 SwitchRow("Превышение лимита", "Когда категория выходит за лимит", vm.warnLimit) { vm.warnLimit = !vm.warnLimit }
             }
         }
+        item { Section("Безопасность") }
+        item { Card { BiometricRow(vm.lock) } }
         item { Section("Общие") }
         item {
             Card {
@@ -129,6 +137,31 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onToggl
             Text(subtitle, style = cupText(13, 600), color = CupFinColors.TextSecondary)
         }
         Toggle(checked, onToggle, label = title)
+    }
+}
+
+/**
+ * Turning the lock on asks for the fingerprint, face or PIN first, so it is only on once it is known
+ * to work. Without a screen lock on the phone there is nothing to check against, and the row says so.
+ */
+@Composable
+private fun BiometricRow(lock: AppLock) {
+    val activity = LocalActivity.current as ComponentActivity
+    var available by remember { mutableStateOf(lock.available(activity)) }
+    // The user may set a screen lock in the phone settings and come back.
+    LifecycleResumeEffect(Unit) {
+        available = lock.available(activity)
+        onPauseOrDispose { }
+    }
+    SwitchRow(
+        "Вход по биометрии",
+        if (available || lock.enabled) "Отпечаток, лицо или код телефона" else "Сначала включите блокировку экрана",
+        lock.enabled,
+    ) {
+        when {
+            lock.enabled -> lock.turn(false)
+            available -> lock.authenticate(activity) { ok -> if (ok) lock.turn(true) }
+        }
     }
 }
 

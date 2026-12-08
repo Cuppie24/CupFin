@@ -71,7 +71,8 @@ Room persistence; baseline and startup profiles (emulator: cold start 628 → 53
 (`ui/layer/BackGesture.kt`); swipe between tabs; category colours and an editable catalogue (Категории,
 Room v2); filter bottom sheet with chips; transaction details sheet with edit, delete and comment;
 quick-category edit mode (`ui/add/QuickTileEditor.kt`); swipe-anywhere sheets (`ui/layer/BottomSheet.kt`);
-full-width settings pages with swipe back and the gear morph; calendar pager; dollar app icon.
+full-width settings pages with swipe back and the gear morph; calendar pager; dollar app icon;
+Вход по биометрии (`ui/lock/`: platform BiometricPrompt with PIN fallback, no extra library).
 
 The overdraw and off-screen-layer fixes (phone trace): over-budget frames 19 % → 11 %, layer flushes
 685 ms → 45 ms over the same journey.
