@@ -53,7 +53,7 @@ import com.cuppie.cupfin.ui.theme.cupText
 
 /** HANDOFF §9: the comment line between the tiles and the keypad; "Добавить комментарий" or the comment. */
 @Composable
-fun CommentRow(form: AddFormState, modifier: Modifier = Modifier) {
+fun CommentRow(form: AddFormState, modifier: Modifier = Modifier, short: Boolean = false) {
     val text = form.comment.text.toString().trim()
     val has = text.isNotEmpty()
     Row(
@@ -70,7 +70,7 @@ fun CommentRow(form: AddFormState, modifier: Modifier = Modifier) {
     ) {
         PathIcon(if (has) Glyphs.Note else Glyphs.Plus, size = 18.dp, strokeWidth = 2.4f)
         Text(
-            if (has) text else "Добавить комментарий",
+            if (has) text else if (short) "Комментарий" else "Добавить комментарий",
             style = cupText(15, if (has) 600 else 700),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

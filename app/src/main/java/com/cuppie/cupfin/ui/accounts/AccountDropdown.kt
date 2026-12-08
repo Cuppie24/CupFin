@@ -153,29 +153,35 @@ private fun AccountList(
                 .padding(6.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            accounts.forEach { a ->
-                val on = a.id == selectedId
-                val ink = if (on) CupFinColors.OnAccent else CupFinColors.Accent
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(if (on) CupFinColors.Accent else CupFinColors.Card)
-                        .clickable(enabled = open, role = Role.Button) { onPick(a) }
-                        .padding(start = 12.dp, end = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    PathIcon(AccountIcons[a.icon], size = 20.dp, strokeWidth = 2.2f, tint = ink)
-                    Text(a.name, style = cupText(16, 700), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    Text(
-                        signedDigits(balances[a.id] ?: a.start),
-                        style = cupText(13, 600, tabular = true),
-                        color = ink.copy(alpha = 0.7f),
-                    )
-                }
-            }
+            AccountRows(accounts, balances, selectedId, open, onPick)
+        }
+    }
+}
+
+/** The rows of an account list: icon, name, balance; the selected one is black. */
+@Composable
+fun AccountRows(accounts: List<Account>, balances: Map<Long, Long>, selectedId: Long, enabled: Boolean, onPick: (Account) -> Unit) {
+    accounts.forEach { a ->
+        val on = a.id == selectedId
+        val ink = if (on) CupFinColors.OnAccent else CupFinColors.Accent
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .background(if (on) CupFinColors.Accent else CupFinColors.Card)
+                .clickable(enabled = enabled, role = Role.Button) { onPick(a) }
+                .padding(start = 12.dp, end = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PathIcon(AccountIcons[a.icon], size = 20.dp, strokeWidth = 2.2f, tint = ink)
+            Text(a.name, style = cupText(16, 700), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(
+                signedDigits(balances[a.id] ?: a.start),
+                style = cupText(13, 600, tabular = true),
+                color = ink.copy(alpha = 0.7f),
+            )
         }
     }
 }

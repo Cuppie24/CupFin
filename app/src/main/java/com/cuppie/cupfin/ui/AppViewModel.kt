@@ -160,7 +160,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         store.deleteLimit(id)
     }
 
-    val form = AddFormState(today, store::setQuick)
+    val form = AddFormState(today, store::setQuick) { store.mainAccount?.id ?: 0L }
 
     /** Id of the transaction just saved, until Главная has played its pop for it. */
     var justSaved by mutableStateOf<Long?>(null)
@@ -283,12 +283,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val sum = f.amount.toLongOrNull() ?: 0L
         val edited = f.editingTx
         val note = f.comment.text.toString().trim().take(com.cuppie.cupfin.data.COMMENT_MAX)
+        val account = f.account.takeIf { id -> store.accounts.value.any { it.id == id } } ?: store.mainAccount?.id ?: 0L
         f.close()
         if (sum <= 0L) return
         if (edited != null && f.mode == FormMode.Transaction) {
             val moved = f.category != edited.categoryId
             val t = edited.copy(
-                date = f.date, categoryId = f.category, amount = sum, direction = f.dir, comment = note,
+                date = f.date, categoryId = f.category, amount = sum, direction = f.dir, comment = note, accountId = account,
                 lostId = if (moved) null else edited.lostId, lostName = if (moved) null else edited.lostName,
             )
             store.update(t)
@@ -303,14 +304,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val moved = f.category != base.categoryId
             store.upsertSubscription(
                 base.copy(
-                    name = name, amount = sum, dayOfMonth = f.subDay, categoryId = f.category,
+                    name = name, amount = sum, dayOfMonth = f.subDay, categoryId = f.category, accountId = account,
                     lostId = if (moved) null else base.lostId, lostName = if (moved) null else base.lostName,
                 ),
             )
             return
         }
         val now = LocalTime.now().withSecond(0).withNano(0)
-        val t = Transaction(0, f.date, now, f.category, sum, f.dir, note, accountId = store.mainAccount?.id ?: 0)
+        val t = Transaction(0, f.date, now, f.category, sum, f.dir, note, accountId = account)
         viewModelScope.launch { justSaved = store.add(t) }
         f.reset()
     }

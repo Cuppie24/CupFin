@@ -534,7 +534,7 @@ fun AppShell(vm: AppViewModel) {
             modifier = Modifier.zIndex(4f),
         )
 
-        AddFormHost(form, formMotion, vm.today, onSave = vm::saveForm, modifier = Modifier.zIndex(2f))
+        AddFormHost(form, formMotion, vm.today, accountList, balanceMap, onSave = vm::saveForm, modifier = Modifier.zIndex(2f))
         DeleteConfirm(form, onConfirm = vm::deleteEditedSubscription, modifier = Modifier.zIndex(4f))
         ConfirmDialog(
             open = vm.confirmTxDelete,

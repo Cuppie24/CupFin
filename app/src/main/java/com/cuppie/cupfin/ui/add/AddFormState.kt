@@ -7,6 +7,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import com.cuppie.cupfin.ui.layer.SheetMotion
@@ -31,7 +32,11 @@ enum class FormMode { Transaction, Subscription }
  * quick tiles; the quick tiles are also saved through [saveQuick].
  */
 @Stable
-class AddFormState(private val today: LocalDate, private val saveQuick: (Direction, QuickTiles) -> Unit = { _, _ -> }) {
+class AddFormState(
+    private val today: LocalDate,
+    private val saveQuick: (Direction, QuickTiles) -> Unit = { _, _ -> },
+    private val mainAccount: () -> Long = { 0L },
+) {
     var open by mutableStateOf(false)
         private set
     var mode by mutableStateOf(FormMode.Transaction)
@@ -72,6 +77,12 @@ class AddFormState(private val today: LocalDate, private val saveQuick: (Directi
     /** HANDOFF §9: the optional comment and its floating field. */
     val comment = TextFieldState()
     var noteOpen by mutableStateOf(false)
+        private set
+
+    /** HANDOFF §10a: the account the operation goes to (new: always the main one) and its list. */
+    var account by mutableLongStateOf(0L)
+        private set
+    var accountsOpen by mutableStateOf(false)
         private set
 
     /** HANDOFF §9: quick-category edit mode. */
@@ -127,6 +138,7 @@ class AddFormState(private val today: LocalDate, private val saveQuick: (Directi
             comment.clearText()
         }
         // A new entry always starts as an expense (prototype); the amount and date are kept.
+        account = mainAccount()
         dir = Direction.Out
         editingTx = null
         origin = null
@@ -139,6 +151,7 @@ class AddFormState(private val today: LocalDate, private val saveQuick: (Directi
         mode = FormMode.Transaction
         editingTx = t
         dir = t.direction
+        account = t.accountId.takeIf { it != 0L } ?: mainAccount()
         val cat = Categories.pickable(t.categoryId, t.direction)
         selected[t.direction] = cat
         useCategory(t.direction, cat)
@@ -156,6 +169,7 @@ class AddFormState(private val today: LocalDate, private val saveQuick: (Directi
         dir = Direction.Out
         editing = sub
         editingTx = null
+        account = sub?.accountId?.takeIf { it != 0L } ?: mainAccount()
         subName.setTextAndPlaceCursorAtEnd(sub?.name ?: "")
         subDay = sub?.dayOfMonth ?: today.dayOfMonth
         amount = sub?.amount?.toString()?.take(MAX_DIGITS) ?: ""
@@ -173,6 +187,7 @@ class AddFormState(private val today: LocalDate, private val saveQuick: (Directi
         sheetOpen = false
         confirmDelete = false
         closeNote()
+        accountsOpen = false
         editTiles = false
         if (editingTx != null) {
             editingTx = null
@@ -185,6 +200,7 @@ class AddFormState(private val today: LocalDate, private val saveQuick: (Directi
         when {
             confirmDelete -> confirmDelete = false
             noteOpen -> closeNote()
+            accountsOpen -> accountsOpen = false
             editTiles -> editTiles = false
             dateOpen -> dateOpen = false
             sheetOpen -> sheetOpen = false
@@ -253,6 +269,19 @@ class AddFormState(private val today: LocalDate, private val saveQuick: (Directi
     fun closeNote() {
         noteOpen = false
         if (comment.text.isBlank()) comment.clearText()
+    }
+
+    fun openAccounts() {
+        accountsOpen = true
+    }
+
+    fun closeAccounts() {
+        accountsOpen = false
+    }
+
+    fun pickAccount(id: Long) {
+        account = id
+        accountsOpen = false
     }
 
     fun openTileEditor() {

@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.add
 
+import com.cuppie.cupfin.data.Account
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -74,7 +75,15 @@ fun rememberFormMotion(open: Boolean): FormMotion {
  * rectangle, so the transform never re-measures it.
  */
 @Composable
-fun AddFormHost(form: AddFormState, motion: FormMotion, today: LocalDate, onSave: () -> Unit, modifier: Modifier = Modifier) {
+fun AddFormHost(
+    form: AddFormState,
+    motion: FormMotion,
+    today: LocalDate,
+    accounts: List<Account>,
+    balances: Map<Long, Long>,
+    onSave: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val active by remember { derivedStateOf { motion.active } }
     // Edge swipe on the form itself shrinks it (Material predictive back); on release it collapses
     // into its origin as the shrink springs back, so it lands exactly on "+" or the row.
@@ -132,7 +141,7 @@ fun AddFormHost(form: AddFormState, motion: FormMotion, today: LocalDate, onSave
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 },
             ) {
-                FormContent(form, today, onSave)
+                FormContent(form, today, accounts, balances, onSave)
             }
         }
     }

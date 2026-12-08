@@ -33,6 +33,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.LayoutCoordinates
+import com.cuppie.cupfin.data.Account
+import com.cuppie.cupfin.ui.accounts.AccountPicker
+import com.cuppie.cupfin.ui.accounts.AccountPickerCard
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -73,12 +79,15 @@ import java.time.LocalDate
 import kotlin.math.roundToInt
 
 @Composable
-internal fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Unit) {
+internal fun FormContent(form: AddFormState, today: LocalDate, accounts: List<Account>, balances: Map<Long, Long>, onSave: () -> Unit) {
+    val many = accounts.size > 1
+    var root by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var pill by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val sheet = form.sheetMotion
     val tileEdit = remember { TileEditMotion() }
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val sub = form.mode == FormMode.Subscription
-    Box(Modifier.fillMaxSize().onPlaced { tileEdit.root = it }) {
+    Box(Modifier.fillMaxSize().onPlaced { tileEdit.root = it; root = it }) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(top = 2.dp)) {
             if (sub) {
                 // Subscription mode (HANDOFF §11.3): a hero title, and a name field where the switch was;
@@ -114,11 +123,21 @@ internal fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Uni
                     // The editor draws these tiles itself while it is up.
                     .graphicsLayer { alpha = if (tileEdit.visible) 0f else 1f },
             )
-            if (!sub) CommentRow(form, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
+            // HANDOFF §10a / §11.3: with two or more accounts the comment button shrinks and the account
+            // pill sits to its right; the subscription form has the pill alone, right-aligned.
+            val picked = if (many) accounts.firstOrNull { it.id == form.account } ?: accounts.firstOrNull { it.main } ?: accounts.first() else null
+            if (picked != null) {
+                Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!sub) CommentRow(form, Modifier.weight(1f), short = true) else Spacer(Modifier.weight(1f))
+                    AccountPicker(picked, form::openAccounts, Modifier.onPlaced { pill = it })
+                }
+            } else if (!sub) {
+                CommentRow(form, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
+            }
             // The keypad sits just above Сохранить; on tall screens its keys grow (58 dp under the
             // comment line in the prototype's 844 dp frame) instead of leaving a hole above it.
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp), contentAlignment = Alignment.BottomCenter) {
-                val keyHeight = ((maxHeight - 30.dp) / 4).coerceIn(52.dp, 80.dp)
+                val keyHeight = ((maxHeight - 30.dp) / 4).coerceIn(if (sub && many) 50.dp else 52.dp, 80.dp)
                 Keypad(keyHeight, onKey = form::type, onDelete = { form.backspace() }, modifier = Modifier.padding(horizontal = 16.dp))
             }
             // Room for Сохранить: 28 dp gap, the 72 dp button, 24 dp to the edge.
@@ -145,6 +164,17 @@ internal fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Uni
         )
         if (!sub) NoteOverlay(form, top = top + 188.dp)
         QuickTileEditor(form, tileEdit, top, Modifier.zIndex(2f))
+        if (many) {
+            val r = root
+            val p = pill
+            AccountPickerCard(
+                form.accountsOpen,
+                if (r != null && p != null && p.isAttached) r.localBoundingBoxOf(p) else null,
+                accounts, balances, form.account,
+                onDismiss = form::closeAccounts,
+                onPick = { form.pickAccount(it.id) },
+            )
+        }
     }
 }
 
