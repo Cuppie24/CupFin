@@ -72,7 +72,9 @@ Room persistence; baseline and startup profiles (emulator: cold start 628 → 53
 Room v2); filter bottom sheet with chips; transaction details sheet with edit, delete and comment;
 quick-category edit mode (`ui/add/QuickTileEditor.kt`); swipe-anywhere sheets (`ui/layer/BottomSheet.kt`);
 full-width settings pages with swipe back and the gear morph; calendar pager; dollar app icon;
-Вход по биометрии (`ui/lock/`: platform BiometricPrompt with PIN fallback, no extra library).
+Вход по биометрии (`ui/lock/`: platform BiometricPrompt with PIN fallback, no extra library). Счета tab (`ui/accounts/`): accounts with balances, the account sheet
+(icon, main switch, balance fix), transfers, delete or merge an account, the account picker in both forms;
+Главная shows the total balance and this month's money in and out; monthly limits for any expense category.
 
 The overdraw and off-screen-layer fixes (phone trace): over-budget frames 19 % → 11 %, layer flushes
 685 ms → 45 ms over the same journey.
