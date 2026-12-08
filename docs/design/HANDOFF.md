@@ -175,6 +175,7 @@ Layout order **[USER]**: big total and budget line → category ring → bar cha
 - **The period is shared between Главная and История [USER].**
 
 ### 8.2 Balance and the period's money in / out **[USER, 2026-12-08]**
+- **[USER, 2026-12-09]** A **negative balance is red**: on Главная the big number and its unit in red (`#b3261e` / dark `#ffb4ab`), the colour changing on the effects spring; on Счета the total in the black card in onInkRed, as the account rows already were.
 - Caption **"Баланс ›"**, then the big number (84 px, weight 800, unit beside it, §4.4): the **current sum of all account balances** (§10a). It does not depend on the selected period. Negative balances get a "−". It counts on an effects spring. **Tapping the caption or the number opens the Счета tab.**
 - **Minimum size [USER]**: when one side is much smaller, it never becomes a sliver — it stays at least a **20 px circle** (the bar's height); the other side gives way. A side that is exactly zero disappears together with the gap.
 - Under it, caption for the **selected period** ([USER, 2026-12-08]: the bar follows the date filter like the rest of Главная; a month reads "В декабре", other periods their pill label, e.g. "Эта неделя"), then a 20 px **split bar**: the left part (black, the accent) is the period's **expenses**, the right part (green `#0b7a32`) is the period's **income**, sized by their shares, 3 px gap, both ends rounded. Labels under it: "Расходы 1,23 млн" (black) on the left, "Доходы 9 млн" (green) on the right. With no money in or out, both halves are grey and equal.

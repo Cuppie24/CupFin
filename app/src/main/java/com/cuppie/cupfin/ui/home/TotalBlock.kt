@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -85,7 +86,8 @@ fun BalanceBlock(balance: Long, out: Long, inc: Long, caption: String, onOpenAcc
 
 /**
  * The number counts on a slow effects spring: on a spatial spring it would overshoot and come
- * back (HANDOFF §5.1). Only this row recomposes while it counts. A negative balance gets a "−".
+ * back (HANDOFF §5.1). Only this row recomposes while it counts. A negative balance gets a "−" and
+ * turns red (HANDOFF §8.2), the colour changing on the effects spring.
  */
 @Composable
 private fun CountingTotal(target: Long) {
@@ -98,14 +100,15 @@ private fun CountingTotal(target: Long) {
         settled = target.toFloat()
     }
     val h = headline(abs(value.value.toDouble()), abs(target))
+    val color by animateColorAsState(if (target < 0) CupFinColors.Destructive else CupFinColors.Accent, Springs.effects(), label = "balance")
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             (if (target < 0) MINUS.toString() else "") + h.number,
             style = cupText(84, 800, lineHeight = 84, letterSpacingPx = -4f, tabular = true),
-            color = CupFinColors.Accent,
+            color = color,
             modifier = Modifier.alignByBaseline(),
         )
-        Text(h.unit, style = cupText(22, 800), color = CupFinColors.Accent, modifier = Modifier.alignByBaseline())
+        Text(h.unit, style = cupText(22, 800), color = color, modifier = Modifier.alignByBaseline())
     }
 }
 

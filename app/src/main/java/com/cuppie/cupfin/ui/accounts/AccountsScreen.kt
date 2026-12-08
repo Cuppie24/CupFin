@@ -70,14 +70,16 @@ fun AccountsScreen(vm: AppViewModel, list: LazyListState, onOpen: (Account?) -> 
             ) {
                 val soft = CupFinColors.OnAccent.copy(alpha = 0.9f)
                 Text("Всего на счетах", style = cupText(14, 600), color = soft)
+                // A negative total is red, in the red that reads on the black card (HANDOFF §10a).
+                val minus = total < 0
                 Row {
                     Text(
                         signedDigits(total),
                         style = cupText(36, 800, lineHeight = 40, letterSpacingPx = -1f, tabular = true),
-                        color = CupFinColors.OnAccent,
+                        color = if (minus) CupFinColors.OnAccentRed else CupFinColors.OnAccent,
                         modifier = Modifier.alignByBaseline(),
                     )
-                    Text(" $currencySign", style = cupText(16, 700), color = soft, modifier = Modifier.alignByBaseline())
+                    Text(" $currencySign", style = cupText(16, 700), color = if (minus) CupFinColors.OnAccentRed else soft, modifier = Modifier.alignByBaseline())
                 }
             }
         }
