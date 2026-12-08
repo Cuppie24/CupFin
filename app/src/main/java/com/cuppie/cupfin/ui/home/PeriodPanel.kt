@@ -37,6 +37,7 @@ import com.cuppie.cupfin.domain.Ru
 import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.domain.periodLabel
 import com.cuppie.cupfin.domain.periodShortcuts
+import com.cuppie.cupfin.ui.components.PillButton
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
@@ -159,16 +160,10 @@ private fun RangeCalendar(current: Period, today: LocalDate, onPick: (Period) ->
                 }
             }
         }
-        Box(
-            Modifier
-                .padding(top = 8.dp)
-                .fillMaxWidth()
-                .height(44.dp)
-                .clip(RoundedCornerShape(22.dp))
-                .background(CupFinColors.Tonal)
-                .clickable(role = Role.Button, onClick = onBack),
-            contentAlignment = Alignment.Center,
-        ) { Text("Назад к списку", style = cupText(15, 700)) }
+        PillButton(
+            "Назад к списку", onBack, Modifier.padding(top = 8.dp).fillMaxWidth(),
+            height = 44.dp, container = CupFinColors.Tonal, contentColor = CupFinColors.Accent,
+        )
     }
 }
 

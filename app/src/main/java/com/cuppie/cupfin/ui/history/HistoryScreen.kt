@@ -67,6 +67,7 @@ import com.cuppie.cupfin.domain.netLabel
 import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.ui.components.TransactionContent
 import com.cuppie.cupfin.ui.shell.pagePadding
+import com.cuppie.cupfin.ui.components.PillButton
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcons
@@ -111,16 +112,11 @@ fun HistoryScreen(vm: AppViewModel, list: LazyListState, onOpenFilter: () -> Uni
 
         if (r.list.size > n) {
             item(key = "more") {
-                Box(
-                    Modifier
-                        .padding(top = 16.dp)
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .clip(RoundedCornerShape(26.dp))
-                        .background(CupFinColors.Tonal)
-                        .clickable(role = Role.Button) { limit += PAGE },
-                    contentAlignment = Alignment.Center,
-                ) { Text("Показать ещё · осталось ${groupDigits((r.list.size - n).toLong())}", style = cupText(15, 700)) }
+                PillButton(
+                    "Показать ещё · осталось ${groupDigits((r.list.size - n).toLong())}", { limit += PAGE },
+                    Modifier.padding(top = 16.dp).fillMaxWidth(),
+                    height = 52.dp, container = CupFinColors.Tonal, contentColor = CupFinColors.Accent,
+                )
             }
         }
         if (r.list.isEmpty()) {

@@ -53,6 +53,7 @@ import com.cuppie.cupfin.ui.layer.BottomSheet
 import com.cuppie.cupfin.ui.components.SegmentedSwitch
 import com.cuppie.cupfin.ui.components.tint
 import com.cuppie.cupfin.ui.shell.pagePadding
+import com.cuppie.cupfin.ui.components.PillButton
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
@@ -221,17 +222,11 @@ fun CategoryEditorSheet(editor: CategoryEditor, onSave: (Category) -> Unit) {
                     )
                 }
             }
-            Box(
-                Modifier
-                    .padding(top = 22.dp)
-                    .fillMaxWidth()
-                    .height(52.dp)
-                    .alpha(if (editor.canSave) 1f else 0.4f)
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(CupFinColors.Accent)
-                    .clickable(enabled = editor.canSave, role = Role.Button) { editor.result()?.let(onSave) },
-                contentAlignment = Alignment.Center,
-            ) { Text("Сохранить", style = cupText(16, 700), color = Color.White) }
+            PillButton(
+                "Сохранить", { editor.result()?.let(onSave) },
+                Modifier.padding(top = 22.dp).fillMaxWidth().alpha(if (editor.canSave) 1f else 0.4f),
+                height = 52.dp, style = cupText(16, 700), enabled = editor.canSave,
+            )
         }
     }
 }

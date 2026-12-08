@@ -1,7 +1,6 @@
 package com.cuppie.cupfin.ui.history
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,14 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,12 +38,14 @@ import com.cuppie.cupfin.ui.layer.SheetMotion
 import com.cuppie.cupfin.ui.components.amountColor
 import com.cuppie.cupfin.ui.components.hhmm
 import com.cuppie.cupfin.ui.components.tint
+import com.cuppie.cupfin.ui.components.CircleButton
+import com.cuppie.cupfin.ui.components.PillButton
 import com.cuppie.cupfin.ui.theme.CupFinColors
+import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.cupText
 import java.time.LocalDate
 
-private const val TRASH_ICON = "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"
 
 /**
  * A transaction's details (HANDOFF §10): opened by a tap on a row in История. The red bin asks to
@@ -83,15 +79,7 @@ fun TransactionSheet(
                         color = CupFinColors.TextSecondary,
                     )
                 }
-                Box(
-                    Modifier
-                        .offset(x = 3.dp)
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .clickable(role = Role.Button, onClick = onDelete)
-                        .semantics { contentDescription = "Удалить операцию" },
-                    contentAlignment = Alignment.Center,
-                ) { PathIcon(TRASH_ICON, size = 22.dp, tint = CupFinColors.Destructive) }
+                CircleButton(Glyphs.Trash, "Удалить операцию", onDelete, Modifier.offset(x = 3.dp), tint = CupFinColors.Destructive)
             }
             val sign = if (t.direction == Direction.In) '+' else MINUS
             Text(
@@ -122,17 +110,11 @@ fun TransactionSheet(
                     Text(t.comment, style = cupText(16, 600, lineHeight = 22), modifier = Modifier.padding(top = 2.dp))
                 }
             }
-            Box(
-                Modifier
-                    .padding(top = 16.dp)
-                    .fillMaxWidth()
-                    .height(52.dp)
-                    .onGloballyPositioned { editBounds[0] = it.boundsInRoot() }
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(CupFinColors.Accent)
-                    .clickable(role = Role.Button) { onEdit(t, editBounds[0]) },
-                contentAlignment = Alignment.Center,
-            ) { Text("Изменить", style = cupText(16, 700), color = Color.White) }
+            PillButton(
+                "Изменить", { onEdit(t, editBounds[0]) },
+                Modifier.padding(top = 16.dp).fillMaxWidth().onGloballyPositioned { editBounds[0] = it.boundsInRoot() },
+                height = 52.dp, style = cupText(16, 700),
+            )
         }
     }
 }

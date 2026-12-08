@@ -46,7 +46,6 @@ import java.time.temporal.ChronoUnit
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-private const val CALENDAR_ICON = "M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4"
 private const val FORM_MONTHS_BACK = 11
 
 /** "Сегодня", "Вчера", else "Пт, 4 дек". */
@@ -97,7 +96,7 @@ fun DateField(form: AddFormState, today: LocalDate, label: String, top: Dp, modi
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     ) {
-                        PathIcon(CALENDAR_ICON, size = 18.dp)
+                        PathIcon(Glyphs.Calendar, size = 18.dp)
                         Text(label, style = cupText(15, 700), maxLines = 1)
                         PathIcon(Glyphs.ChevronDown, size = 14.dp, strokeWidth = 2.8f, modifier = Modifier.graphicsLayer { rotationZ = 180f * grow.value })
                     }

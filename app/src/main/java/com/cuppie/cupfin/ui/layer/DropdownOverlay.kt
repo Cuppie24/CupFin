@@ -3,10 +3,8 @@ package com.cuppie.cupfin.ui.layer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.ui.theme.CupFinColors
@@ -59,12 +56,7 @@ fun DropdownOverlay(
     if (!open && !visible) return
 
     Box(Modifier.fillMaxSize()) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .drawBehind { drawRect(CupFinColors.Accent, alpha = 0.4f * fade.value.coerceIn(0f, 1f)) }
-                .then(if (open) Modifier.pointerInput(Unit) { detectTapGestures { onDismiss() } } else Modifier),
-        )
+        Scrim({ 0.4f * fade.value.coerceIn(0f, 1f) }, if (open) onDismiss else null)
         Box(
             panelModifier
                 .layout { measurable, constraints ->
@@ -74,15 +66,9 @@ fun DropdownOverlay(
                     val h = height.value.coerceAtLeast(0f).roundToInt()
                     layout(p.width, h) { p.place(0, 0) }
                 }
-                .graphicsLayer {
-                    val s = 1f - 0.1f * back.value.coerceIn(0f, 1f)
-                    scaleX = s
-                    scaleY = s
-                    transformOrigin = TransformOrigin(0.5f, 0f)
-                }
+                .graphicsLayer { backShrink(back.value, amount = 0.1f, origin = TransformOrigin(0.5f, 0f)) }
                 .clip(RoundedCornerShape(28.dp))
-                // Swallow taps inside the panel that miss its controls, so they do not close it.
-                .pointerInput(Unit) { detectTapGestures { } },
+                .consumeTaps(),
         ) {
             Box(
                 Modifier

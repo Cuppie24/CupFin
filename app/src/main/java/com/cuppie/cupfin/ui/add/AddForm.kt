@@ -82,7 +82,9 @@ import com.cuppie.cupfin.ui.layer.BackGesture
 import com.cuppie.cupfin.ui.components.CategoryToggleTile
 import com.cuppie.cupfin.ui.shell.BACK_SHRINK
 import com.cuppie.cupfin.ui.components.SegmentedSwitch
+import com.cuppie.cupfin.ui.components.CircleButton
 import com.cuppie.cupfin.ui.theme.CupFinColors
+import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
@@ -92,8 +94,6 @@ import java.time.LocalDate
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-private const val MORE_ICON = "M6 12h.01M12 12h.01M18 12h.01"
-private const val TRASH_ICON = "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"
 
 /** Open progress of the form: [grow] on the default spatial spring, [fade] on effects. Shared with "+". */
 @Stable
@@ -261,16 +261,11 @@ private fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Unit
             modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 16.dp, bottom = 24.dp),
         )
         if (sub && form.editing != null) {
-            Box(
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = top, end = 13.dp)
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .clickable(role = Role.Button, onClick = form::askDelete)
-                    .semantics { contentDescription = "Удалить подписку" },
-                contentAlignment = Alignment.Center,
-            ) { PathIcon(TRASH_ICON, size = 22.dp, tint = CupFinColors.Destructive) }
+            CircleButton(
+                Glyphs.Trash, "Удалить подписку", form::askDelete,
+                Modifier.align(Alignment.TopEnd).padding(top = top, end = 13.dp),
+                tint = CupFinColors.Destructive,
+            )
         }
         DateField(
             form, today,
@@ -379,7 +374,7 @@ private fun MoreTile(count: Int, onClick: () -> Unit, onLongClick: () -> Unit, m
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
     ) {
-        PathIcon(MORE_ICON, size = 26.dp, strokeWidth = 3f)
+        PathIcon(Glyphs.More, size = 26.dp, strokeWidth = 3f)
         Text("Ещё $count", style = cupText(12, 700, lineHeight = 16), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

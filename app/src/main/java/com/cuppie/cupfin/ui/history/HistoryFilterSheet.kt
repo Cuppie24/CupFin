@@ -4,8 +4,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -31,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
@@ -52,6 +48,7 @@ import com.cuppie.cupfin.domain.effectiveCategories
 import com.cuppie.cupfin.ui.layer.BottomSheet
 import com.cuppie.cupfin.ui.components.SegmentedSwitch
 import com.cuppie.cupfin.ui.components.tint
+import com.cuppie.cupfin.ui.components.PillButton
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcons
@@ -173,16 +170,7 @@ fun HistoryFilterSheet(draft: FilterDraft, categoryIds: List<String>, onApply: (
                 }
             }
             val n = draft.effective.size
-            Box(
-                Modifier
-                    .padding(top = 8.dp)
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(CupFinColors.Accent)
-                    .clickable(role = Role.Button, onClick = onApply),
-                contentAlignment = Alignment.Center,
-            ) { Text(if (n == 0) "Готово" else "Готово · выбрано $n", style = cupText(15, 700), color = Color.White) }
+            PillButton(if (n == 0) "Готово" else "Готово · выбрано $n", onApply, Modifier.padding(top = 8.dp).fillMaxWidth())
         }
     }
 }

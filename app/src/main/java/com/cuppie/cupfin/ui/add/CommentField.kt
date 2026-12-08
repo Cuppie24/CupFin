@@ -52,8 +52,6 @@ import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
 
-private const val NOTE_ICON = "M4 5h16v11H9l-5 4z"
-private const val CHECK_ICON = "M5 12l5 5 9-10"
 
 /** HANDOFF §9: the comment line between the tiles and the keypad; "Добавить комментарий" or the comment. */
 @Composable
@@ -72,7 +70,7 @@ fun CommentRow(form: AddFormState, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        PathIcon(if (has) NOTE_ICON else Glyphs.Plus, size = 18.dp, strokeWidth = 2.4f)
+        PathIcon(if (has) Glyphs.Note else Glyphs.Plus, size = 18.dp, strokeWidth = 2.4f)
         Text(
             if (has) text else "Добавить комментарий",
             style = cupText(15, if (has) 600 else 700),
@@ -134,7 +132,7 @@ fun NoteOverlay(form: AddFormState, top: Dp) {
                 },
             )
             CircleButton(
-                CHECK_ICON, "Готово", form::closeNote,
+                Glyphs.Check, "Готово", form::closeNote,
                 container = CupFinColors.Accent, tint = Color.White, iconSize = 20.dp, strokeWidth = 2.8f,
             )
         }

@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.ui.theme.CupFinColors
+import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
@@ -33,7 +34,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-private const val DELETE_ICON = "M9 6h11v12H9l-5-6zM13 10l4 4M17 10l-4 4"
 private val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("000", "0"))
 
 /**
@@ -53,7 +53,7 @@ fun Keypad(keyHeight: Dp, onKey: (String) -> Unit, onDelete: () -> Unit, modifie
                 }
                 if (r == rows.lastIndex) {
                     Key("Стереть", keyHeight, repeat = true, onFire = onDelete, modifier = Modifier.weight(1f)) {
-                        PathIcon(DELETE_ICON, size = 26.dp)
+                        PathIcon(Glyphs.Backspace, size = 26.dp)
                     }
                 }
             }

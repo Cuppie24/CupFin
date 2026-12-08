@@ -88,8 +88,6 @@ import kotlin.math.roundToInt
 
 private const val LAST = "__last"
 private const val MORE = "__more"
-private const val LAST_ICON = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"
-private const val DOTS_ICON = "M6 12h.01M12 12h.01M18 12h.01"
 
 /** Progress of the quick-tile editor and where the form's grid is, to start the tiles from it. */
 @Stable
@@ -252,7 +250,7 @@ fun QuickTileEditor(form: AddFormState, motion: TileEditMotion, top: Dp, modifie
                 val name = cat?.name ?: "Последняя"
                 EditTile(
                     name = name,
-                    icon = cat?.icon ?: LAST_ICON,
+                    icon = cat?.icon ?: Glyphs.Clock,
                     iconColor = cat?.tint ?: CupFinColors.Accent,
                     alt = alt,
                     selected = selected,
@@ -334,7 +332,7 @@ fun QuickTileEditor(form: AddFormState, motion: TileEditMotion, top: Dp, modifie
 
 @Composable
 private fun MoreGhost(count: Int, width: Dp, fade: () -> Float, pos: () -> Offset) {
-    val painter = rememberVectorPainter(PathIcons.vector(DOTS_ICON, 3f))
+    val painter = rememberVectorPainter(PathIcons.vector(Glyphs.More, 3f))
     val measurer = rememberTextMeasurer()
     val style = cupText(12, 700, lineHeight = 16).copy(textAlign = TextAlign.Center)
     Box(
