@@ -75,6 +75,10 @@ full-width settings pages with swipe back and the gear morph; calendar pager; do
 Вход по биометрии (`ui/lock/`: platform BiometricPrompt with PIN fallback, no extra library). Счета tab (`ui/accounts/`): accounts with balances, the account sheet
 (icon, main switch, balance fix), transfers, delete or merge an account, the account picker in both forms;
 Главная shows the total balance and this month's money in and out; monthly limits for any expense category.
+Subscriptions record their charges on the charge date and notify (`notify/`, AlarmManager, no WorkManager).
+Шаблоны (`ui/templates/`): hold "+" for the last three, the "Все шаблоны" sheet, Настройки → Шаблоны with the
+template form; Настройки has Категории and Шаблоны tiles; "Изменить категории ›" / "Изменить шаблоны ›" shortcuts
+whose Back returns to the source (the `ReturnTo` rule in `AppShell`).
 
 The overdraw and off-screen-layer fixes (phone trace): over-budget frames 19 % → 11 %, layer flushes
 685 ms → 45 ms over the same journey.
