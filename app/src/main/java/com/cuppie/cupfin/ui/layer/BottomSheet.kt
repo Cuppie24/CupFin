@@ -145,8 +145,15 @@ fun BottomSheet(
     val back = remember { Animatable(0f) }
     val focus = LocalFocusManager.current
 
+    // Closing takes the keyboard with it. Only on the change itself: a closed sheet that stays composed
+    // (the form's category sheet) is resized when the keyboard opens, and clearing focus then would shut
+    // the keyboard of whatever field just opened it.
+    val wasOpen = remember { booleanArrayOf(open) }
+    LaunchedEffect(open) {
+        if (wasOpen[0] && !open) focus.clearFocus()
+        wasOpen[0] = open
+    }
     LaunchedEffect(open, heightPx) {
-        if (!open) focus.clearFocus()
         if (heightPx == 0) return@LaunchedEffect
         motion.closed = heightPx + with(density) { 40.dp.toPx() } // past the edge, shadow included
         if (motion.offset.value > motion.closed) motion.offset.snapTo(motion.closed)

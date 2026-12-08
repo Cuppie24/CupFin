@@ -97,6 +97,9 @@ import com.cuppie.cupfin.ui.templates.TemplatesScreen
 import com.cuppie.cupfin.ui.templates.TemplatesSheet
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
+import androidx.compose.ui.graphics.vector.VectorPainter
 import com.cuppie.cupfin.ui.settings.LimitsScreen
 import com.cuppie.cupfin.ui.settings.SettingsScreen
 import com.cuppie.cupfin.ui.layer.SlidePage
@@ -666,6 +669,30 @@ fun AddButton(
 ) {
     val shape = RoundedCornerShape(24.dp)
     val painter = rememberVectorPainter(PathIcons.vector(Glyphs.Plus, 2.6f))
+    // HANDOFF §11a.1: the hold that opens the templates fan is shorter than the system long press.
+    val base = LocalViewConfiguration.current
+    val quickHold = remember(base) {
+        object : ViewConfiguration by base {
+            override val longPressTimeoutMillis: Long get() = TEMPLATE_HOLD_MS
+        }
+    }
+    CompositionLocalProvider(LocalViewConfiguration provides quickHold) { AddButtonBox(motion, label, onClick, modifier, onLongClick, turn, alpha, shape, painter) }
+}
+
+private const val TEMPLATE_HOLD_MS = 250L
+
+@Composable
+private fun AddButtonBox(
+    motion: FormMotion,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    onLongClick: (() -> Unit)?,
+    turn: () -> Float,
+    alpha: () -> Float,
+    shape: RoundedCornerShape,
+    painter: VectorPainter,
+) {
     Box(
         modifier
             .size(72.dp)
