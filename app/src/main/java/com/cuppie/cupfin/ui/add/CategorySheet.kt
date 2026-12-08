@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.ui.components.CategoryToggleTile
+import com.cuppie.cupfin.ui.components.ShortcutLink
 import com.cuppie.cupfin.ui.components.tint
 import com.cuppie.cupfin.ui.layer.BottomSheet
 import com.cuppie.cupfin.ui.layer.SheetMotion
@@ -34,7 +35,7 @@ import com.cuppie.cupfin.ui.theme.cupText
  * opening it composes nothing.
  */
 @Composable
-fun CategorySheet(form: AddFormState, motion: SheetMotion, top: Dp, modifier: Modifier = Modifier) {
+fun CategorySheet(form: AddFormState, motion: SheetMotion, top: Dp, onManage: () -> Unit, modifier: Modifier = Modifier) {
     BottomSheet(
         open = form.sheetOpen,
         onDismiss = form::closeSheet,
@@ -83,6 +84,8 @@ fun CategorySheet(form: AddFormState, motion: SheetMotion, top: Dp, modifier: Mo
                     }
                 }
             }
+            // HANDOFF §12: straight to Настройки → Категории; Back comes back here with the draft.
+            ShortcutLink("Изменить категории", onManage, Modifier.padding(top = 6.dp))
         }
     }
 }

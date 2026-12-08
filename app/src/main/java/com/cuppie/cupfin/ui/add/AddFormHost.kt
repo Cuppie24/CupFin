@@ -82,6 +82,7 @@ fun AddFormHost(
     accounts: List<Account>,
     balances: Map<Long, Long>,
     onSave: () -> Unit,
+    onManageCategories: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val active by remember { derivedStateOf { motion.active } }
@@ -141,7 +142,7 @@ fun AddFormHost(
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 },
             ) {
-                FormContent(form, today, accounts, balances, onSave)
+                FormContent(form, today, accounts, balances, onSave, onManageCategories)
             }
         }
     }

@@ -91,6 +91,12 @@ import com.cuppie.cupfin.ui.layer.ConfirmDialog
 import com.cuppie.cupfin.ui.history.HistoryScreen
 import com.cuppie.cupfin.ui.home.HomeScreen
 import com.cuppie.cupfin.ui.subscriptions.SubscriptionsScreen
+import com.cuppie.cupfin.ui.templates.FanPick
+import com.cuppie.cupfin.ui.templates.TemplateFan
+import com.cuppie.cupfin.ui.templates.TemplatesScreen
+import com.cuppie.cupfin.ui.templates.TemplatesSheet
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.combinedClickable
 import com.cuppie.cupfin.ui.settings.LimitsScreen
 import com.cuppie.cupfin.ui.settings.SettingsScreen
 import com.cuppie.cupfin.ui.layer.SlidePage
@@ -102,6 +108,9 @@ import com.cuppie.cupfin.ui.layer.castShadow
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.Springs
+
+/** Where Back from a page opened by a shortcut returns to (HANDOFF §12). */
+private enum class ReturnTo { CategorySheet, TemplatesSheet }
 
 /** Padding every page uses: status bar on top, room for the floating bottom bar below. */
 @Composable
@@ -147,9 +156,42 @@ fun AppShell(vm: AppViewModel) {
     var limitsCover by remember { mutableStateOf(false) }
     var categoriesCover by remember { mutableStateOf(false) }
     var subsCover by remember { mutableStateOf(false) }
-    val tabsCovered by remember { derivedStateOf { formMotion.covers || settingsCover || limitsCover || categoriesCover || subsCover } }
+    var templatesCover by remember { mutableStateOf(false) }
+    val tabsCovered by remember { derivedStateOf { formMotion.covers || settingsCover || limitsCover || categoriesCover || subsCover || templatesCover } }
 
     var categoriesOpen by rememberSaveable { mutableStateOf(false) }
+    var templatesOpen by rememberSaveable { mutableStateOf(false) }
+    val templatesMotion = remember { PageMotion() }
+    // HANDOFF §11a: the hold-"+" fan and the "Все шаблоны" sheet.
+    var fanOpen by remember { mutableStateOf(false) }
+    var allTemplatesOpen by remember { mutableStateOf(false) }
+    val fanTurn = animateFloatAsState(if (fanOpen) 1f else 0f, Springs.spatialFast(), label = "fanTurn")
+    // HANDOFF §12: a page opened by a shortcut goes back to where it came from, not to Настройки.
+    var returnTo by remember { mutableStateOf<ReturnTo?>(null) }
+    fun closeCategories() {
+        categoriesOpen = false
+        if (returnTo == ReturnTo.CategorySheet) {
+            returnTo = null
+            settingsOpen = false
+            scope.launch {
+                delay(140)
+                form.restore()
+                delay(160)
+                form.openSheet()
+            }
+        }
+    }
+    fun closeTemplates() {
+        templatesOpen = false
+        if (returnTo == ReturnTo.TemplatesSheet) {
+            returnTo = null
+            settingsOpen = false
+            scope.launch {
+                delay(140)
+                allTemplatesOpen = true
+            }
+        }
+    }
     var subsOpen by rememberSaveable { mutableStateOf(false) }
     val subsMotion = remember { PageMotion() }
     val accountDraft = remember { AccountDraft() }
@@ -229,14 +271,21 @@ fun AppShell(vm: AppViewModel) {
             open = settingsOpen,
             onClose = { settingsOpen = false },
             motion = settingsMotion,
-            swipeEnabled = !limitsOpen && !subsOpen && !categoriesOpen && !choice.open && !vm.confirmWipe,
+            swipeEnabled = !limitsOpen && !subsOpen && !categoriesOpen && !templatesOpen && !choice.open && !vm.confirmWipe,
             onCovering = { settingsCover = it },
         ) {
             SettingsScreen(
                 vm, settingsList,
                 onLimits = { limitsOpen = true },
                 onSubscriptions = { subsOpen = true },
-                onCategories = { categoriesOpen = true },
+                onCategories = {
+                    returnTo = null
+                    categoriesOpen = true
+                },
+                onTemplates = {
+                    returnTo = null
+                    templatesOpen = true
+                },
                 onChoice = choice::show,
             )
         }
@@ -270,6 +319,15 @@ fun AppShell(vm: AppViewModel) {
         ) {
             SubscriptionsScreen(vm, onBack = { subsOpen = false })
         }
+        SlidePage(
+            open = templatesOpen,
+            onClose = { closeTemplates() },
+            motion = templatesMotion,
+            swipeEnabled = !formActive,
+            onCovering = { templatesCover = it },
+        ) {
+            TemplatesScreen(vm, onBack = { closeTemplates() })
+        }
         val limitList by vm.store.limits.collectAsStateWithLifecycle()
         NewLimitSheet(newLimit, limitList, onAdd = {
             vm.store.addLimit(it)
@@ -286,12 +344,12 @@ fun AppShell(vm: AppViewModel) {
         )
         SlidePage(
             open = categoriesOpen,
-            onClose = { categoriesOpen = false },
+            onClose = { closeCategories() },
             motion = categoriesMotion,
             swipeEnabled = !editor.open && vm.confirmCategoryDelete == null && vm.relinkOffer == null,
             onCovering = { categoriesCover = it },
         ) {
-            CategoriesScreen(editor, onBack = { categoriesOpen = false })
+            CategoriesScreen(editor, onBack = { closeCategories() })
         }
         CategoryEditorSheet(
             editor,
@@ -363,6 +421,8 @@ fun AppShell(vm: AppViewModel) {
                 limitsOpen = false
                 subsOpen = false
                 categoriesOpen = false
+                templatesOpen = false
+                returnTo = null
                 vm.selectTab(it)
             },
             modifier = Modifier
@@ -371,16 +431,28 @@ fun AppShell(vm: AppViewModel) {
                 .navigationBarsPadding()
                 .padding(start = 16.dp, bottom = 24.dp),
         )
+        val templateList by vm.store.templates.collectAsStateWithLifecycle()
+        TemplateFan(fanOpen, templateList, onDismiss = { fanOpen = false }, onPick = { pick, from ->
+            fanOpen = false
+            when (pick) {
+                is FanPick.Use -> vm.useTemplate(pick.template, from)
+                FanPick.All -> allTemplatesOpen = true
+                FanPick.New -> form.showTemplate(null, from)
+            }
+        })
         AddButton(
             motion = formMotion,
             label = when {
+                fanOpen -> "Закрыть шаблоны"
                 !form.open -> "Добавить операцию"
                 form.dateOpen -> "Закрыть календарь"
                 form.sheetOpen -> "Закрыть список категорий"
                 else -> "Закрыть"
             },
             onClick = {
-                if (form.open) {
+                if (fanOpen) {
+                    fanOpen = false
+                } else if (form.open) {
                     form.back()
                 } else {
                     periodOpen = false
@@ -389,6 +461,14 @@ fun AppShell(vm: AppViewModel) {
                     form.showTransaction()
                 }
             },
+            onLongClick = if (form.open || fanOpen) null else {
+                {
+                    periodOpen = false
+                    filter.close()
+                    fanOpen = true
+                }
+            },
+            turn = { fanTurn.value },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 // Over a settings page the bar is gone, but the form's X stays in place and fades with the form.
@@ -497,6 +577,20 @@ fun AppShell(vm: AppViewModel) {
             modifier = Modifier.zIndex(4f),
         )
         val filterIds by vm.historyCategoryIds.collectAsStateWithLifecycle()
+        TemplatesSheet(
+            allTemplatesOpen, templateList, accountList,
+            onDismiss = { allTemplatesOpen = false },
+            onPick = { t, from ->
+                allTemplatesOpen = false
+                vm.useTemplate(t, from)
+            },
+            onManage = {
+                allTemplatesOpen = false
+                returnTo = ReturnTo.TemplatesSheet
+                settingsOpen = true
+                templatesOpen = true
+            },
+        )
         HistoryFilterSheet(filter, filterIds, onApply = {
             vm.applyHistoryFilter(filter.dir, filter.cats)
             filter.close()
@@ -534,8 +628,16 @@ fun AppShell(vm: AppViewModel) {
             modifier = Modifier.zIndex(4f),
         )
 
-        AddFormHost(form, formMotion, vm.today, accountList, balanceMap, onSave = vm::saveForm, modifier = Modifier.zIndex(2f))
-        DeleteConfirm(form, onConfirm = vm::deleteEditedSubscription, modifier = Modifier.zIndex(4f))
+        AddFormHost(form, formMotion, vm.today, accountList, balanceMap, onSave = vm::saveForm,
+            onManageCategories = {
+                form.hide()
+                returnTo = ReturnTo.CategorySheet
+                settingsOpen = true
+                categoriesOpen = true
+            },
+            modifier = Modifier.zIndex(2f),
+        )
+        DeleteConfirm(form, onConfirm = vm::deleteEdited, modifier = Modifier.zIndex(4f))
         ConfirmDialog(
             open = vm.confirmTxDelete,
             title = "Удалить операцию?",
@@ -553,7 +655,15 @@ fun AppShell(vm: AppViewModel) {
  * and rotates 45° into the form's X (HANDOFF §9); all of that is drawn from the form's motion.
  */
 @Composable
-fun AddButton(motion: FormMotion, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, alpha: () -> Float = { 1f }) {
+fun AddButton(
+    motion: FormMotion,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+    turn: () -> Float = { 0f },
+    alpha: () -> Float = { 1f },
+) {
     val shape = RoundedCornerShape(24.dp)
     val painter = rememberVectorPainter(PathIcons.vector(Glyphs.Plus, 2.6f))
     Box(
@@ -564,13 +674,14 @@ fun AddButton(motion: FormMotion, label: String, onClick: () -> Unit, modifier: 
                 castShadow(12.dp, shape)
             }
             .clip(shape)
-            .clickable(role = Role.Button, onClick = onClick)
+            // HANDOFF §11a.1: a hold opens the templates fan (haptic on); the release that ends it does nothing.
+            .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick)
             .semantics { contentDescription = label }
             .drawBehind {
                 val ff = motion.fade.value.coerceIn(0f, 1f)
                 drawRect(lerp(CupFinColors.Accent, CupFinColors.Tonal, ff))
                 val icon = 30.dp.toPx()
-                rotate(45f * motion.grow.value) {
+                rotate(45f * maxOf(motion.grow.value, turn())) {
                     translate((size.width - icon) / 2f, (size.height - icon) / 2f) {
                         with(painter) { draw(Size(icon, icon), colorFilter = ColorFilter.tint(lerp(CupFinColors.OnAccent, CupFinColors.Accent, ff))) }
                     }

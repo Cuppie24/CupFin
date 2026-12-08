@@ -211,11 +211,15 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
         fun Subscription.orphan() = if (categoryId == c.id) copy(categoryId = none, lostId = c.id, lostName = c.name) else this
         _transactions.update { l -> l?.map { it.orphan() } }
         _subscriptions.update { l -> l.map { it.orphan() } }
+        // HANDOFF §11a.3: templates of a deleted category fall back to "Другое".
+        val other = Categories.pickable(c.id, c.direction)
+        _templates.update { l -> l.map { if (it.categoryId == c.id) it.copy(categoryId = other) else it } }
         _limits.update { l -> l.filterNot { it.categoryId == c.id } }
         _quick.value[c.direction]?.let { q ->
             setQuick(c.direction, q.copy(pins = q.pins - c.id, lastId = q.lastId.takeIf { it != c.id }))
         }
         write { dao.deleteCategory(c.id, c.name, none, none, positions(list)) }
+        write { dao.moveTemplateCategory(c.id, other) }
     }
 
     /** What a deleted category of some name left on "Без категории": its ids, operations and subscriptions. */
@@ -259,6 +263,13 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
     fun saveTemplate(t: Template) {
         if (t.id != 0L) _templates.update { list -> list.map { if (it.id == t.id) t else it } }
         write { dao.upsertTemplate(t.toEntity()) }
+    }
+
+    /** HANDOFF §11a.1: a template picked from the menu or the list moves to the front ("used" = a counter). */
+    fun useTemplate(id: Long) {
+        val next = (_templates.value.maxOfOrNull { it.used } ?: 0L) + 1
+        val t = _templates.value.firstOrNull { it.id == id } ?: return
+        saveTemplate(t.copy(used = next))
     }
 
     fun deleteTemplate(id: Long) {

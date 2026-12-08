@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,9 +60,10 @@ import com.cuppie.cupfin.ui.theme.cupText
  * Вход по биометрии, Общие (currency, week start, theme: each opens the choice sheet), Данные and the version.
  */
 @Composable
-fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, onSubscriptions: () -> Unit, onCategories: () -> Unit, onChoice: (ChoiceKind) -> Unit) {
+fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, onSubscriptions: () -> Unit, onCategories: () -> Unit, onTemplates: () -> Unit, onChoice: (ChoiceKind) -> Unit) {
     val limits by vm.store.limits.collectAsStateWithLifecycle()
     val subs by vm.store.subscriptions.collectAsStateWithLifecycle()
+    val templates by vm.store.templates.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     val version = remember {
@@ -71,6 +73,14 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pagePadding()) {
         // The header's gear turns into this page's back button, so the title only leaves room for it.
         item { PageTitle("Настройки", "Назад", null) }
+        // HANDOFF §12 (roadmap 11): the two catalogues one tap away, side by side under the title.
+        item {
+            Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ShortcutTile(Glyphs.Categories, "Категории", "Расходов: ${Categories.expense.size} · доходов: ${Categories.income.size}", onCategories, Modifier.weight(1f))
+                val n = templates.size
+                ShortcutTile(Glyphs.Templates, "Шаблоны", if (n == 0) "Пока нет" else "$n ${plural(n, "шаблон", "шаблона", "шаблонов")}", onTemplates, Modifier.weight(1f))
+            }
+        }
         item { Section("Бюджет") }
         item {
             val n = limits.size
@@ -83,14 +93,6 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
                 "Подписки",
                 if (s.activeCount == 0) "Пока нет" else "${s.activeCount} ${plural(s.activeCount, "активная", "активных", "активных")} · ${groupDigits(s.monthlyTotal)} в месяц",
                 onSubscriptions,
-                Modifier.padding(top = 8.dp),
-            )
-        }
-        item {
-            NavRow(
-                "Категории",
-                "Расходов: ${Categories.expense.size} · доходов: ${Categories.income.size}",
-                onCategories,
                 Modifier.padding(top = 8.dp),
             )
         }
@@ -245,8 +247,31 @@ private fun DriveRow() {
 }
 
 /** A 68 dp white row that opens a sub-screen. */
+/** A large settings shortcut: icon in a grey square, name and a grey count (HANDOFF §12). */
 @Composable
-private fun NavRow(title: String, subtitle: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun ShortcutTile(icon: String, title: String, subtitle: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier
+            .heightIn(min = 104.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(CupFinColors.Card)
+            .clickable(role = Role.Button, onClickLabel = title, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+    ) {
+        Box(Modifier.size(40.dp).background(CupFinColors.Tonal, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+            PathIcon(icon, size = 20.dp, strokeWidth = 2.2f)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = cupText(16, 700), maxLines = 1)
+            Text(subtitle, style = cupText(13, 600, tabular = true), color = CupFinColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun NavRow(
+title: String, subtitle: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier
             .fillMaxWidth()

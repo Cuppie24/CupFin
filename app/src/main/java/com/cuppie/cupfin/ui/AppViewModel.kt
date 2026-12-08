@@ -35,6 +35,8 @@ import com.cuppie.cupfin.data.Transaction
 import com.cuppie.cupfin.ui.add.AddFormState
 import com.cuppie.cupfin.ui.add.FormMode
 import com.cuppie.cupfin.data.Subscription
+import com.cuppie.cupfin.data.Template
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import java.time.LocalTime
@@ -313,6 +315,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val note = f.comment.text.toString().trim().take(com.cuppie.cupfin.data.COMMENT_MAX)
         val account = f.account.takeIf { id -> store.accounts.value.any { it.id == id } } ?: store.mainAccount?.id ?: 0L
         f.close()
+        if (f.mode == FormMode.Template) {
+            // HANDOFF §11a.3: no amount is fine (the template then fills everything else); an empty name
+            // takes the category's.
+            val name = f.templateName.text.toString().trim().ifEmpty { Categories[f.category].name }
+            val base = f.editingTemplate ?: Template(0, name, f.dir, f.category, 0, account, "", used = 0)
+            store.saveTemplate(base.copy(name = name, direction = f.dir, categoryId = f.category, amount = sum, accountId = account, comment = note))
+            return
+        }
         if (sum <= 0L) return
         if (edited != null && f.mode == FormMode.Transaction) {
             val moved = f.category != edited.categoryId
@@ -348,11 +358,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun popPlayed() { justSaved = null }
 
-    /** Confirmed delete of the subscription open in the form. */
-    fun deleteEditedSubscription() {
-        val id = form.editing?.id ?: return
+    /** Confirmed delete of the subscription or template open in the form. */
+    fun deleteEdited() {
+        val sub = form.editing?.id
+        val tpl = form.editingTemplate?.id
+        val mode = form.mode
         form.close()
-        store.deleteSubscription(id)
+        when {
+            mode == FormMode.Template && tpl != null -> store.deleteTemplate(tpl)
+            mode == FormMode.Subscription && sub != null -> store.deleteSubscription(sub)
+        }
+    }
+
+    /** HANDOFF §11a.1: a template from the "+" menu or the list opens a new, prefilled operation. */
+    fun useTemplate(t: Template, from: Rect?) {
+        store.useTemplate(t.id)
+        form.showFromTemplate(t, from)
     }
 
     /** Resuming starts again from the next future date: paused months are not caught up (HANDOFF §11.2). */

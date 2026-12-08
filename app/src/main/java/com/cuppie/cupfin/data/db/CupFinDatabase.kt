@@ -295,6 +295,9 @@ abstract class FinanceDao {
     @Upsert
     abstract suspend fun upsertTemplate(t: TemplateEntity): Long
 
+    @Query("UPDATE templates SET categoryId = :to WHERE categoryId = :from")
+    abstract suspend fun moveTemplateCategory(from: String, to: String)
+
     @Query("DELETE FROM templates WHERE id = :id")
     abstract suspend fun deleteTemplate(id: Long)
 

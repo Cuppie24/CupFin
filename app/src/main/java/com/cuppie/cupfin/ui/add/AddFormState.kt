@@ -17,6 +17,7 @@ import com.cuppie.cupfin.data.Category
 import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.data.QuickTiles
 import com.cuppie.cupfin.data.Subscription
+import com.cuppie.cupfin.data.Template
 import com.cuppie.cupfin.data.Transaction
 import java.time.LocalDate
 
@@ -24,7 +25,7 @@ const val MAX_DIGITS = 9
 const val MAX_NAME = 28
 
 /** One form for four cases (HANDOFF §9, §10, §11.3): a new or edited transaction, a new or edited subscription. */
-enum class FormMode { Transaction, Subscription }
+enum class FormMode { Transaction, Subscription, Template }
 
 /**
  * Everything the add form shows. Lives in the ViewModel, so a half-typed amount survives closing
@@ -66,6 +67,11 @@ class AddFormState(
         private set
     var confirmDelete by mutableStateOf(false)
         private set
+
+    /** Template mode (HANDOFF §11a.3): the template being edited (null = new) and its name. */
+    var editingTemplate by mutableStateOf<Template?>(null)
+        private set
+    val templateName = TextFieldState()
 
     /** Transaction mode: the transaction being edited from its details sheet (null = new). */
     var editingTx by mutableStateOf<Transaction?>(null)
@@ -178,6 +184,67 @@ class AddFormState(
         useCategory(Direction.Out, cat)
         origin = from
         originDark = false
+        open = true
+    }
+
+    /** Настройки → Шаблоны: "+" ([t] = null) or a tap on a template row, which the form grows from. */
+    fun showTemplate(t: Template?, from: Rect?) {
+        mode = FormMode.Template
+        editingTemplate = t
+        editing = null
+        editingTx = null
+        val d = t?.direction ?: Direction.Out
+        dir = d
+        account = t?.accountId?.takeIf { it != 0L } ?: mainAccount()
+        templateName.setTextAndPlaceCursorAtEnd(t?.name ?: "")
+        amount = t?.amount?.takeIf { it > 0 }?.toString()?.take(MAX_DIGITS) ?: ""
+        val cat = t?.categoryId?.let { Categories.pickable(it, d) } ?: selected.getValue(d)
+        selected[d] = cat
+        useCategory(d, cat)
+        comment.setTextAndPlaceCursorAtEnd(t?.comment ?: "")
+        origin = from
+        originDark = false
+        open = true
+    }
+
+    /**
+     * HANDOFF §11a.1: a template picked from the "+" menu or the list opens a new operation, prefilled,
+     * dated today. Closing it without saving leaves nothing behind.
+     */
+    fun showFromTemplate(t: Template, from: Rect?) {
+        mode = FormMode.Transaction
+        editingTx = null
+        editing = null
+        editingTemplate = null
+        dir = t.direction
+        account = t.accountId.takeIf { it != 0L } ?: mainAccount()
+        val cat = Categories.pickable(t.categoryId, t.direction)
+        selected[t.direction] = cat
+        useCategory(t.direction, cat)
+        amount = t.amount.takeIf { it > 0 }?.toString()?.take(MAX_DIGITS) ?: ""
+        date = today
+        comment.setTextAndPlaceCursorAtEnd(t.comment)
+        stale = true
+        origin = from
+        originDark = false
+        open = true
+    }
+
+    /**
+     * HANDOFF §12 back-return rule: a shortcut to a settings page puts the form away with its draft and
+     * edit target intact; [restore] brings it back, as it was, with the category sheet on top.
+     */
+    fun hide() {
+        open = false
+        dateOpen = false
+        sheetOpen = false
+        confirmDelete = false
+        closeNote()
+        accountsOpen = false
+        editTiles = false
+    }
+
+    fun restore() {
         open = true
     }
 

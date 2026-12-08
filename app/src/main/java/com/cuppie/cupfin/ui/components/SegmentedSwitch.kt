@@ -43,6 +43,7 @@ fun SegmentedSwitch(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     height: Dp = 52.dp,
+    textSize: Int = 15,
 ) {
     val x = remember { Animatable(selected.toFloat()) }
     val slide = Springs.spatialFast<Float>()
@@ -86,7 +87,7 @@ fun SegmentedSwitch(
             ) {
                 BasicText(
                     label,
-                    style = cupText(15, 700),
+                    style = cupText(textSize, 700),
                     maxLines = 1,
                     // White while the indicator is under this label, fading out half a segment away.
                     color = { lerp(CupFinColors.Accent, CupFinColors.OnAccent, (1f - 2f * abs(x.value - i)).coerceIn(0f, 1f)) },
