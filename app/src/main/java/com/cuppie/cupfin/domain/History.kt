@@ -22,11 +22,12 @@ class HistoryResult(val filter: HistoryFilter, val list: List<Transaction>, val 
 fun filterHistory(all: List<Transaction>, f: HistoryFilter, today: LocalDate): HistoryResult {
     val range = f.period.range(today)
     val q = f.query.trim().lowercase()
+    val cats = effectiveCategories(f.dir, f.categories)
     val list = all.filter { t ->
         (f.dir == DirFilter.All || (f.dir == DirFilter.Out) == (t.direction == Direction.Out)) &&
             t.date in range &&
-            (f.categories.isEmpty() || t.categoryId in f.categories) &&
-            (q.isEmpty() || t.title.lowercase().contains(q) || Categories[t.categoryId].name.lowercase().contains(q))
+            (cats.isEmpty() || t.categoryId in cats) &&
+            (q.isEmpty() || t.title.lowercase().contains(q) || t.comment.lowercase().contains(q) || Categories[t.categoryId].name.lowercase().contains(q))
     }
     val net = HashMap<LocalDate, Long>()
     for (t in list) net[t.date] = (net[t.date] ?: 0L) + if (t.direction == Direction.In) t.amount else -t.amount
@@ -43,9 +44,9 @@ fun dayHeader(date: LocalDate, today: LocalDate): String = when (date) {
 /** A day's net always carries its sign: `−184 000`, `+9 000 000`. */
 fun netLabel(net: Long): String = (if (net < 0) MINUS else '+') + groupDigits(abs(net))
 
-/** The slim line under the search row: "Расходы · Транспорт, Кафе". */
-fun filterSummary(dir: DirFilter, categories: Set<String>): String =
-    listOfNotNull(
-        dir.label.takeIf { dir != DirFilter.All },
-        categories.joinToString(", ") { Categories[it].name }.takeIf { it.isNotEmpty() },
-    ).joinToString(" · ")
+/** HANDOFF §10: of the selected categories, only those of the current direction apply. */
+fun effectiveCategories(dir: DirFilter, categories: Set<String>): Set<String> = when (dir) {
+    DirFilter.All -> categories
+    DirFilter.Out -> categories.filterTo(LinkedHashSet()) { Categories[it].direction == Direction.Out }
+    DirFilter.In -> categories.filterTo(LinkedHashSet()) { Categories[it].direction == Direction.In }
+}

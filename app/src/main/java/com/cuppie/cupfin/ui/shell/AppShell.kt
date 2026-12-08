@@ -64,7 +64,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuppie.cupfin.domain.periodLabel
 import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.ui.Tab
-import com.cuppie.cupfin.ui.history.HistoryFilterPanel
+import com.cuppie.cupfin.ui.history.FilterDraft
+import com.cuppie.cupfin.ui.history.HistoryFilterSheet
 import com.cuppie.cupfin.ui.history.HistoryScreen
 import com.cuppie.cupfin.ui.home.HomeScreen
 import com.cuppie.cupfin.ui.subscriptions.SubscriptionsScreen
@@ -110,7 +111,7 @@ fun AppShell(vm: AppViewModel) {
     val pages = rememberSaveableStateHolder()
     val scope = rememberCoroutineScope()
     var periodOpen by rememberSaveable { mutableStateOf(false) }
-    var filterOpen by rememberSaveable { mutableStateOf(false) }
+    val filter = remember { FilterDraft() }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     var limitsOpen by rememberSaveable { mutableStateOf(false) }
     val form = vm.form
@@ -150,9 +151,7 @@ fun AppShell(vm: AppViewModel) {
                 when (t) {
                     Tab.Home -> HomeScreen(vm, list)
                     Tab.History -> HistoryScreen(vm, list, onOpenFilter = {
-                        // Like the period panel: the filter panel sits under the search row at the page's start.
-                        scope.launch { list.scrollToItem(0) }
-                        filterOpen = true
+                        filter.show(vm.historyDir.value, vm.historyCategories.value)
                     })
                     Tab.Subscriptions -> SubscriptionsScreen(vm, list)
                 }
@@ -220,7 +219,7 @@ fun AppShell(vm: AppViewModel) {
             selected = tab,
             onSelect = {
                 periodOpen = false
-                filterOpen = false
+                filter.close()
                 settingsOpen = false
                 limitsOpen = false
                 categoriesOpen = false
@@ -245,7 +244,7 @@ fun AppShell(vm: AppViewModel) {
                     form.back()
                 } else {
                     periodOpen = false
-                    filterOpen = false
+                    filter.close()
                     if (tab == Tab.Subscriptions) form.showSubscription(null, null) else form.showTransaction()
                 }
             },
@@ -279,28 +278,11 @@ fun AppShell(vm: AppViewModel) {
             )
         }
 
-        DropdownOverlay(
-            open = filterOpen,
-            onDismiss = { filterOpen = false },
-            panelModifier = Modifier
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                // Header 48 + gap 16 + search row 52 + 10 (HANDOFF §10); keep clear of the bottom edge.
-                .padding(start = 16.dp, end = 16.dp, top = 126.dp, bottom = 16.dp)
-                .fillMaxWidth(),
-        ) {
-            val dir by vm.historyDir.collectAsStateWithLifecycle()
-            val selected by vm.historyCategories.collectAsStateWithLifecycle()
-            val ids by vm.historyCategoryIds.collectAsStateWithLifecycle()
-            HistoryFilterPanel(
-                dir = dir,
-                onDir = vm::setHistoryDir,
-                categoryIds = ids,
-                selected = selected,
-                onToggle = vm::toggleHistoryCategory,
-                onDone = { filterOpen = false },
-            )
-        }
+        val filterIds by vm.historyCategoryIds.collectAsStateWithLifecycle()
+        HistoryFilterSheet(filter, filterIds, onApply = {
+            vm.applyHistoryFilter(filter.dir, filter.cats)
+            filter.close()
+        })
 
         AddFormHost(form, formMotion, vm.today, onSave = vm::saveForm, modifier = Modifier.zIndex(2f))
         DeleteConfirm(form, onConfirm = vm::deleteEditedSubscription, modifier = Modifier.zIndex(4f))

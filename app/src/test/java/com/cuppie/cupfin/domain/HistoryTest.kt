@@ -43,7 +43,12 @@ class HistoryTest {
         assertEquals("3 декабря", dayHeader(LocalDate.of(2026, 12, 3), today))
         assertEquals("${MINUS}30${NBSP}000", netLabel(-30_000))
         assertEquals("+0", netLabel(0))
-        assertEquals("Расходы · Транспорт, Кафе", filterSummary(DirFilter.Out, linkedSetOf("taxi", "cafe")))
-        assertEquals("", filterSummary(DirFilter.All, emptySet()))
+    }
+
+    @Test fun onlyCategoriesOfTheDirectionApply() {
+        val picked = linkedSetOf("taxi", "salary", "cafe")
+        assertEquals(setOf("taxi", "cafe"), effectiveCategories(DirFilter.Out, picked))
+        assertEquals(setOf("salary"), effectiveCategories(DirFilter.In, picked))
+        assertEquals(picked, effectiveCategories(DirFilter.All, picked))
     }
 }

@@ -53,13 +53,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuppie.cupfin.data.Transaction
 import com.cuppie.cupfin.domain.DirFilter
 import com.cuppie.cupfin.domain.dayHeader
-import com.cuppie.cupfin.domain.filterSummary
+import com.cuppie.cupfin.domain.effectiveCategories
+import com.cuppie.cupfin.data.Categories
+import com.cuppie.cupfin.ui.theme.PathIcon
+import androidx.compose.foundation.layout.FlowRow
 import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.domain.netLabel
 import com.cuppie.cupfin.ui.AppViewModel
@@ -87,12 +89,13 @@ fun HistoryScreen(vm: AppViewModel, list: LazyListState, onOpenFilter: () -> Uni
     // A new filter starts over at 40 rows; returning to the tab keeps what was shown.
     var limit by rememberSaveable(r.filter) { mutableIntStateOf(PAGE) }
     val n = minOf(limit, r.list.size)
-    val active = (if (dir != DirFilter.All) 1 else 0) + cats.size
+    val eff = effectiveCategories(dir, cats)
+    val active = (if (dir != DirFilter.All) 1 else 0) + eff.size
 
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pagePadding()) {
         item(key = "header") { Spacer(Modifier.height(48.dp)) }
         item(key = "search") { SearchRow(vm.historyQuery, active, onOpenFilter) }
-        item(key = "summary") { FilterSummaryLine(filterSummary(dir, cats), onClear = vm::clearHistoryFilters) }
+        item(key = "filters") { ActiveFilters(dir, eff, vm) }
 
         for (i in 0 until n) {
             val t = r.list[i]
@@ -207,38 +210,58 @@ private fun FilterButton(active: Int, onClick: () -> Unit) {
     }
 }
 
-/** "Расходы · Транспорт, Кафе" + Сбросить; grows in on the spatial spring and fades on effects. */
+/**
+ * Active filters as black chips under the search row (HANDOFF §10): the direction first, then each
+ * category; a tap on a chip removes that filter at once, Сбросить removes all. Grows in on the spatial
+ * spring and fades on effects; absent when nothing is filtered.
+ */
 @Composable
-private fun FilterSummaryLine(text: String, onClear: () -> Unit) {
-    val last = remember { arrayOf(text) }
-    if (text.isNotEmpty()) last[0] = text
+private fun ActiveFilters(dir: DirFilter, cats: Set<String>, vm: AppViewModel) {
+    val on = dir != DirFilter.All || cats.isNotEmpty()
+    // Keep showing the last chips while the row collapses.
+    val last = remember { arrayOf(dir to cats) }
+    if (on) last[0] = dir to cats
+    val (d, c) = last[0]
     AnimatedVisibility(
-        visible = text.isNotEmpty(),
+        visible = on,
         enter = expandVertically(Springs.spatial()) + fadeIn(Springs.effects()),
         exit = shrinkVertically(Springs.spatial()) + fadeOut(Springs.effects()),
     ) {
-        Row(
-            Modifier.padding(top = 8.dp, start = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        FlowRow(
+            Modifier.padding(top = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                last[0],
-                style = cupText(13, 700),
-                color = CupFinColors.TextTertiary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
+            if (d != DirFilter.All) ActiveChip(d.label) { vm.setHistoryDir(DirFilter.All) }
+            c.forEach { id -> ActiveChip(Categories[id].name) { vm.removeHistoryCategory(id) } }
             Box(
                 Modifier
-                    .height(44.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .clickable(role = Role.Button, onClick = onClear)
-                    .padding(horizontal = 14.dp),
+                    .height(32.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable(role = Role.Button, onClick = vm::clearHistoryFilters)
+                    .padding(horizontal = 10.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text("Сбросить", style = cupText(13, 800)) }
+            ) { Text("Сбросить", style = cupText(12, 800)) }
         }
+    }
+}
+
+@Composable
+private fun ActiveChip(name: String, onRemove: () -> Unit) {
+    Row(
+        Modifier
+            .height(32.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(CupFinColors.Accent)
+            .clickable(role = Role.Button, onClick = onRemove)
+            .semantics { contentDescription = "Убрать фильтр: " + name.lowercase() }
+            .padding(start = 12.dp, end = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(name, style = cupText(12, 700), color = Color.White, maxLines = 1)
+        PathIcon(Glyphs.Close, size = 12.dp, strokeWidth = 3.2f, tint = Color.White)
     }
 }
 

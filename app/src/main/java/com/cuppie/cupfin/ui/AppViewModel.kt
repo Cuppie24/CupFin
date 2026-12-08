@@ -219,15 +219,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun selectPeriod(p: Period) { _period.value = p }
     fun setHistoryDir(d: DirFilter) { _historyDir.value = d }
 
-    /** null = "Все" (clears the selection); otherwise adds or removes one category. */
-    fun toggleHistoryCategory(id: String?) {
-        val cur = _historyCategories.value
-        _historyCategories.value = when {
-            id == null -> emptySet()
-            id in cur -> cur - id
-            else -> cur + id
-        }
+    /** "Готово" in the filter sheet applies its draft. */
+    fun applyHistoryFilter(dir: DirFilter, cats: Set<String>) {
+        _historyDir.value = dir
+        _historyCategories.value = cats
     }
+
+    fun removeHistoryCategory(id: String) { _historyCategories.value -= id }
 
     fun clearHistoryFilters() {
         _historyDir.value = DirFilter.All
