@@ -72,17 +72,14 @@ private val HG = (2.5f / R * 180f / PI).toFloat()
 // the segment's own cap; it fits when it clears the previous segment's cap and rim, which reach
 // CAP_RIM past that segment's end: badge + rim + 1.5 dp of air, as an angle (about 21°).
 private val ICON_MIN_DEG = ((BADGE + CAP_RIM + 1.5f) / R * 180f / PI).toFloat()
-
-/** The thin line between two straight (small) segments, as an angle: the rim's 2.5 dp. */
-private val SEP_DEG = (2.5f / R * 180f / PI).toFloat()
 private const val LABEL_MIN_DEG = 14f
 
 // A short segment's body shows only where its cap and the previous cap's rim leave the ring's edge
-// uncovered. Below about 9° that is two hairline slivers along the rim, which read as an outline, so the
-// body is left out; from 9° to 15° it widens in, and from 15° on it is full width and fills the waist
-// between the two caps (without it a 6 % segment would be a loose circle).
-private const val BODY_MIN_DEG = 9f
-private const val BODY_FULL_DEG = 15f
+// uncovered. Below about 6.5° that is two hairline slivers along the rim, which read as an outline, so
+// the body is left out; it widens in up to 10° and is full width from there, so the ring's edge runs
+// straight through small segments. (Full width only from 15° pinched 3–4 % segments into beads.)
+private const val BODY_MIN_DEG = 6.5f
+private const val BODY_FULL_DEG = 10f
 
 /** One ring segment: a category, or several small ones together (HANDOFF §8.3). */
 data class RingItem(val key: String, val name: String, val amount: Long, val color: Color, val icon: String)
@@ -221,9 +218,6 @@ fun CategoryRing(
         val card = CupFinColors.Card
         fun fade(s: Seg) = fades[items[s.slot].key]?.value ?: 0f
         fun colorOf(s: Seg) = fade(s).let { f -> if (f <= 0f) colors[s.slot] else lerp(colors[s.slot], card, 0.7f * f) }
-        // HANDOFF §8.3: only a segment big enough for its badge gets the round end; by the final share,
-        // so a segment keeps its shape while the ring sweeps in.
-        fun flat(s: Seg) = s.target * 360f < ICON_MIN_DEG
         val first = segs.first()
         val last = segs.last()
 
@@ -233,42 +227,26 @@ fun CategoryRing(
         arc(colorOf(first), -90f - DG - 3f, -90f + HG + 0.6f)
 
         // Back to front: each cap lies over the start of the next segment.
-        for ((index, s) in segs.withIndex().reversed()) {
+        for (s in segs.asReversed()) {
             val color = colorOf(s)
-            // Where this body starts: the first at the top (just past the rim gap); after a round end,
-            // under that cap; after a straight piece, right at its separator.
-            val prevFlat = index > 0 && flat(segs[index - 1])
-            val from = when {
-                s === first -> s.start + HG
-                prevFlat -> s.start
-                else -> s.start - DG
-            }
-            if (flat(s)) {
-                // Too small for a round end and badge (it would be all cap, a bead): a straight piece of
-                // the ring, with a thin separator in the rim colour over the next segment's start.
-                arc(color, from, s.end)
-                arc(card, s.end - SEP_DEG / 2f, s.end + SEP_DEG / 2f)
-                continue
-            }
             val capAt = s.end - DG
             val cap = pt(capAt, R)
             // Piece 3: the first segment's rim is only the front half; a full one would cut the underlay.
             if (s === first) frontHalf(card, capAt, CAP_RIM) else drawCircle(card, CAP_RIM * k, cap)
-            // A body whose start hides under the previous cap narrows away while it is tiny (see
-            // BODY_MIN_DEG); after a straight piece nothing covers it, so it stays full width.
-            val width = if (s === first || prevFlat) 1f else ((s.end - s.start - BODY_MIN_DEG) / (BODY_FULL_DEG - BODY_MIN_DEG)).coerceIn(0f, 1f)
-            if (width > 0f) arc(color, from, capAt, width)
+            // The first body starts at the top (just past the rim gap); the others start under the previous cap.
+            // A tiny segment's body narrows away (see BODY_MIN_DEG).
+            val width = if (s === first) 1f else ((s.end - s.start - BODY_MIN_DEG) / (BODY_FULL_DEG - BODY_MIN_DEG)).coerceIn(0f, 1f)
+            if (width > 0f) arc(color, if (s === first) s.start + HG else s.start - DG, capAt, width)
             drawCircle(color, CAP * k, cap)
         }
 
         // Piece 2: the last cap redrawn over everything, since a small first segment's cap reaches back
         // past the top. If the last segment is shorter than a cap, only the part its neighbour's cap
         // does not cover (a crescent), or it would hide its small neighbours.
-        if (sweep.value > 0.985f && last !== first && !flat(last)) {
+        if (sweep.value > 0.985f && last !== first) {
             val capAt = last.end - DG
             val arcLen = (last.end - last.start) * PI.toFloat() / 180f * R
-            // The crescent is cut by the previous cap; after a straight piece there is none to cut by.
-            if (arcLen < CAP + CAP_RIM && !flat(segs[segs.size - 2])) {
+            if (arcLen < CAP + CAP_RIM) {
                 val c1 = pt(capAt, R)
                 val c0 = pt(last.start - DG, R)
                 for ((r, color) in listOf(CAP_RIM to card, CAP to colorOf(last))) {
