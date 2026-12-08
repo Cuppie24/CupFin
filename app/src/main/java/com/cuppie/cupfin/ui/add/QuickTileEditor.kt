@@ -312,7 +312,7 @@ fun QuickTileEditor(form: AddFormState, motion: TileEditMotion, top: Dp, modifie
                 .padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
                 .fillMaxWidth()
                 .graphicsLayer { alpha = fade() },
-            height = 56.dp, container = Color.White, contentColor = CupFinColors.Accent,
+            height = 56.dp, container = CupFinColors.Card, contentColor = CupFinColors.Accent,
             style = cupText(16, 800), enabled = form.editTiles,
         )
         }
@@ -333,7 +333,7 @@ private fun MoreGhost(count: Int, width: Dp, fade: () -> Float, pos: () -> Offse
                 val label = measure(measurer, "Ещё $count", style, size.width)
                 onDrawBehind {
                     dashedTile(CupFinColors.Disabled)
-                    val fg = lerp(CupFinColors.Accent, Color.White, fade())
+                    val fg = lerp(CupFinColors.Accent, CupFinColors.OnAccent, fade())
                     tileContent(painter, label, fg, fg, 1f)
                 }
             },
@@ -392,15 +392,15 @@ private fun EditTile(
                         val back = 1f - f
                         // Leaving edit mode, each tile turns back into how the grid shows it (the chosen one black).
                         val bg = lerp(CupFinColors.Tonal, if (selected) CupFinColors.Accent else CupFinColors.Tonal, back)
-                        val fg = lerp(CupFinColors.Accent, if (selected) Color.White else CupFinColors.Accent, back)
+                        val fg = lerp(CupFinColors.Accent, if (selected) CupFinColors.OnAccent else CupFinColors.Accent, back)
                         val r = 20f + (if (selected) 14f else 0f) * back
                         drawRoundRect(bg, cornerRadius = CornerRadius(r.dp.toPx()))
                         if (alt != null && altLabel != null) {
                             // "Последняя" turns into the last-used category itself.
                             tileContent(painter, main, CupFinColors.Accent, fg, f)
-                            tileContent(altPainter, altLabel, lerp(alt.tint, if (selected) Color.White else alt.tint, back), fg, back)
+                            tileContent(altPainter, altLabel, lerp(alt.tint, if (selected) CupFinColors.OnAccent else alt.tint, back), fg, back)
                         } else {
-                            tileContent(painter, main, lerp(iconColor, if (selected) Color.White else iconColor, back), fg, 1f)
+                            tileContent(painter, main, lerp(iconColor, if (selected) CupFinColors.OnAccent else iconColor, back), fg, 1f)
                         }
                     }
                 },
@@ -420,11 +420,11 @@ private fun EditTile(
                     }
                     .clip(RoundedCornerShape(15.dp))
                     .background(CupFinColors.Accent)
-                    .border(2.dp, Color.White, RoundedCornerShape(15.dp))
+                    .border(2.dp, CupFinColors.Card, RoundedCornerShape(15.dp))
                     .clickable(role = Role.Button, onClick = onUnpin)
                     .semantics { contentDescription = "Убрать: $name" },
                 contentAlignment = Alignment.Center,
-            ) { PathIcon(Glyphs.Close, size = 12.dp, strokeWidth = 3.4f, tint = Color.White) }
+            ) { PathIcon(Glyphs.Close, size = 12.dp, strokeWidth = 3.4f, tint = CupFinColors.OnAccent) }
         }
     }
 }

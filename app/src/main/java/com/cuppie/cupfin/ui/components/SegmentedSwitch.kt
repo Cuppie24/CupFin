@@ -89,7 +89,7 @@ fun SegmentedSwitch(
                     style = cupText(15, 700),
                     maxLines = 1,
                     // White while the indicator is under this label, fading out half a segment away.
-                    color = { lerp(CupFinColors.Accent, Color.White, (1f - 2f * abs(x.value - i)).coerceIn(0f, 1f)) },
+                    color = { lerp(CupFinColors.Accent, CupFinColors.OnAccent, (1f - 2f * abs(x.value - i)).coerceIn(0f, 1f)) },
                 )
             }
         }

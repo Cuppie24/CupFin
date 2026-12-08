@@ -81,7 +81,7 @@ fun LockScreen(lock: AppLock) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Box(Modifier.size(72.dp).background(CupFinColors.Accent, CircleShape), contentAlignment = Alignment.Center) {
-                PathIcon(Glyphs.Lock, size = 30.dp, tint = Color.White)
+                PathIcon(Glyphs.Lock, size = 30.dp, tint = CupFinColors.OnAccent)
             }
             Text("CupFin", style = cupText(22, 800, letterSpacingPx = -0.3f))
         }

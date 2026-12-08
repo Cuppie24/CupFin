@@ -234,7 +234,7 @@ fun DayCell(
         contentAlignment = Alignment.Center,
     ) {
         Text(day.toString(), style = cupText(16, 700, tabular = true), color = when {
-            selected -> Color.White
+            selected -> CupFinColors.OnAccent
             weekend -> CupFinColors.Weekend
             else -> CupFinColors.Accent
         })

@@ -48,7 +48,7 @@ import com.cuppie.cupfin.ui.theme.cupText
  * hold their state; notifications themselves are not built), Вход по биометрии, read-only general settings, version.
  */
 @Composable
-fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, onCategories: () -> Unit) {
+fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, onCategories: () -> Unit, onChoice: (ChoiceKind) -> Unit) {
     val limits by vm.store.limits.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val version = remember {
@@ -82,7 +82,7 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
             Card {
                 ValueRow("Валюта", "Сум (UZS)")
                 ValueRow("Начало недели", "Понедельник")
-                ValueRow("Тема", "Светлая")
+                ValueRow("Тема", vm.settings.theme.label) { onChoice(ChoiceKind.Theme) }
             }
         }
         item { Section("О приложении") }
@@ -147,14 +147,19 @@ private fun BiometricRow(lock: AppLock) {
 }
 
 @Composable
-private fun ValueRow(title: String, value: String) {
+private fun ValueRow(title: String, value: String, onClick: (() -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 18.dp, vertical = 10.dp),
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 60.dp)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(start = 18.dp, end = if (onClick != null) 10.dp else 18.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(title, style = cupText(16, 700), modifier = Modifier.weight(1f))
         Text(value, style = cupText(15, 700), color = CupFinColors.TextSecondary, maxLines = 1)
+        if (onClick != null) PathIcon(Glyphs.ChevronRight, size = 18.dp, strokeWidth = 2.4f, tint = CupFinColors.TextSecondary)
     }
 }
 

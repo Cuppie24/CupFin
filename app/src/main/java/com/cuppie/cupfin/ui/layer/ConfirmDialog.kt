@@ -61,7 +61,7 @@ fun ConfirmDialog(open: Boolean, title: String, pane: String, onCancel: () -> Un
             Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val text = cupText(16, 700)
                 PillButton("Отмена", onCancel, Modifier.weight(1f), 52.dp, CupFinColors.Tonal, CupFinColors.Accent, text)
-                PillButton("Удалить", onConfirm, Modifier.weight(1f), 52.dp, CupFinColors.Destructive, Color.White, text)
+                PillButton("Удалить", onConfirm, Modifier.weight(1f), 52.dp, CupFinColors.Destructive, CupFinColors.OnAccent, text)
             }
         }
     }

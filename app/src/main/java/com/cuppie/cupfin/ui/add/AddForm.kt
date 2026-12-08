@@ -257,7 +257,7 @@ private fun SaveButton(onSave: () -> Unit, sheet: SheetMotion, enabled: Boolean,
             .clip(shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onSave),
         contentAlignment = Alignment.Center,
-    ) { Text("Сохранить", style = cupText(18, 800), color = Color.White) }
+    ) { Text("Сохранить", style = cupText(18, 800), color = CupFinColors.OnAccent) }
 }
 
 @Composable

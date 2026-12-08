@@ -82,9 +82,9 @@ fun CategoryToggleTile(
                     val c = colour.coerceIn(0f, 1f)
                     val r = (20f + (radiusOn - 20f) * shape).coerceIn(8f, 40f).dp.toPx()
                     drawRoundRect(lerp(CupFinColors.Tonal, CupFinColors.Accent, c), cornerRadius = CornerRadius(r))
-                    val fg = lerp(CupFinColors.Accent, Color.White, c)
+                    val fg = lerp(CupFinColors.Accent, CupFinColors.OnAccent, c)
                     translate((size.width - iconPx) / 2f, top) {
-                        with(painter) { draw(Size(iconPx, iconPx), colorFilter = ColorFilter.tint(lerp(iconColor, Color.White, c))) }
+                        with(painter) { draw(Size(iconPx, iconPx), colorFilter = ColorFilter.tint(lerp(iconColor, CupFinColors.OnAccent, c))) }
                     }
                     drawText(label, color = fg, topLeft = Offset((size.width - label.size.width) / 2f, top + iconPx + gap))
                 }

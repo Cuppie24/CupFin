@@ -56,7 +56,7 @@ fun Toggle(checked: Boolean, onToggle: () -> Unit, label: String, modifier: Modi
                 )
                 val stretch = min(10f, abs(pos.velocity) * 3f)
                 drawRoundRect(
-                    Color.White,
+                    CupFinColors.Knob,
                     topLeft = Offset((6f + 24f * pos.value - stretch / 2f).dp.toPx(), 10.dp.toPx()),
                     size = Size((24f + stretch).dp.toPx(), 24.dp.toPx()),
                     cornerRadius = CornerRadius(12.dp.toPx()),

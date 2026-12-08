@@ -107,7 +107,7 @@ fun NoteOverlay(form: AddFormState, top: Dp) {
                     scaleY = s
                     castShadow(16.dp, RoundedCornerShape(30.dp))
                 }
-                .background(Color.White, RoundedCornerShape(30.dp))
+                .background(CupFinColors.Card, RoundedCornerShape(30.dp))
                 .consumeTaps()
                 .padding(start = 20.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -121,7 +121,7 @@ fun NoteOverlay(form: AddFormState, top: Dp) {
             )
             CircleButton(
                 Glyphs.Check, "Готово", form::closeNote,
-                container = CupFinColors.Accent, tint = Color.White, iconSize = 20.dp, strokeWidth = 2.8f,
+                container = CupFinColors.Accent, tint = CupFinColors.OnAccent, iconSize = 20.dp, strokeWidth = 2.8f,
             )
         }
     }

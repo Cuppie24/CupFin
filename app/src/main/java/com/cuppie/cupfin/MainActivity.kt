@@ -1,5 +1,17 @@
 package com.cuppie.cupfin
 
+import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.toArgb
+import com.cuppie.cupfin.ui.theme.CupFinColors
+import com.cuppie.cupfin.ui.theme.DarkPalette
+import com.cuppie.cupfin.ui.theme.LightPalette
+import com.cuppie.cupfin.ui.theme.LocalThemeReveal
+import com.cuppie.cupfin.ui.theme.ThemeReveal
+import com.cuppie.cupfin.ui.theme.ThemeRevealHost
+import com.cuppie.cupfin.ui.theme.paletteDark
 import androidx.compose.runtime.getValue
 import android.graphics.Color
 import android.os.Build
@@ -35,24 +47,43 @@ class MainActivity : ComponentActivity() {
         vm.lock.onStop(this)
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        // Light theme only (HANDOFF §4.2), so the system bar icons stay dark whatever the system theme.
-        val bars = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+    private val reveal = ThemeReveal()
+
+    private fun isSystemDark(): Boolean =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    /** System bar icons and the window colour (seen before the first frame and behind the keyboard). */
+    private fun applySystemColors(dark: Boolean) {
+        val bars = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+        window.setBackgroundDrawable(ColorDrawable((if (dark) DarkPalette else LightPalette).bg.toArgb()))
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // The palette is known before the first frame, so a dark start never flashes light.
+        val startDark = paletteDark(vm.settings.theme, isSystemDark())
+        CupFinColors.palette = if (startDark) DarkPalette else LightPalette
+        applySystemColors(startDark)
         super.onCreate(savedInstanceState)
         setContent {
-            CupFinTheme {
-                // Compose the app only once the database has loaded, so every count-up and ring
-                // animation starts from real numbers rather than from an empty placeholder.
-                val home by vm.home.collectAsStateWithLifecycle()
-                if (home != null) {
-                    AppShell(vm)
-                    LockScreen(vm.lock)
-                    SideEffect { contentReady = true }
+            val dark = paletteDark(vm.settings.theme, isSystemInDarkTheme())
+            LaunchedEffect(dark) { applySystemColors(dark) }
+            ThemeRevealHost(dark, reveal) {
+                CompositionLocalProvider(LocalThemeReveal provides reveal) {
+                    CupFinTheme {
+                        // Compose the app only once the database has loaded, so every count-up and ring
+                        // animation starts from real numbers rather than from an empty placeholder.
+                        val home by vm.home.collectAsStateWithLifecycle()
+                        if (home != null) {
+                            AppShell(vm)
+                            LockScreen(vm.lock)
+                            SideEffect { contentReady = true }
+                        }
+                        // With the lock on, the recent-apps preview shows no numbers (screenshots still work).
+                        val locking = vm.lock.enabled
+                        LaunchedEffect(locking) { if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!locking) }
+                    }
                 }
-                // With the lock on, the recent-apps preview shows no numbers (screenshots still work).
-                val locking = vm.lock.enabled
-                LaunchedEffect(locking) { if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!locking) }
             }
         }
         // Hold the first frame (the system splash on Android 12+, the page colour before that) until

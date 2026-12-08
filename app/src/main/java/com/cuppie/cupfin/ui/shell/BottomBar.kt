@@ -90,7 +90,7 @@ fun TabPill(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifie
                         val iconPx = 24.dp.toPx()
                         translate((size.width - iconPx) / 2f, (size.height - iconPx) / 2f) {
                             with(painter) {
-                                draw(Size(iconPx, iconPx), colorFilter = ColorFilter.tint(lerp(CupFinColors.TextTertiary, Color.White, t)))
+                                draw(Size(iconPx, iconPx), colorFilter = ColorFilter.tint(lerp(CupFinColors.TextTertiary, CupFinColors.OnAccent, t)))
                             }
                         }
                     },

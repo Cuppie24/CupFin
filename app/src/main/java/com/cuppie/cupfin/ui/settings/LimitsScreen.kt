@@ -81,8 +81,8 @@ fun LimitsScreen(vm: AppViewModel, onBack: () -> Unit) {
                     .padding(horizontal = 20.dp, vertical = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text("Всего в месяц", style = cupText(14, 600), color = Color.White.copy(alpha = 0.7f))
-                Text("${groupDigits(limits.sum())} сум", style = cupText(26, 800, letterSpacingPx = -0.5f, tabular = true), color = Color.White)
+                Text("Всего в месяц", style = cupText(14, 600), color = CupFinColors.OnAccent.copy(alpha = 0.7f))
+                Text("${groupDigits(limits.sum())} сум", style = cupText(26, 800, letterSpacingPx = -0.5f, tabular = true), color = CupFinColors.OnAccent)
             }
         }
         item {
@@ -226,7 +226,7 @@ private fun LimitEditor(limit: Long, onChange: (Long) -> Unit) {
             maxLines = 1,
             modifier = Modifier.width(84.dp),
         )
-        StepButton(Glyphs.Plus, "Увеличить лимит", CupFinColors.Accent, Color.White, enabled = true) { onChange(LIMIT_STEP) }
+        StepButton(Glyphs.Plus, "Увеличить лимит", CupFinColors.Accent, CupFinColors.OnAccent, enabled = true) { onChange(LIMIT_STEP) }
     }
 }
 

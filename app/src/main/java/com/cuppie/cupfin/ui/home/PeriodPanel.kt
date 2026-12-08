@@ -93,7 +93,7 @@ private fun ShortcutList(current: Period, today: LocalDate, totals: List<Long>, 
             if (isCustom) "Свой период: ${periodLabel(current, today)}" else "Свой период…",
             selected = isCustom,
             onClick = onCustom,
-        ) { fg2 -> PathIcon(Glyphs.ChevronRight, size = 18.dp, strokeWidth = 2.6f, tint = if (isCustom) Color.White else CupFinColors.Accent) }
+        ) { fg2 -> PathIcon(Glyphs.ChevronRight, size = 18.dp, strokeWidth = 2.6f, tint = if (isCustom) CupFinColors.OnAccent else CupFinColors.Accent) }
     }
 }
 
@@ -102,7 +102,7 @@ private fun ShortcutList(current: Period, today: LocalDate, totals: List<Long>, 
 private fun PanelRow(text: String, selected: Boolean, onClick: () -> Unit, trailing: @Composable (Color) -> Unit) {
     val spec = Springs.effects<Color>()
     val bg by animateColorAsState(if (selected) CupFinColors.Accent else CupFinColors.Card, spec, label = "rowBg")
-    val fg by animateColorAsState(if (selected) Color.White else CupFinColors.Accent, spec, label = "rowFg")
+    val fg by animateColorAsState(if (selected) CupFinColors.OnAccent else CupFinColors.Accent, spec, label = "rowFg")
     val fg2 by animateColorAsState(if (selected) CupFinColors.Tonal else CupFinColors.TextSecondary, spec, label = "rowFg2")
     Row(
         Modifier

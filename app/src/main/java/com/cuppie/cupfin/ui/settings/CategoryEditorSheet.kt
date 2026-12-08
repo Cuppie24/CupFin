@@ -182,7 +182,7 @@ private fun EditorLabel(text: String) {
 @Composable
 private fun IconChoice(path: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val bg by animateColorAsState(if (on) CupFinColors.Accent else CupFinColors.Tonal, Springs.effects(), label = "iconBg")
-    val fg by animateColorAsState(if (on) Color.White else CupFinColors.Accent, Springs.effects(), label = "iconFg")
+    val fg by animateColorAsState(if (on) CupFinColors.OnAccent else CupFinColors.Accent, Springs.effects(), label = "iconFg")
     Box(
         modifier
             .height(48.dp)

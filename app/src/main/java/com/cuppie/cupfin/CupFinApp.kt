@@ -1,6 +1,7 @@
 package com.cuppie.cupfin
 
 import android.app.Application
+import com.cuppie.cupfin.data.AppSettings
 import com.cuppie.cupfin.data.FinanceStore
 import com.cuppie.cupfin.data.db.CupFinDatabase
 import com.cuppie.cupfin.ui.lock.AppLock
@@ -17,6 +18,9 @@ class CupFinApp : Application() {
 
     /** Вход по биометрии; reads one small preferences file. */
     val lock: AppLock by lazy { AppLock(this) }
+
+    /** Theme, currency, week start, notification switches (the same preferences file). */
+    val settings: AppSettings by lazy { AppSettings(this) }
 
     override fun onCreate() {
         super.onCreate()

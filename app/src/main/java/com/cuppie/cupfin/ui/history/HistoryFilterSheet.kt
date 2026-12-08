@@ -211,11 +211,11 @@ private fun FilterChip(name: String, icon: String, iconColor: Color?, selected: 
         Box(
             Modifier.size(16.dp).drawBehind {
                 val c = colour.coerceIn(0f, 1f)
-                val tint = lerp(iconColor ?: CupFinColors.Accent, Color.White, c)
+                val tint = lerp(iconColor ?: CupFinColors.Accent, CupFinColors.OnAccent, c)
                 with(painter) { draw(Size(size.width, size.height), colorFilter = ColorFilter.tint(tint)) }
             },
         )
         Spacer(Modifier.size(6.dp))
-        BasicText(name, style = ChipText, maxLines = 1, color = { lerp(CupFinColors.Accent, Color.White, colour.coerceIn(0f, 1f)) })
+        BasicText(name, style = ChipText, maxLines = 1, color = { lerp(CupFinColors.Accent, CupFinColors.OnAccent, colour.coerceIn(0f, 1f)) })
     }
 }

@@ -115,13 +115,13 @@ private fun SummaryCard(s: SubscriptionsSummary, today: LocalDate) {
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        val soft = Color.White.copy(alpha = 0.9f)
+        val soft = CupFinColors.OnAccent.copy(alpha = 0.9f)
         Text("Списывается в месяц", style = cupText(14, 600), color = soft)
         Row {
             Text(
                 groupDigits(s.monthlyTotal),
                 style = cupText(36, 800, lineHeight = 40, letterSpacingPx = -1f, tabular = true),
-                color = Color.White,
+                color = CupFinColors.OnAccent,
                 modifier = Modifier.alignByBaseline(),
             )
             Text(" сум", style = cupText(16, 700), color = soft, modifier = Modifier.alignByBaseline())

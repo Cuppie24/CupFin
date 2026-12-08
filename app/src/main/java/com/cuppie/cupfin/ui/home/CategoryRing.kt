@@ -171,7 +171,7 @@ fun CategoryRing(
             val capAt = s.end - DG
             val cap = pt(capAt, R)
             // Piece 3: the first segment's rim is only the front half; a full one would cut the underlay.
-            if (s === first) frontHalf(Color.White, capAt, CAP_RIM) else drawCircle(Color.White, CAP_RIM * k, cap)
+            if (s === first) frontHalf(CupFinColors.OnAccent, capAt, CAP_RIM) else drawCircle(CupFinColors.OnAccent, CAP_RIM * k, cap)
             // The first body starts at the top (just past the rim gap); the others start under the previous cap.
             arc(color, if (s === first) s.start + HG else s.start - DG, capAt)
             drawCircle(color, CAP * k, cap)
@@ -186,7 +186,7 @@ fun CategoryRing(
             if (arcLen < CAP + CAP_RIM) {
                 val c1 = pt(capAt, R)
                 val c0 = pt(last.start - DG, R)
-                for ((r, color) in listOf(CAP_RIM to Color.White, CAP to ringColor(last.slot))) {
+                for ((r, color) in listOf(CAP_RIM to CupFinColors.OnAccent, CAP to ringColor(last.slot))) {
                     val crescent = Path().apply {
                         op(
                             Path().apply { addOval(Rect(c1, r * k)) },
@@ -197,7 +197,7 @@ fun CategoryRing(
                     drawPath(crescent, color)
                 }
             } else {
-                frontHalf(Color.White, capAt, CAP_RIM)
+                frontHalf(CupFinColors.OnAccent, capAt, CAP_RIM)
                 frontHalf(ringColor(last.slot), capAt, CAP)
             }
         }
@@ -206,7 +206,7 @@ fun CategoryRing(
             val sweepDeg = s.target * 360f
             if (sweepDeg >= ICON_MIN_DEG) {
                 val cap = pt(s.end - DG, R)
-                drawCircle(Color.White, BADGE * k, cap)
+                drawCircle(CupFinColors.OnAccent, BADGE * k, cap)
                 translate(cap.x - ICON / 2 * k, cap.y - ICON / 2 * k) {
                     with(icons[s.slot]) { draw(Size(ICON * k, ICON * k), colorFilter = ColorFilter.tint(CupFinColors.Accent)) }
                 }

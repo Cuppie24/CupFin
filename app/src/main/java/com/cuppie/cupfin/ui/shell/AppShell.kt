@@ -1,5 +1,10 @@
 package com.cuppie.cupfin.ui.shell
 
+import com.cuppie.cupfin.ui.settings.SettingsChoice
+import com.cuppie.cupfin.ui.settings.ChoiceSheet
+import com.cuppie.cupfin.ui.theme.LocalThemeReveal
+import com.cuppie.cupfin.ui.theme.paletteDark
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.Animatable
@@ -133,6 +138,9 @@ fun AppShell(vm: AppViewModel) {
     val categoriesMotion = remember { PageMotion() }
     val settingsList = rememberLazyListState()
     val editor = remember { CategoryEditor() }
+    val choice = remember { SettingsChoice() }
+    val reveal = LocalThemeReveal.current
+    val systemDark = isSystemInDarkTheme()
     val settingsShown by remember { derivedStateOf { settingsMotion.slide.value > 0.003f } }
     val density = LocalDensity.current
     // HANDOFF §5.2: the tab bar and "+" slide down out of view with the settings page.
@@ -188,10 +196,10 @@ fun AppShell(vm: AppViewModel) {
             open = settingsOpen,
             onClose = { settingsOpen = false },
             motion = settingsMotion,
-            swipeEnabled = !limitsOpen && !categoriesOpen,
+            swipeEnabled = !limitsOpen && !categoriesOpen && !choice.open,
             onCovering = { settingsCover = it },
         ) {
-            SettingsScreen(vm, settingsList, onLimits = { limitsOpen = true }, onCategories = { categoriesOpen = true })
+            SettingsScreen(vm, settingsList, onLimits = { limitsOpen = true }, onCategories = { categoriesOpen = true }, onChoice = choice::show)
         }
         if (settingsShown) {
             GearMorph(
@@ -217,6 +225,11 @@ fun AppShell(vm: AppViewModel) {
         CategoryEditorSheet(editor, onSave = {
             vm.store.saveCategory(it)
             editor.close()
+        })
+        ChoiceSheet(choice, vm.settings.theme, onTheme = { mode, at ->
+            // The circle only runs when light and dark actually swap; otherwise there is nothing to reveal.
+            if (paletteDark(mode, systemDark) != CupFinColors.palette.isDark) reveal.tapOrigin = at
+            vm.settings.changeTheme(mode)
         })
 
         TabPill(
@@ -347,7 +360,7 @@ fun AddButton(motion: FormMotion, label: String, onClick: () -> Unit, modifier: 
                 val icon = 30.dp.toPx()
                 rotate(45f * motion.grow.value) {
                     translate((size.width - icon) / 2f, (size.height - icon) / 2f) {
-                        with(painter) { draw(Size(icon, icon), colorFilter = ColorFilter.tint(lerp(Color.White, CupFinColors.Accent, ff))) }
+                        with(painter) { draw(Size(icon, icon), colorFilter = ColorFilter.tint(lerp(CupFinColors.OnAccent, CupFinColors.Accent, ff))) }
                     }
                 }
             },

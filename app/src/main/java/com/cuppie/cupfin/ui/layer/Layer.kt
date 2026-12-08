@@ -86,7 +86,7 @@ fun Scrim(alpha: () -> Float, onTap: (() -> Unit)?, modifier: Modifier = Modifie
             .fillMaxSize()
             .drawBehind {
                 val a = alpha()
-                if (a > 0f) drawRect(CupFinColors.Accent, alpha = a)
+                if (a > 0f) drawRect(CupFinColors.Scrim, alpha = a)
             }
             .then(if (onTap != null) Modifier.pointerInput(Unit) { detectTapGestures { tap?.invoke() } } else Modifier),
     )
@@ -115,6 +115,6 @@ fun GraphicsLayerScope.castShadow(elevation: Dp, shape: Shape) {
     shadowElevation = elevation.toPx()
     this.shape = shape
     clip = true
-    ambientShadowColor = CupFinColors.Accent
-    spotShadowColor = CupFinColors.Accent
+    ambientShadowColor = CupFinColors.Shadow
+    spotShadowColor = CupFinColors.Shadow
 }

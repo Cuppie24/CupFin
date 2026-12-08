@@ -31,7 +31,7 @@ fun PillButton(
     modifier: Modifier = Modifier,
     height: Dp = 48.dp,
     container: Color = CupFinColors.Accent,
-    contentColor: Color = Color.White,
+    contentColor: Color = CupFinColors.OnAccent,
     style: TextStyle = cupText(15, 700),
     enabled: Boolean = true,
 ) {

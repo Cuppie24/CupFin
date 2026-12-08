@@ -150,7 +150,7 @@ private fun SearchRow(query: TextFieldState, activeFilters: Int, onOpenFilter: (
 private fun FilterButton(active: Int, onClick: () -> Unit) {
     val on = active > 0
     val bg by animateColorAsState(if (on) CupFinColors.Accent else CupFinColors.Tonal, Springs.effects(), label = "filterBg")
-    val fg by animateColorAsState(if (on) Color.White else CupFinColors.Accent, Springs.effects(), label = "filterFg")
+    val fg by animateColorAsState(if (on) CupFinColors.OnAccent else CupFinColors.Accent, Springs.effects(), label = "filterFg")
     val badge by animateFloatAsState(if (on) 1f else 0f, Springs.spatialFast(), label = "badge")
     // Keep showing the last count while the badge shrinks away.
     val shown = remember { intArrayOf(active) }
@@ -184,7 +184,7 @@ private fun FilterButton(active: Int, onClick: () -> Unit) {
                 .heightIn(min = 20.dp)
                 .widthIn(min = 20.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(Color.White)
+                .background(CupFinColors.Card)
                 .border(2.dp, CupFinColors.Accent, RoundedCornerShape(10.dp))
                 .padding(horizontal = 5.dp),
             contentAlignment = Alignment.Center,
@@ -242,8 +242,8 @@ private fun ActiveChip(name: String, onRemove: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(name, style = cupText(12, 700), color = Color.White, maxLines = 1)
-        PathIcon(Glyphs.Close, size = 12.dp, strokeWidth = 3.2f, tint = Color.White)
+        Text(name, style = cupText(12, 700), color = CupFinColors.OnAccent, maxLines = 1)
+        PathIcon(Glyphs.Close, size = 12.dp, strokeWidth = 3.2f, tint = CupFinColors.OnAccent)
     }
 }
 
