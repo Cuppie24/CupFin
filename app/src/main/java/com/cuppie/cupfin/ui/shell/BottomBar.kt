@@ -36,7 +36,7 @@ import kotlin.math.min
 private val tabs = listOf(
     Triple(Tab.Home, "Главная", Glyphs.Home),
     Triple(Tab.History, "История", Glyphs.History),
-    Triple(Tab.Subscriptions, "Подписки", Glyphs.Subscriptions),
+    Triple(Tab.Accounts, "Счета", Glyphs.Wallet),
 )
 
 /** Left edge of each tab button inside the pill, in dp (HANDOFF §6, variant B). */

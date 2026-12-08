@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui
 
+import com.cuppie.cupfin.domain.accountBalances
 import com.cuppie.cupfin.data.Category
 import com.cuppie.cupfin.data.FinanceStore
 import java.time.DayOfWeek
@@ -45,7 +46,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 
-enum class Tab { Home, History, Subscriptions }
+enum class Tab { Home, History, Accounts }
 
 const val LIMIT_STEP = 50_000L
 
@@ -80,6 +81,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Each account's current balance (HANDOFF §10a); the home balance and Счета read it. */
+    val balances: StateFlow<Map<Long, Long>> = combine(store.accounts, store.transactions, store.transfers) { a, t, tr ->
+        accountBalances(a, t, tr)
+    }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     /** История's category filter; empty means all (HANDOFF §10). Insertion order is the summary order. */
     private val _historyCategories = MutableStateFlow<Set<String>>(emptySet())

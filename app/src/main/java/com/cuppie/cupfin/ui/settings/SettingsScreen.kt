@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.settings
 
+import com.cuppie.cupfin.domain.subscriptionsSummary
 import com.cuppie.cupfin.domain.plural
 import java.time.DayOfWeek
 import androidx.compose.ui.semantics.contentDescription
@@ -52,8 +53,9 @@ import com.cuppie.cupfin.ui.theme.cupText
  * Вход по биометрии, Общие (currency, week start, theme: each opens the choice sheet), Данные and the version.
  */
 @Composable
-fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, onCategories: () -> Unit, onChoice: (ChoiceKind) -> Unit) {
+fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, onSubscriptions: () -> Unit, onCategories: () -> Unit, onChoice: (ChoiceKind) -> Unit) {
     val limits by vm.store.limits.collectAsStateWithLifecycle()
+    val subs by vm.store.subscriptions.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "—"
@@ -66,6 +68,16 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
         item {
             val n = limits.size
             NavRow("Месячные лимиты", if (n == 0) "Пока нет" else "$n ${plural(n, "лимит", "лимита", "лимитов")} · всего ${groupDigits(limits.sumOf { it.amount })}", onLimits)
+        }
+        item {
+            // HANDOFF §11.1: "<n> активных · <total> в месяц", or "Пока нет".
+            val s = subscriptionsSummary(subs, vm.today)
+            NavRow(
+                "Подписки",
+                if (s.activeCount == 0) "Пока нет" else "${s.activeCount} ${plural(s.activeCount, "активная", "активных", "активных")} · ${groupDigits(s.monthlyTotal)} в месяц",
+                onSubscriptions,
+                Modifier.padding(top = 8.dp),
+            )
         }
         item {
             NavRow(

@@ -224,6 +224,60 @@ abstract class FinanceDao {
     @Query("DELETE FROM transfers WHERE id = :id")
     abstract suspend fun deleteTransfer(id: Long)
 
+    @Query("UPDATE transactions SET accountId = :to WHERE accountId = :from")
+    protected abstract suspend fun moveTransactions(from: Long, to: Long)
+
+    @Query("UPDATE subscriptions SET accountId = :to WHERE accountId = :from")
+    protected abstract suspend fun moveSubscriptions(from: Long, to: Long)
+
+    @Query("UPDATE templates SET accountId = :to WHERE accountId = :from")
+    protected abstract suspend fun moveTemplates(from: Long, to: Long)
+
+    @Query("DELETE FROM transfers WHERE (fromId = :a AND toId = :b) OR (fromId = :b AND toId = :a)")
+    protected abstract suspend fun deleteTransfersBetween(a: Long, b: Long)
+
+    @Query("UPDATE transfers SET fromId = :to WHERE fromId = :from")
+    protected abstract suspend fun moveTransfersFrom(from: Long, to: Long)
+
+    @Query("UPDATE transfers SET toId = :to WHERE toId = :from")
+    protected abstract suspend fun moveTransfersTo(from: Long, to: Long)
+
+    @Query("DELETE FROM transactions WHERE accountId = :id")
+    protected abstract suspend fun deleteTransactionsOf(id: Long)
+
+    @Query("DELETE FROM transfers WHERE fromId NOT IN (SELECT id FROM accounts) AND toId NOT IN (SELECT id FROM accounts)")
+    protected abstract suspend fun deleteOrphanTransfers()
+
+    /**
+     * Перенести и удалить (HANDOFF §10a): everything of [source] moves to [target], transfers between the
+     * two go, and [accounts] (the list without [source], with [target]'s new start) is saved.
+     */
+    @Transaction
+    open suspend fun mergeAccount(source: Long, target: Long, accounts: List<AccountEntity>) {
+        deleteTransfersBetween(source, target)
+        moveTransfersFrom(source, target)
+        moveTransfersTo(source, target)
+        moveTransactions(source, target)
+        moveSubscriptions(source, target)
+        moveTemplates(source, target)
+        deleteAccount(source)
+        upsertAccounts(accounts)
+    }
+
+    /**
+     * Удалить навсегда (HANDOFF §10a): the account and its operations go; transfers with an account that
+     * still exists stay. Its subscriptions and templates move to [main], which [accounts] marks as main.
+     */
+    @Transaction
+    open suspend fun deleteAccountForever(id: Long, main: Long, accounts: List<AccountEntity>) {
+        deleteTransactionsOf(id)
+        moveSubscriptions(id, main)
+        moveTemplates(id, main)
+        deleteAccount(id)
+        deleteOrphanTransfers()
+        upsertAccounts(accounts)
+    }
+
     @Upsert
     abstract suspend fun upsertTemplate(t: TemplateEntity): Long
 

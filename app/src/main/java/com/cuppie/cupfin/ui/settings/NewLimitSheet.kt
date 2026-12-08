@@ -1,5 +1,9 @@
 package com.cuppie.cupfin.ui.settings
 
+import com.cuppie.cupfin.ui.components.AmountField
+import com.cuppie.cupfin.ui.components.SheetLabel
+import com.cuppie.cupfin.ui.components.SheetTitle
+import com.cuppie.cupfin.ui.components.amount
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -76,21 +80,7 @@ class NewLimit {
         open = false
     }
 
-    val value: Long get() = amount.text.toString().toLongOrNull() ?: 0L
-}
-
-/** Digits only, at most 12 of them. */
-private val digitsOnly = InputTransformation.maxLength(12).then {
-    if (asCharSequence().any { !it.isDigit() }) revertAllChanges()
-}
-
-/** Shows "1500000" as "1 500 000" without changing what is stored. */
-private val groupedDigits = OutputTransformation {
-    var i = length - 3
-    while (i > 0) {
-        insert(i, " ")
-        i -= 3
-    }
+    val value: Long get() = amount.amount()
 }
 
 /**
@@ -116,12 +106,8 @@ fun NewLimitSheet(draft: NewLimit, limits: List<Limit>, onAdd: (Limit) -> Unit) 
 
     BottomSheet(open = draft.open, onDismiss = draft::close) {
         Column(Modifier.padding(horizontal = 16.dp).navigationBarsPadding().imePadding().padding(bottom = 24.dp)) {
-            Text(
-                "Новый лимит",
-                style = cupText(20, 800, lineHeight = 28, letterSpacingPx = -0.3f),
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
-            Label("Категория")
+            SheetTitle("Новый лимит")
+            SheetLabel("Категория")
             Column(
                 Modifier.padding(top = 8.dp).heightIn(max = 260.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -133,28 +119,8 @@ fun NewLimitSheet(draft: NewLimit, limits: List<Limit>, onAdd: (Limit) -> Unit) 
                     }
                 }
             }
-            Label("Лимит на месяц")
-            Row(
-                Modifier
-                    .padding(top = 8.dp)
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(CupFinColors.Tonal)
-                    .padding(horizontal = 18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                TextInput(
-                    draft.amount, "0", "Лимит на месяц", cupText(22, 800, tabular = true),
-                    Modifier.weight(1f).focusRequester(focus),
-                    inputTransformation = digitsOnly,
-                    outputTransformation = groupedDigits,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                    onKeyboardAction = { add() },
-                )
-                Text(currencySign, style = cupText(16, 700), color = CupFinColors.TextSecondary)
-            }
+            SheetLabel("Лимит на месяц")
+            AmountField(draft.amount, "Лимит на месяц", ::add, Modifier.padding(top = 8.dp), Modifier.focusRequester(focus))
             PillButton(
                 "Добавить", ::add,
                 Modifier.padding(top = 22.dp).fillMaxWidth().alpha(if (ready) 1f else 0.35f),
@@ -162,16 +128,6 @@ fun NewLimitSheet(draft: NewLimit, limits: List<Limit>, onAdd: (Limit) -> Unit) 
             )
         }
     }
-}
-
-@Composable
-private fun Label(text: String) {
-    Text(
-        text.uppercase(),
-        style = cupText(13, 800, letterSpacingPx = 0.4f),
-        color = CupFinColors.TextSecondary,
-        modifier = Modifier.padding(top = 16.dp).padding(horizontal = 4.dp),
-    )
 }
 
 /** 76 dp tile: the category's icon over its name; the chosen one black with a white icon. */

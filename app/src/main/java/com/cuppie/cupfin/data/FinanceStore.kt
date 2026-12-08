@@ -1,5 +1,7 @@
 package com.cuppie.cupfin.data
 
+import com.cuppie.cupfin.domain.merge
+import com.cuppie.cupfin.domain.withoutAccount
 import com.cuppie.cupfin.data.db.LimitEntity
 import com.cuppie.cupfin.BuildConfig
 import com.cuppie.cupfin.data.db.FinanceDao
@@ -243,6 +245,52 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
     fun deleteTemplate(id: Long) {
         _templates.update { list -> list.filterNot { it.id == id } }
         write { dao.deleteTemplate(id) }
+    }
+
+    /**
+     * HANDOFF §10a: id 0 adds an account at the end. [Account.main] on makes it the main one; off on the
+     * current main hands the role to the first other account.
+     */
+    fun saveAccount(a: Account) {
+        val old = _accounts.value
+        val acc = if (a.id == 0L) a.copy(id = (old.maxOfOrNull { it.id } ?: 0L) + 1) else a
+        var list = if (old.any { it.id == acc.id }) old.map { if (it.id == acc.id) acc else it } else old + acc
+        list = when {
+            acc.main -> list.map { if (it.id != acc.id && it.main) it.copy(main = false) else it }
+            list.none { it.main } -> {
+                val heir = (list.firstOrNull { it.id != acc.id } ?: acc).id
+                list.map { if (it.id == heir) it.copy(main = true) else it }
+            }
+            else -> list
+        }
+        _accounts.value = list
+        write { dao.upsertAccounts(list.map { it.toEntity() }) }
+    }
+
+    /** Перенести и удалить (HANDOFF §10a). */
+    fun mergeAccount(source: Account, target: Account) {
+        val m = merge(source, target, _accounts.value, transactionsNow, _transfers.value)
+        val moved = m.transactionIds.toHashSet()
+        val changed = m.transfers.associateBy { it.id }
+        _transactions.update { l -> l?.map { if (it.id in moved) it.copy(accountId = target.id) else it } }
+        _transfers.update { l -> l.filterNot { it.id in m.droppedTransfers }.map { changed[it.id] ?: it } }
+        _subscriptions.update { l -> l.map { if (it.accountId == source.id) it.copy(accountId = target.id) else it } }
+        _templates.update { l -> l.map { if (it.accountId == source.id) it.copy(accountId = target.id) else it } }
+        _accounts.value = m.accounts
+        write { dao.mergeAccount(source.id, target.id, m.accounts.map { it.toEntity() }) }
+    }
+
+    /** Удалить навсегда (HANDOFF §10a). */
+    fun deleteAccountForever(source: Account) {
+        val list = withoutAccount(source, _accounts.value)
+        val main = (list.firstOrNull { it.main } ?: list.first()).id
+        val ids = list.map { it.id }.toHashSet()
+        _transactions.update { l -> l?.filterNot { it.accountId == source.id } }
+        _transfers.update { l -> l.filter { it.from in ids || it.to in ids } }
+        _subscriptions.update { l -> l.map { if (it.accountId == source.id) it.copy(accountId = main) else it } }
+        _templates.update { l -> l.map { if (it.accountId == source.id) it.copy(accountId = main) else it } }
+        _accounts.value = list
+        write { dao.deleteAccountForever(source.id, main, list.map { it.toEntity() }) }
     }
 
     fun addTransfer(t: Transfer) {

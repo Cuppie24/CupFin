@@ -1,5 +1,10 @@
 package com.cuppie.cupfin.ui.subscriptions
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.cuppie.cupfin.ui.layer.PageTitle
+import com.cuppie.cupfin.ui.components.RoundIconButton
+import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.domain.currencySign
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.animateFloatAsState
@@ -58,17 +63,22 @@ import java.time.LocalDate
  * Tapping a row opens it in the form, which grows out of that row.
  */
 @Composable
-fun SubscriptionsScreen(vm: AppViewModel, list: LazyListState) {
+fun SubscriptionsScreen(vm: AppViewModel, onBack: () -> Unit) {
     val subs by vm.store.subscriptions.collectAsStateWithLifecycle()
+    val accounts by vm.store.accounts.collectAsStateWithLifecycle()
     val summary = remember(subs) { subscriptionsSummary(subs, vm.today) }
     // Row bounds for the container transform; plain map, never read during composition.
     val rects = remember { HashMap<Long, Rect>() }
+    var plus by remember { mutableStateOf<Rect?>(null) }
 
-    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pagePadding()) {
-        // This page has no period, so its title sits where the shared header shows the period pill.
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = pagePadding()) {
         item(key = "header") {
-            Box(Modifier.height(48.dp).padding(horizontal = 4.dp), contentAlignment = Alignment.CenterStart) {
-                Text("Подписки", style = cupText(28, 800, letterSpacingPx = -0.6f))
+            PageTitle("Подписки", "Назад к настройкам", onBack) {
+                // HANDOFF §11.1: adding is occasional, so a small "+" in the title row; the form grows from it.
+                RoundIconButton(
+                    Glyphs.Plus, "Новая подписка", { vm.form.showSubscription(null, plus) },
+                    Modifier.onGloballyPositioned { plus = it.boundsInRoot() },
+                )
             }
         }
         item(key = "summary") { SummaryCard(summary, vm.today) }
@@ -86,6 +96,7 @@ fun SubscriptionsScreen(vm: AppViewModel, list: LazyListState) {
         itemsIndexed(subs, key = { _, s -> s.id }) { i, s ->
             SubscriptionRow(
                 s, vm.today,
+                account = if (accounts.size > 1) vm.store.accountOf(s.accountId)?.name else null,
                 first = i == 0,
                 last = i == subs.lastIndex,
                 onEdit = { vm.form.showSubscription(s, rects[s.id]) },
@@ -140,6 +151,7 @@ private fun SummaryCard(s: SubscriptionsSummary, today: LocalDate) {
 private fun SubscriptionRow(
     s: Subscription,
     today: LocalDate,
+    account: String?,
     first: Boolean,
     last: Boolean,
     onEdit: () -> Unit,
@@ -175,7 +187,8 @@ private fun SubscriptionRow(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(s.name, style = cupText(16, 700), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    groupDigits(s.amount) + " · " + if (s.active) "след. ${shortDate(nextCharge(s.dayOfMonth, today))}" else "на паузе",
+                    groupDigits(s.amount) + " · " + (if (s.active) "след. ${shortDate(nextCharge(s.dayOfMonth, today))}" else "на паузе") +
+                        (account?.let { " · $it" } ?: ""),
                     style = cupText(13, 600, tabular = true),
                     color = CupFinColors.TextSecondary,
                     maxLines = 1,

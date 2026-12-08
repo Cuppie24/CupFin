@@ -1,5 +1,8 @@
 package com.cuppie.cupfin.ui.shell
 
+import com.cuppie.cupfin.ui.accounts.AccountsScreen
+import com.cuppie.cupfin.ui.accounts.AccountSheet
+import com.cuppie.cupfin.ui.accounts.AccountDraft
 import com.cuppie.cupfin.ui.settings.NewLimit
 import com.cuppie.cupfin.ui.settings.NewLimitSheet
 import com.cuppie.cupfin.domain.plural
@@ -134,9 +137,13 @@ fun AppShell(vm: AppViewModel) {
     var settingsCover by remember { mutableStateOf(false) }
     var limitsCover by remember { mutableStateOf(false) }
     var categoriesCover by remember { mutableStateOf(false) }
-    val tabsCovered by remember { derivedStateOf { formMotion.covers || settingsCover || limitsCover || categoriesCover } }
+    var subsCover by remember { mutableStateOf(false) }
+    val tabsCovered by remember { derivedStateOf { formMotion.covers || settingsCover || limitsCover || categoriesCover || subsCover } }
 
     var categoriesOpen by rememberSaveable { mutableStateOf(false) }
+    var subsOpen by rememberSaveable { mutableStateOf(false) }
+    val subsMotion = remember { PageMotion() }
+    val accountDraft = remember { AccountDraft() }
     val settingsMotion = remember { PageMotion() }
     val limitsMotion = remember { PageMotion() }
     val categoriesMotion = remember { PageMotion() }
@@ -170,14 +177,24 @@ fun AppShell(vm: AppViewModel) {
                     Tab.History -> HistoryScreen(vm, list, onOpenFilter = {
                         filter.show(vm.historyDir.value, vm.historyCategories.value)
                     })
-                    Tab.Subscriptions -> SubscriptionsScreen(vm, list)
+                    Tab.Accounts -> AccountsScreen(
+                        vm, list,
+                        onOpen = { a ->
+                            if (a == null) {
+                                accountDraft.showNew()
+                            } else {
+                                accountDraft.showEdit(a, vm.balances.value[a.id] ?: a.start, vm.store.accounts.value.size)
+                            }
+                        },
+                        onTransfer = {},
+                    )
                 }
             }
         }
 
         SharedHeader(
             periodLabel = periodLabel(period, vm.today),
-            showPeriod = tab != Tab.Subscriptions,
+            showPeriod = tab != Tab.Accounts,
             periodOpen = periodOpen,
             gearHidden = { settingsMotion.slide.value > 0.003f },
             onPeriodClick = {
@@ -201,10 +218,16 @@ fun AppShell(vm: AppViewModel) {
             open = settingsOpen,
             onClose = { settingsOpen = false },
             motion = settingsMotion,
-            swipeEnabled = !limitsOpen && !categoriesOpen && !choice.open && !vm.confirmWipe,
+            swipeEnabled = !limitsOpen && !subsOpen && !categoriesOpen && !choice.open && !vm.confirmWipe,
             onCovering = { settingsCover = it },
         ) {
-            SettingsScreen(vm, settingsList, onLimits = { limitsOpen = true }, onCategories = { categoriesOpen = true }, onChoice = choice::show)
+            SettingsScreen(
+                vm, settingsList,
+                onLimits = { limitsOpen = true },
+                onSubscriptions = { subsOpen = true },
+                onCategories = { categoriesOpen = true },
+                onChoice = choice::show,
+            )
         }
         if (settingsShown) {
             GearMorph(
@@ -225,6 +248,16 @@ fun AppShell(vm: AppViewModel) {
             LimitsScreen(vm, onBack = { limitsOpen = false }, onNew = {
                 newLimit.show(Categories.expense.filter { c -> vm.store.limits.value.none { it.categoryId == c.id } })
             })
+        }
+        // HANDOFF §11.1: Подписки is a settings page; its form opens over it.
+        SlidePage(
+            open = subsOpen,
+            onClose = { subsOpen = false },
+            motion = subsMotion,
+            swipeEnabled = !formActive,
+            onCovering = { subsCover = it },
+        ) {
+            SubscriptionsScreen(vm, onBack = { subsOpen = false })
         }
         val limitList by vm.store.limits.collectAsStateWithLifecycle()
         NewLimitSheet(newLimit, limitList, onAdd = {
@@ -317,6 +350,7 @@ fun AppShell(vm: AppViewModel) {
                 filter.close()
                 settingsOpen = false
                 limitsOpen = false
+                subsOpen = false
                 categoriesOpen = false
                 vm.selectTab(it)
             },
@@ -329,7 +363,7 @@ fun AppShell(vm: AppViewModel) {
         AddButton(
             motion = formMotion,
             label = when {
-                !form.open -> if (tab == Tab.Subscriptions) "Добавить подписку" else "Добавить расход"
+                !form.open -> "Добавить операцию"
                 form.dateOpen -> "Закрыть календарь"
                 form.sheetOpen -> "Закрыть список категорий"
                 else -> "Закрыть"
@@ -340,12 +374,16 @@ fun AppShell(vm: AppViewModel) {
                 } else {
                     periodOpen = false
                     filter.close()
-                    if (tab == Tab.Subscriptions) form.showSubscription(null, null) else form.showTransaction()
+                    // HANDOFF §6: "+" always adds a transaction.
+                    form.showTransaction()
                 }
             },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .then(barDrop)
+                // Over a settings page the bar is gone, but the form's X stays in place and fades with the form.
+                .graphicsLayer {
+                    if (!formActive) translationY = with(density) { 140.dp.toPx() } * settingsMotion.slide.value.coerceAtLeast(0f)
+                }
                 .navigationBarsPadding()
                 .padding(end = 16.dp, bottom = 24.dp)
                 // Above the form while it is up; otherwise under the overlays' scrim.
@@ -353,7 +391,9 @@ fun AppShell(vm: AppViewModel) {
             // Over the details sheet the X belongs to the form: it fades with the form, so dropping under
             // the sheet when the form is gone changes nothing on screen.
             alpha = {
-                if (formActive) {
+                if (formActive && settingsMotion.slide.value > 0.003f) {
+                    formMotion.fade.value.coerceIn(0f, 1f)
+                } else if (formActive) {
                     // HANDOFF §5.2: hidden while "Все категории" is up; it fades as the sheet rises.
                     (1f - detailsMotion.progress * (1f - formMotion.fade.value.coerceIn(0f, 1f))) * (1f - form.sheetMotion.progress)
                 } else {
@@ -383,6 +423,25 @@ fun AppShell(vm: AppViewModel) {
             )
         }
 
+        AccountSheet(
+            accountDraft,
+            onSave = {
+                accountDraft.close()
+                vm.store.saveAccount(it)
+            },
+            onDelete = {},
+        )
+        ConfirmDialog(
+            open = accountDraft.confirmFix,
+            title = "Исправить баланс?",
+            pane = "Исправление баланса",
+            message = "Лучше добавить пропущенные операции. Исправляйте, только если не помните, куда ушли деньги.",
+            confirm = "Исправить",
+            confirmColor = CupFinColors.Accent,
+            onCancel = { accountDraft.confirmFix = false },
+            onConfirm = accountDraft::startFix,
+            modifier = Modifier.zIndex(4f),
+        )
         val filterIds by vm.historyCategoryIds.collectAsStateWithLifecycle()
         HistoryFilterSheet(filter, filterIds, onApply = {
             vm.applyHistoryFilter(filter.dir, filter.cats)

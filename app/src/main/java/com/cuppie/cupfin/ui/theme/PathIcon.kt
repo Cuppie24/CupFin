@@ -71,4 +71,8 @@ object Glyphs {
     const val Backspace = "M9 6h11v12H9l-5-6zM13 10l4 4M17 10l-4 4"
     const val Clock = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"
     const val Lock = "M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM12 15v2"
+    const val Wallet = "M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"
+    const val Transfer = "M7 7h12l-3-3M17 17H5l3 3"
+    const val Pencil = "M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"
+    const val Warning = "M12 3l10 18H2zM12 10v5M12 18h.01"
 }
