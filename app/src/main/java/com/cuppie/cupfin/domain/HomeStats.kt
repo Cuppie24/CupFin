@@ -14,8 +14,8 @@ data class HomeStats(
     val total: Long,
     /** The period's income. */
     val income: Long,
-    /** Expenses per limit slot, in [Categories.ringSlots] order (Без категории has no limit). */
-    val slots: List<Long>,
+    /** Expenses per category id, for the monthly limits (HANDOFF §12: a limit counts exactly its category). */
+    val spentBy: Map<String, Long>,
     /** Amount per ring place, 0…15 (see [Categories.RING_PLACES]). */
     val ring: List<Long>,
     /** Newest transaction of either direction in the period. */
@@ -41,7 +41,7 @@ fun homeStats(transactions: List<Transaction>, period: Period, today: LocalDate)
     // Rolling weeks may start in the previous month: bars count by their own dates, not the period's.
     val barsFrom = buckets.firstOrNull()?.range?.start ?: range.start
     val barsTo = buckets.lastOrNull()?.range?.endExclusive ?: range.endExclusive
-    val slots = LongArray(Categories.ringSlots.size)
+    val spentBy = HashMap<String, Long>()
     val ring = LongArray(2 * Categories.RING_PLACES)
     val placeOf = Categories.ringPlacer()
     var income = 0L
@@ -58,7 +58,7 @@ fun homeStats(transactions: List<Transaction>, period: Period, today: LocalDate)
         if (t.direction != Direction.Out) continue
         if (inPeriod) {
             total += t.amount
-            if (t.categoryId != Categories.NONE_OUT) slots[Categories.ringSlotOf(t.categoryId)] += t.amount
+            spentBy[t.categoryId] = (spentBy[t.categoryId] ?: 0L) + t.amount
         }
         if (t.date >= barsFrom && t.date < barsTo) {
             val b = buckets.indexOfFirst { t.date in it.range }
@@ -70,7 +70,7 @@ fun homeStats(transactions: List<Transaction>, period: Period, today: LocalDate)
     return HomeStats(
         total = total,
         income = income,
-        slots = slots.toList(),
+        spentBy = spentBy,
         ring = ring.toList(),
         last = last,
         barsTitle = title,

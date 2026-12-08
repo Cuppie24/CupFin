@@ -1,5 +1,7 @@
 package com.cuppie.cupfin.data.db
 
+import androidx.room.migration.Migration
+import androidx.sqlite.execSQL
 import android.content.Context
 import androidx.room.AutoMigration
 import androidx.room.ColumnInfo
@@ -64,11 +66,12 @@ data class SubscriptionEntity(
     val lostName: String?,
 )
 
-/** Monthly limit of one ring segment ([com.cuppie.cupfin.data.Categories.ringSlots] index). */
-@Entity(tableName = "limits")
+/** One monthly limit (HANDOFF §12); [position] keeps the order they were added in. */
+@Entity(tableName = "budget_limits")
 data class LimitEntity(
-    @PrimaryKey val slot: Int,
+    @PrimaryKey val categoryId: String,
     val value: Long,
+    val position: Int,
 )
 
 /** One category of the catalogue; [position] orders each direction's list. */
@@ -173,8 +176,8 @@ abstract class FinanceDao {
     @Query("SELECT * FROM subscriptions ORDER BY id")
     abstract fun subscriptions(): Flow<List<SubscriptionEntity>>
 
-    @Query("SELECT value FROM limits ORDER BY slot")
-    abstract fun limits(): Flow<List<Long>>
+    @Query("SELECT * FROM budget_limits ORDER BY position")
+    abstract fun limits(): Flow<List<LimitEntity>>
 
     @Query("SELECT * FROM categories ORDER BY direction DESC, position")
     abstract fun categories(): Flow<List<CategoryEntity>>
@@ -228,11 +231,19 @@ abstract class FinanceDao {
     abstract suspend fun deleteTemplate(id: Long)
 
     /** Steps a limit in SQL, so quick repeated taps never read a stale value. */
-    @Query("UPDATE limits SET value = MAX(:min, value + :delta) WHERE slot = :slot")
-    abstract suspend fun stepLimit(slot: Int, delta: Long, min: Long)
+    @Query("UPDATE budget_limits SET value = MAX(:min, value + :delta) WHERE categoryId = :id")
+    abstract suspend fun stepLimit(id: String, delta: Long, min: Long)
 
-    @Query("SELECT COUNT(*) FROM limits")
-    abstract suspend fun limitCount(): Int
+    /** A new limit goes to the end of the list. */
+    @Query("INSERT OR REPLACE INTO budget_limits (categoryId, value, position) VALUES (:id, :value, (SELECT COALESCE(MAX(position), -1) + 1 FROM budget_limits))")
+    abstract suspend fun addLimit(id: String, value: Long)
+
+    @Query("DELETE FROM budget_limits WHERE categoryId = :id")
+    abstract suspend fun deleteLimit(id: String)
+
+    /** Accounts are never empty once the app has started, so none means a first launch. */
+    @Query("SELECT COUNT(*) FROM accounts")
+    abstract suspend fun accountCount(): Int
 
     @Query("SELECT COUNT(*) FROM categories")
     abstract suspend fun categoryCount(): Int
@@ -251,11 +262,12 @@ abstract class FinanceDao {
 
     /**
      * HANDOFF §12b: the category goes; its operations and subscriptions move to "Без категории" and keep
-     * its id and name. [positions] is the catalogue without it.
+     * its id and name. Its monthly limit goes with it. [positions] is the catalogue without it.
      */
     @Transaction
     open suspend fun deleteCategory(id: String, name: String, noneTx: String, noneSub: String, positions: List<CategoryEntity>) {
         deleteCategoryRow(id)
+        deleteLimit(id)
         orphanTransactions(id, noneTx, name)
         orphanSubscriptions(id, noneSub, name)
         upsertCategories(positions)
@@ -296,14 +308,14 @@ abstract class FinanceDao {
     /** First launch: default limits and one cash account, or (debug builds) the whole demo data set. */
     @Transaction
     open suspend fun seed(
-        limits: List<Long>,
+        limits: List<LimitEntity>,
         accounts: List<AccountEntity>,
         transactions: List<TransactionEntity>,
         subscriptions: List<SubscriptionEntity>,
         transfers: List<TransferEntity>,
         templates: List<TemplateEntity>,
     ) {
-        insertLimits(limits.mapIndexed { i, v -> LimitEntity(i, v) })
+        insertLimits(limits)
         upsertAccounts(accounts.ifEmpty { listOf(cashAccount) })
         insertTransactions(transactions)
         insertSubscriptions(subscriptions)
@@ -317,7 +329,7 @@ abstract class FinanceDao {
     @Query("DELETE FROM subscriptions")
     protected abstract suspend fun clearSubscriptions()
 
-    @Query("DELETE FROM limits")
+    @Query("DELETE FROM budget_limits")
     protected abstract suspend fun clearLimits()
 
     @Query("DELETE FROM categories")
@@ -340,7 +352,7 @@ abstract class FinanceDao {
      * cash account remains.
      */
     @Transaction
-    open suspend fun wipe(limits: List<Long>, categories: List<CategoryEntity>) {
+    open suspend fun wipe(limits: List<LimitEntity>, categories: List<CategoryEntity>) {
         clearTransactions()
         clearSubscriptions()
         clearTransfers()
@@ -349,7 +361,7 @@ abstract class FinanceDao {
         clearLimits()
         clearCategories()
         clearQuickTiles()
-        insertLimits(limits.mapIndexed { i, v -> LimitEntity(i, v) })
+        insertLimits(limits)
         upsertCategories(categories)
         upsertAccounts(listOf(cashAccount))
     }
@@ -370,14 +382,35 @@ class V3Migration : AutoMigrationSpec {
     }
 }
 
+/**
+ * v4: limits belong to categories instead of the seven ring places (HANDOFF §12). The existing seven
+ * keep their values and order; a ring category deleted before this drops its limit, as a deletion does now.
+ */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `budget_limits` (`categoryId` TEXT NOT NULL, `value` INTEGER NOT NULL, " +
+                "`position` INTEGER NOT NULL, PRIMARY KEY(`categoryId`))",
+        )
+        connection.execSQL(
+            "INSERT OR IGNORE INTO budget_limits (categoryId, value, position) " +
+                "SELECT m.id, l.value, l.slot FROM limits l " +
+                "JOIN (SELECT 0 AS s, 'food' AS id UNION ALL SELECT 1, 'taxi' UNION ALL SELECT 2, 'cafe' UNION ALL " +
+                "SELECT 3, 'home' UNION ALL SELECT 4, 'net' UNION ALL SELECT 5, 'other' UNION ALL SELECT 6, 'fun') m ON m.s = l.slot " +
+                "WHERE m.id IN (SELECT id FROM categories)",
+        )
+        connection.execSQL("DROP TABLE limits")
+    }
+}
+
 @Database(
     entities = [
         TransactionEntity::class, SubscriptionEntity::class, LimitEntity::class, CategoryEntity::class, QuickTilesEntity::class,
         AccountEntity::class, TransferEntity::class, TemplateEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
-    // v2: transaction comments, editable categories, quick tiles. v3: see V3Migration.
+    // v2: transaction comments, editable categories, quick tiles. v3: see V3Migration. v4: MIGRATION_3_4.
     autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3, spec = V3Migration::class)],
 )
 abstract class CupFinDatabase : RoomDatabase() {
@@ -385,6 +418,6 @@ abstract class CupFinDatabase : RoomDatabase() {
 
     companion object {
         fun create(context: Context): CupFinDatabase =
-            Room.databaseBuilder(context, CupFinDatabase::class.java, "cupfin.db").build()
+            Room.databaseBuilder(context, CupFinDatabase::class.java, "cupfin.db").addMigrations(MIGRATION_3_4).build()
     }
 }

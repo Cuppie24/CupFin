@@ -116,9 +116,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** This month's spending per ring slot, for Месячные лимиты (HANDOFF §12). */
-    val monthSlots: StateFlow<List<Long>?> = store.transactions
-        .map { monthSpending(it, today).slots }
+    /** This month's spending per category, for Месячные лимиты (HANDOFF §12). */
+    val monthSpent: StateFlow<Map<String, Long>?> = store.transactions
+        .map { monthSpending(it, today).spentBy }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -131,9 +131,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         (_period.value as? Period.Week)?.let { _period.value = Period.Week(WeekStart.of(it.start)) }
     }
 
-    /** Steps a slot's limit by [delta], never below [LIMIT_STEP]. */
-    fun changeLimit(slot: Int, delta: Long) {
-        store.stepLimit(slot, delta, LIMIT_STEP)
+    /** Steps a limit by [delta], never below [LIMIT_STEP]. */
+    fun changeLimit(categoryId: String, delta: Long) {
+        store.stepLimit(categoryId, delta, LIMIT_STEP)
+    }
+
+    /** "Удалить лимит «…»?" (HANDOFF §12): the category whose limit would go. */
+    var confirmLimitDelete by mutableStateOf<String?>(null)
+
+    fun deleteLimit() {
+        val id = confirmLimitDelete ?: return
+        confirmLimitDelete = null
+        store.deleteLimit(id)
     }
 
     val form = AddFormState(today, store::setQuick)

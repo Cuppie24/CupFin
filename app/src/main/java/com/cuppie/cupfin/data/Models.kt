@@ -91,3 +91,6 @@ data class QuickTiles(val pins: List<String>, val lastId: String?, val lastOn: B
         fun default(dir: Direction) = if (dir == Direction.Out) defaultOut else defaultIn
     }
 }
+
+/** HANDOFF §12, Месячные лимиты: a monthly limit on one expense category, counting exactly its expenses. */
+data class Limit(val categoryId: String, val amount: Long)

@@ -24,7 +24,7 @@ fun HomeScreen(vm: AppViewModel, list: LazyListState) {
 
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pagePadding()) {
         item(key = "header") { Spacer(Modifier.height(48.dp)) }
-        item(key = "total") { TotalBlock(s, monthlyBudget = Categories.liveLimitSlots.sumOf { limits[it] }) }
+        item(key = "total") { TotalBlock(s, monthlyBudget = limits.sumOf { it.amount }) }
         item(key = "ring") {
             Spacer(Modifier.height(20.dp))
             CategoryCard(s.ring, vm.ringDir, { vm.ringDir = it }, replayKey = period.toString(), onOpen = vm::openRingSlotInHistory)

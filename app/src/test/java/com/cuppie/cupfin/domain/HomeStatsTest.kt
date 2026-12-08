@@ -26,8 +26,8 @@ class HomeStatsTest {
     @Test fun incomeIsNotSpending() {
         val s = homeStats(list, Period.Month(YearMonth.of(2026, 12)), today)
         assertEquals(449_000, s.total)
-        assertEquals(124_000, s.slots[0]) // Продукты
-        assertEquals(325_000, s.slots[5]) // Другое = Здоровье + Коммуналка
+        assertEquals(124_000L, s.spentBy["food"])
+        assertEquals(95_000L, s.spentBy["health"]) // a limit counts exactly its category
         assertEquals("t", s.last?.comment)
     }
 
@@ -43,7 +43,6 @@ class HomeStatsTest {
         assertEquals(124_000, r[0])
         assertEquals(325_000, r[5])
         assertEquals(10_000, r[7]) // Без категории, expenses
-        assertEquals(325_000, s.slots[5]) // and no limit counts it
         assertEquals(9_000_000, r[8]) // Зарплата, first income category
         assertEquals(300_000, r[14])
         assertEquals(5_000, r[15])

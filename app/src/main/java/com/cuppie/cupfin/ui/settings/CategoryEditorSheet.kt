@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.settings
 
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import com.cuppie.cupfin.ui.components.CircleButton
@@ -105,7 +106,7 @@ class CategoryEditor {
 @Composable
 fun CategoryEditorSheet(editor: CategoryEditor, onSave: (Category) -> Unit, onDelete: (String) -> Unit) {
     BottomSheet(open = editor.open, onDismiss = editor::close) {
-        Column(Modifier.padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 24.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp).navigationBarsPadding().imePadding().padding(bottom = 24.dp)) {
             Row(Modifier.heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     if (editor.id == null) "Новая категория" else "Изменить категорию",

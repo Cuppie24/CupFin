@@ -1,5 +1,7 @@
 package com.cuppie.cupfin.ui.shell
 
+import com.cuppie.cupfin.ui.settings.NewLimit
+import com.cuppie.cupfin.ui.settings.NewLimitSheet
 import com.cuppie.cupfin.domain.plural
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.ui.settings.SettingsChoice
@@ -141,6 +143,7 @@ fun AppShell(vm: AppViewModel) {
     val settingsList = rememberLazyListState()
     val editor = remember { CategoryEditor() }
     val choice = remember { SettingsChoice() }
+    val newLimit = remember { NewLimit() }
     val reveal = LocalThemeReveal.current
     val systemDark = isSystemInDarkTheme()
     val settingsShown by remember { derivedStateOf { settingsMotion.slide.value > 0.003f } }
@@ -212,9 +215,31 @@ fun AppShell(vm: AppViewModel) {
                 modifier = Modifier.statusBarsPadding(),
             )
         }
-        SlidePage(open = limitsOpen, onClose = { limitsOpen = false }, motion = limitsMotion, onCovering = { limitsCover = it }) {
-            LimitsScreen(vm, onBack = { limitsOpen = false })
+        SlidePage(
+            open = limitsOpen,
+            onClose = { limitsOpen = false },
+            motion = limitsMotion,
+            swipeEnabled = !newLimit.open && vm.confirmLimitDelete == null,
+            onCovering = { limitsCover = it },
+        ) {
+            LimitsScreen(vm, onBack = { limitsOpen = false }, onNew = {
+                newLimit.show(Categories.expense.filter { c -> vm.store.limits.value.none { it.categoryId == c.id } })
+            })
         }
+        val limitList by vm.store.limits.collectAsStateWithLifecycle()
+        NewLimitSheet(newLimit, limitList, onAdd = {
+            vm.store.addLimit(it)
+            newLimit.close()
+        })
+        ConfirmDialog(
+            open = vm.confirmLimitDelete != null,
+            title = "Удалить лимит «${vm.confirmLimitDelete?.let { Categories[it].name }.orEmpty()}»?",
+            pane = "Удаление лимита",
+            message = "Расходы по категории останутся, просто без лимита. Общий бюджет месяца уменьшится.",
+            onCancel = { vm.confirmLimitDelete = null },
+            onConfirm = vm::deleteLimit,
+            modifier = Modifier.zIndex(4f),
+        )
         SlidePage(
             open = categoriesOpen,
             onClose = { categoriesOpen = false },

@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.components
 
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,6 +43,7 @@ fun TextInput(
     inputTransformation: InputTransformation? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onKeyboardAction: KeyboardActionHandler? = null,
+    outputTransformation: OutputTransformation? = null,
 ) {
     val pill = container != Color.Transparent
     BasicTextField(
@@ -50,6 +52,7 @@ fun TextInput(
         textStyle = style.copy(color = CupFinColors.Accent),
         lineLimits = TextFieldLineLimits.SingleLine,
         inputTransformation = inputTransformation,
+        outputTransformation = outputTransformation,
         keyboardOptions = keyboardOptions,
         onKeyboardAction = onKeyboardAction,
         cursorBrush = SolidColor(CupFinColors.Accent),

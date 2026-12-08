@@ -109,19 +109,19 @@ object Categories {
     }
 
     /**
-     * HANDOFF §8.3: the seven expense categories with a monthly limit, in limit order. Every other
-     * expense category is summed into "other" (index [OTHER_SLOT]) on the ring.
+     * HANDOFF §8.3: the seven expense categories with their own ring place. Every other expense
+     * category is summed into "other" (index [OTHER_SLOT]) on the ring.
      */
     val ringSlots: List<String> = listOf("food", "taxi", "cafe", "home", "net", "other", "fun")
     const val OTHER_SLOT = 5
 
-    /** HANDOFF §13: monthly limit per ring segment on a fresh install, total 6 000 000. */
-    val defaultLimits: List<Long> = listOf(2_000_000, 700_000, 800_000, 600_000, 350_000, 1_150_000, 400_000)
+    /** HANDOFF §13: the limits of a fresh install and of Удалить все данные, total 6 000 000. */
+    val defaultLimits: List<Limit> = listOf(
+        Limit("food", 2_000_000), Limit("taxi", 700_000), Limit("cafe", 800_000), Limit("home", 600_000),
+        Limit("net", 350_000), Limit("other", 1_150_000), Limit("fun", 400_000),
+    )
 
     fun ringSlotOf(categoryId: String): Int = ringSlots.indexOf(categoryId).let { if (it < 0) OTHER_SLOT else it }
-
-    /** Limit slots whose category still exists; a deleted ring category's limit stops counting (§12b). */
-    val liveLimitSlots: List<Int> get() = ringSlots.indices.filter { exists(ringSlots[it]) }
 
     /**
      * HANDOFF §8.3, the ring's eight places per direction, numbered 0…15: expenses 0…7 (the seven ring

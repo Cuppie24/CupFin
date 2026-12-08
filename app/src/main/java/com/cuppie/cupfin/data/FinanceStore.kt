@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.data
 
+import com.cuppie.cupfin.data.db.LimitEntity
 import com.cuppie.cupfin.BuildConfig
 import com.cuppie.cupfin.data.db.FinanceDao
 import com.cuppie.cupfin.data.db.toEntity
@@ -39,9 +40,9 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
     private val _subscriptions = MutableStateFlow<List<Subscription>>(emptyList())
     val subscriptions: StateFlow<List<Subscription>> = _subscriptions.asStateFlow()
 
-    /** Monthly limit per ring segment, in [Categories.ringSlots] order. */
+    /** Monthly limits in the order they were added (HANDOFF §12); the monthly budget is their sum. */
     private val _limits = MutableStateFlow(Categories.defaultLimits)
-    val limits: StateFlow<List<Long>> = _limits.asStateFlow()
+    val limits: StateFlow<List<Limit>> = _limits.asStateFlow()
 
     private val _quick = MutableStateFlow(mapOf(Direction.Out to QuickTiles.defaultOut, Direction.In to QuickTiles.defaultIn))
     val quick: StateFlow<Map<Direction, QuickTiles>> = _quick.asStateFlow()
@@ -61,11 +62,11 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
 
     init {
         scope.launch {
-            if (dao.limitCount() == 0) {
+            if (dao.accountCount() == 0) {
                 if (BuildConfig.DEMO_DATA) {
                     val demo = SampleData.build(today, now)
                     dao.seed(
-                        Categories.defaultLimits,
+                        limitEntities(Categories.defaultLimits),
                         demo.accounts.map { it.toEntity() },
                         demo.transactions.map { it.toEntity() },
                         demo.subscriptions.map { it.toEntity() },
@@ -73,7 +74,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
                         demo.templates.map { it.toEntity() },
                     )
                 } else {
-                    dao.seed(Categories.defaultLimits, emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
+                    dao.seed(limitEntities(Categories.defaultLimits), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
                 }
             }
             // Fresh installs and databases from before categories were editable.
@@ -82,7 +83,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
             Categories.replace(dao.categories().first().map { it.toModel() })
             _accounts.value = dao.accounts().first().map { it.toModel() }
             _subscriptions.value = dao.subscriptions().first().map { it.toModel() }
-            _limits.value = dao.limits().first()
+            _limits.value = dao.limits().first().map { Limit(it.categoryId, it.value) }
             applyQuick(dao.quickTiles().first().map { Direction.valueOf(it.direction) to it.toModel() })
             _transfers.value = dao.transfers().first().map { it.toModel() }
             _templates.value = dao.templates().first().map { it.toModel() }
@@ -90,7 +91,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
 
             launch { dao.transactions().collect { list -> _transactions.value = list.map { it.toModel() } } }
             launch { dao.subscriptions().collect { list -> _subscriptions.value = list.map { it.toModel() } } }
-            launch { dao.limits().collect { _limits.value = it } }
+            launch { dao.limits().collect { list -> _limits.value = list.map { Limit(it.categoryId, it.value) } } }
             launch { dao.categories().collect { list -> Categories.replace(list.map { it.toModel() }) } }
             launch { dao.quickTiles().collect { list -> applyQuick(list.map { Direction.valueOf(it.direction) to it.toModel() }) } }
             launch { dao.accounts().collect { list -> _accounts.value = list.map { it.toModel() } } }
@@ -133,7 +134,21 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
     }
 
     /** Steps a limit by [delta], never below [min]; done in SQL so quick taps all count. */
-    fun stepLimit(slot: Int, delta: Long, min: Long) = write { dao.stepLimit(slot, delta, min) }
+    fun stepLimit(categoryId: String, delta: Long, min: Long) {
+        _limits.update { list -> list.map { if (it.categoryId == categoryId) it.copy(amount = maxOf(min, it.amount + delta)) else it } }
+        write { dao.stepLimit(categoryId, delta, min) }
+    }
+
+    /** A new limit, at the end of the list (HANDOFF §12). */
+    fun addLimit(l: Limit) {
+        _limits.update { list -> list.filterNot { it.categoryId == l.categoryId } + l }
+        write { dao.addLimit(l.categoryId, l.amount) }
+    }
+
+    fun deleteLimit(categoryId: String) {
+        _limits.update { list -> list.filterNot { it.categoryId == categoryId } }
+        write { dao.deleteLimit(categoryId) }
+    }
 
     /** Id 0 adds a new subscription; any other id replaces that one. */
     fun upsertSubscription(s: Subscription) {
@@ -175,6 +190,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
         fun Subscription.orphan() = if (categoryId == c.id) copy(categoryId = none, lostId = c.id, lostName = c.name) else this
         _transactions.update { l -> l?.map { it.orphan() } }
         _subscriptions.update { l -> l.map { it.orphan() } }
+        _limits.update { l -> l.filterNot { it.categoryId == c.id } }
         _quick.value[c.direction]?.let { q ->
             setQuick(c.direction, q.copy(pins = q.pins - c.id, lastId = q.lastId.takeIf { it != c.id }))
         }
@@ -252,8 +268,10 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
         _accounts.value = listOf(Account(1, CASH_NAME, "cash", 0, true))
         _limits.value = Categories.defaultLimits
         _quick.value = mapOf(Direction.Out to QuickTiles.defaultOut, Direction.In to QuickTiles.defaultIn)
-        write { dao.wipe(Categories.defaultLimits, positions(Categories.defaults)) }
+        write { dao.wipe(limitEntities(Categories.defaultLimits), positions(Categories.defaults)) }
     }
+
+    private fun limitEntities(list: List<Limit>) = list.mapIndexed { i, l -> LimitEntity(l.categoryId, l.amount, i) }
 
     private fun positions(list: List<Category>) =
         Direction.entries.flatMap { d -> list.filter { it.direction == d }.mapIndexed { i, c -> c.toEntity(i) } }

@@ -1,5 +1,11 @@
 package com.cuppie.cupfin.ui.settings
 
+import com.cuppie.cupfin.ui.components.CircleButton
+import com.cuppie.cupfin.ui.components.RoundIconButton
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import com.cuppie.cupfin.domain.currencySign
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -61,18 +67,26 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
- * Месячные лимиты (HANDOFF §12): total, then one row per ring category with this month's spending
- * against its limit. A tap opens that row's −/+ editor (one at a time); steps of 50 000.
+ * Месячные лимиты (HANDOFF §12): "+" adds a limit for an expense category that has none; the total,
+ * then one row per limit with this month's spending in exactly that category. A tap opens that row's
+ * editor (one at a time): delete on the left, −/+ in steps of 50 000.
  */
 @Composable
-fun LimitsScreen(vm: AppViewModel, onBack: () -> Unit) {
+fun LimitsScreen(vm: AppViewModel, onBack: () -> Unit, onNew: () -> Unit) {
     val limits by vm.store.limits.collectAsStateWithLifecycle()
-    val spent by vm.monthSlots.collectAsStateWithLifecycle()
-    var expanded by rememberSaveable { mutableIntStateOf(-1) }
+    val spent by vm.monthSpent.collectAsStateWithLifecycle()
+    var expanded by rememberSaveable { mutableStateOf<String?>(null) }
     val monthName = Ru.monthNominative[vm.today.monthValue - 1].lowercase()
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = pagePadding()) {
-        item { PageTitle("Месячные лимиты", "Назад к настройкам", onBack) }
+        item {
+            PageTitle("Месячные лимиты", "Назад к настройкам", onBack) {
+                // Hidden once every expense category has a limit.
+                if (Categories.expense.any { c -> limits.none { it.categoryId == c.id } }) {
+                    RoundIconButton(Glyphs.Plus, "Новый лимит", onNew)
+                }
+            }
+        }
         item {
             Column(
                 Modifier
@@ -83,10 +97,21 @@ fun LimitsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text("Всего в месяц", style = cupText(14, 600), color = CupFinColors.OnAccent.copy(alpha = 0.7f))
-                Text("${groupDigits(Categories.liveLimitSlots.sumOf { limits[it] })} $currencySign", style = cupText(26, 800, letterSpacingPx = -0.5f, tabular = true), color = CupFinColors.OnAccent)
+                Text("${groupDigits(limits.sumOf { it.amount })} $currencySign", style = cupText(26, 800, letterSpacingPx = -0.5f, tabular = true), color = CupFinColors.OnAccent)
             }
         }
-        item {
+        if (limits.isEmpty()) {
+            item {
+                Text(
+                    "Лимитов пока нет. Нажмите «+» вверху, чтобы добавить первый.",
+                    style = cupText(15, 600),
+                    color = CupFinColors.TextSecondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 28.dp),
+                )
+            }
+        }
+        if (limits.isNotEmpty()) item {
             Column(
                 Modifier
                     .padding(top = 12.dp)
@@ -95,19 +120,21 @@ fun LimitsScreen(vm: AppViewModel, onBack: () -> Unit) {
                     .background(CupFinColors.Card)
                     .padding(vertical = 6.dp),
             ) {
-                // A deleted ring category's limit stops counting (HANDOFF §12b).
-                Categories.liveLimitSlots.forEach { i ->
-                    val id = Categories.ringSlots[i]
-                    LimitRow(
-                        name = Categories[id].name,
-                        icon = Categories[id].icon,
-                        color = Categories[id].tint,
-                        spent = spent?.getOrNull(i) ?: 0L,
-                        limit = limits[i],
-                        open = expanded == i,
-                        onClick = { expanded = if (expanded == i) -1 else i },
-                        onChange = { vm.changeLimit(i, it) },
-                    )
+                limits.forEach { l ->
+                    val c = Categories[l.categoryId]
+                    key(l.categoryId) {
+                        LimitRow(
+                            name = c.name,
+                            icon = c.icon,
+                            color = c.tint,
+                            spent = spent?.get(l.categoryId) ?: 0L,
+                            limit = l.amount,
+                            open = expanded == l.categoryId,
+                            onClick = { expanded = if (expanded == l.categoryId) null else l.categoryId },
+                            onChange = { vm.changeLimit(l.categoryId, it) },
+                            onDelete = { vm.confirmLimitDelete = l.categoryId },
+                        )
+                    }
                 }
             }
         }
@@ -132,6 +159,7 @@ private fun LimitRow(
     open: Boolean,
     onClick: () -> Unit,
     onChange: (Long) -> Unit,
+    onDelete: () -> Unit,
 ) {
     val over = spent > limit
     val percent = if (limit > 0) (spent * 100 / limit) else 0L
@@ -200,21 +228,22 @@ private fun LimitRow(
                     }
                     .graphicsLayer { alpha = fade.value.coerceIn(0f, 1f) },
             ) {
-                LimitEditor(limit, onChange)
+                LimitEditor(name, limit, onChange, onDelete)
             }
         }
     }
 }
 
 @Composable
-private fun LimitEditor(limit: Long, onChange: (Long) -> Unit) {
+private fun LimitEditor(name: String, limit: Long, onChange: (Long) -> Unit, onDelete: () -> Unit) {
     val canLower = limit > LIMIT_STEP
     Row(
         Modifier.fillMaxWidth().height(64.dp).padding(start = 18.dp, end = 18.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("Лимит на месяц", style = cupText(14, 700), color = CupFinColors.TextSecondary, modifier = Modifier.weight(1f), maxLines = 1)
+        CircleButton(Glyphs.Trash, "Удалить лимит: $name", onDelete, Modifier.offset(x = (-10).dp), tint = CupFinColors.Destructive)
+        Spacer(Modifier.weight(1f))
         StepButton(
             glyph = Glyphs.Minus,
             label = "Уменьшить лимит",

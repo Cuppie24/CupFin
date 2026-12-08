@@ -63,7 +63,10 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
         // The header's gear turns into this page's back button, so the title only leaves room for it.
         item { PageTitle("Настройки", "Назад", null) }
         item { Section("Бюджет") }
-        item { NavRow("Месячные лимиты", Categories.liveLimitSlots.let { s -> "${s.size} ${plural(s.size, "категория", "категории", "категорий")} · всего ${groupDigits(s.sumOf { limits[it] })}" }, onLimits) }
+        item {
+            val n = limits.size
+            NavRow("Месячные лимиты", if (n == 0) "Пока нет" else "$n ${plural(n, "лимит", "лимита", "лимитов")} · всего ${groupDigits(limits.sumOf { it.amount })}", onLimits)
+        }
         item {
             NavRow(
                 "Категории",
