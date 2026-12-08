@@ -1,6 +1,5 @@
 package com.cuppie.cupfin.domain
 
-import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.data.Transaction
 import java.time.LocalDate
@@ -14,10 +13,10 @@ data class HomeStats(
     val total: Long,
     /** The period's income. */
     val income: Long,
-    /** Expenses per category id, for the monthly limits (HANDOFF §12: a limit counts exactly its category). */
+    /** Expenses per category id: the ring's Расходы side and the monthly limits (HANDOFF §12: a limit counts exactly its category). */
     val spentBy: Map<String, Long>,
-    /** Amount per ring place, 0…15 (see [Categories.RING_PLACES]). */
-    val ring: List<Long>,
+    /** Income per category id (the ring's Доходы side). */
+    val incomeBy: Map<String, Long>,
     /** Newest transaction of either direction in the period. */
     val last: Transaction?,
     val barsTitle: String,
@@ -42,8 +41,7 @@ fun homeStats(transactions: List<Transaction>, period: Period, today: LocalDate)
     val barsFrom = buckets.firstOrNull()?.range?.start ?: range.start
     val barsTo = buckets.lastOrNull()?.range?.endExclusive ?: range.endExclusive
     val spentBy = HashMap<String, Long>()
-    val ring = LongArray(2 * Categories.RING_PLACES)
-    val placeOf = Categories.ringPlacer()
+    val incomeBy = HashMap<String, Long>()
     var income = 0L
     val perBucket = LongArray(buckets.size)
     var total = 0L
@@ -52,8 +50,10 @@ fun homeStats(transactions: List<Transaction>, period: Period, today: LocalDate)
         val inPeriod = t.date in range
         if (inPeriod) {
             if (last == null) last = t
-            ring[placeOf(t)] += t.amount
-            if (t.direction == Direction.In) income += t.amount
+            if (t.direction == Direction.In) {
+                income += t.amount
+                incomeBy[t.categoryId] = (incomeBy[t.categoryId] ?: 0L) + t.amount
+            }
         }
         if (t.direction != Direction.Out) continue
         if (inPeriod) {
@@ -71,7 +71,7 @@ fun homeStats(transactions: List<Transaction>, period: Period, today: LocalDate)
         total = total,
         income = income,
         spentBy = spentBy,
-        ring = ring.toList(),
+        incomeBy = incomeBy,
         last = last,
         barsTitle = title,
         buckets = buckets,

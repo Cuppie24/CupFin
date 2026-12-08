@@ -63,6 +63,7 @@ object Categories {
         val expense = all.filter { it.direction == Direction.Out }
         val income = all.filter { it.direction == Direction.In }
         val byId = all.associateBy { it.id }
+        val rank = all.withIndex().associate { (i, c) -> c.id to i }
     }
 
     private var catalog by mutableStateOf(Catalog(defaults))
@@ -109,11 +110,10 @@ object Categories {
     }
 
     /**
-     * HANDOFF §8.3: the seven expense categories with their own ring place. Every other expense
-     * category is summed into "other" (index [OTHER_SLOT]) on the ring.
+     * The seven expense categories of a fresh install that have a default monthly limit (HANDOFF §13).
+     * A new category relinked to one of them after it was deleted gets its id back, and with it the limit.
      */
-    val ringSlots: List<String> = listOf("food", "taxi", "cafe", "home", "net", "other", "fun")
-    const val OTHER_SLOT = 5
+    val coreIds: List<String> = listOf("food", "taxi", "cafe", "home", "net", "other", "fun")
 
     /** HANDOFF §13: the limits of a fresh install and of Удалить все данные, total 6 000 000. */
     val defaultLimits: List<Limit> = listOf(
@@ -121,51 +121,8 @@ object Categories {
         Limit("net", 350_000), Limit("other", 1_150_000), Limit("fun", 400_000),
     )
 
-    fun ringSlotOf(categoryId: String): Int = ringSlots.indexOf(categoryId).let { if (it < 0) OTHER_SLOT else it }
-
-    /**
-     * HANDOFF §8.3, the ring's eight places per direction, numbered 0…15: expenses 0…7 (the seven ring
-     * categories, then Без категории), income 8…15 (the first six income categories in list order,
-     * "Другие доходы" for the rest, then Без категории). Both directions share one numbering so the
-     * ring can flow from one to the other with every colour staying on its category.
-     */
-    const val RING_PLACES = 8
-
-    private val firstIncome: List<Category> get() = income.take(6)
-
-    /** Maps an operation to its ring place; made once per computation so the catalogue is read once. */
-    fun ringPlacer(): (Transaction) -> Int {
-        val incomeIndex = firstIncome.withIndex().associate { (i, c) -> c.id to i }
-        val slotIndex = ringSlots.withIndex().associate { (i, id) -> id to i }
-        return { t ->
-            if (t.direction == Direction.Out) {
-                if (t.categoryId == NONE_OUT) RING_PLACES - 1 else slotIndex[t.categoryId] ?: OTHER_SLOT
-            } else {
-                RING_PLACES + (incomeIndex[t.categoryId] ?: if (t.categoryId == NONE_IN) 7 else 6)
-            }
-        }
-    }
-
-    /** What a ring place shows: its name, icon and colour. */
-    fun ringCategory(place: Int): Category = when {
-        place < RING_PLACES -> if (place == RING_PLACES - 1) noneOut else this[ringSlots[place]]
-        place == 2 * RING_PLACES - 1 -> noneIn
-        place == 2 * RING_PLACES - 2 -> {
-            val used = firstIncome.map { it.color }.toSet()
-            Category("other_income", "Другие доходы", OTHER_ICON, Direction.In, palette.firstOrNull { it !in used } ?: palette.first())
-        }
-        else -> firstIncome.getOrNull(place - RING_PLACES) ?: noneIn
-    }
-
-    /** The category ids a ring place stands for, among [used] (for История's filter). */
-    fun ringIds(place: Int, used: Collection<String>): Set<String> = when {
-        place == RING_PLACES - 1 -> setOf(NONE_OUT)
-        place == Categories.OTHER_SLOT -> used.filter { id -> expense.any { it.id == id } && ringSlotOf(id) == OTHER_SLOT }.toSet()
-        place < RING_PLACES -> setOf(ringSlots[place])
-        place == 2 * RING_PLACES - 1 -> setOf(NONE_IN)
-        place == 2 * RING_PLACES - 2 -> used.filter { id -> income.any { it.id == id } && firstIncome.none { it.id == id } }.toSet()
-        else -> setOfNotNull(firstIncome.getOrNull(place - RING_PLACES)?.id)
-    }
+    /** Catalogue order of [id]; Без категории and unknown ids go last. */
+    fun rank(id: String): Int = catalog.rank[id] ?: Int.MAX_VALUE
 
     const val NAME_MAX = 14
 }

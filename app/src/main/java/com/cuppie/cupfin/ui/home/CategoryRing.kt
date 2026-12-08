@@ -3,10 +3,12 @@ package com.cuppie.cupfin.ui.home
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -27,8 +29,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import com.cuppie.cupfin.ui.components.ringColor
-import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.domain.headline
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.PathIcons
@@ -71,12 +71,15 @@ private const val LABEL_MIN_DEG = 14f
 private const val BODY_MIN_DEG = 9f
 private const val BODY_FULL_DEG = 15f
 
+/** One ring segment: a category, or several small ones together (HANDOFF §8.3). */
+data class RingItem(val key: String, val amount: Long, val color: Color, val icon: String)
+
 /** [share] follows the animation; [target] is the final share, which decides whether a badge or label fits. */
 private class Seg(val slot: Int, val start: Float, val end: Float, val share: Float, val target: Float)
 
 /**
- * Thick ring of one direction's eight ring places ([base] 0 = expenses, 8 = income, see
- * [Categories.ringCategory]). Each segment ends in a rounded cap that overlaps the start of
+ * Thick ring of one direction's categories, [items] largest first (the small ones grouped, see
+ * [com.cuppie.cupfin.domain.ringParts]). Each segment ends in a rounded cap that overlaps the start of
  * the next one, with a thin white rim on the overlapping side only and a white badge with the
  * category icon. The geometry took the prototype five attempts; it is kept exactly: a body runs from
  * (start − DG) to (end − DG), so its cap ends exactly at its end angle, and the closing joint at the top
@@ -87,16 +90,20 @@ private class Seg(val slot: Int, val start: Float, val end: Float, val share: Fl
  */
 @Composable
 fun CategoryRing(
-    slots: List<Long>,
+    items: List<RingItem>,
     total: Long,
     replayKey: String,
+    description: String,
     modifier: Modifier = Modifier,
-    base: Int = 0,
 ) {
     // Replay the reveal on first show and on a period change, not on a tab switch.
     var shownKey by rememberSaveable { mutableStateOf<String?>(null) }
     val replay = shownKey != replayKey
-    val values = remember { List(slots.size) { i -> Animatable(if (replay) 0f else slots[i].toFloat()) } }
+    // One value per category ever shown here, so a category that leaves springs to 0 while the others
+    // grow into its place. A new one starts at 0 and springs in (or snaps, under a replayed sweep).
+    val values = remember { HashMap<String, Animatable<Float, AnimationVector1D>>() }
+    val firstShow = values.isEmpty() && !replay
+    for (it in items) values.getOrPut(it.key) { Animatable(if (firstShow) it.amount.toFloat() else 0f) }
     val sweep = remember { Animatable(if (replay) 0f else 1f) }
     val center = remember { Animatable(if (replay) 0f else total.toFloat()) }
 
@@ -115,10 +122,12 @@ fun CategoryRing(
     // ring. Springing them too let the old period's categories (not drawn, but still in the sum) shrink
     // under the sweep: a single category then crept in slowly and shot round at the end.
     val replaying = replay
-    LaunchedEffect(slots, total) {
+    LaunchedEffect(items, total) {
+        val targets = items.associate { it.key to it.amount.toFloat() }
         coroutineScope {
-            slots.forEachIndexed { i, v ->
-                launch { if (replaying) values[i].snapTo(v.toFloat()) else values[i].animateTo(v.toFloat(), valueSpec) }
+            for ((key, a) in values.entries.toList()) {
+                val v = targets[key] ?: 0f
+                launch { if (replaying) a.snapTo(v) else a.animateTo(v, valueSpec) }
             }
             launch { center.animateTo(total.toFloat(), countSpec) }
         }
@@ -128,34 +137,34 @@ fun CategoryRing(
     val pctStyle = cupText(13, 700, lineHeight = 18, tabular = true).copy(color = CupFinColors.TextSecondary)
     val totalStyle = cupText(26, 800, lineHeight = 30, letterSpacingPx = -0.8f, tabular = true).copy(color = CupFinColors.Accent)
     val unitStyle = cupText(12, 700).copy(color = CupFinColors.TextSecondary)
-    val icons = List(slots.size) { rememberVectorPainter(PathIcons.vector(Categories.ringCategory(base + it).icon, 2.5f)) }
-    val colors = List(slots.size) { ringColor(base + it) }
+    val icons = items.map { key(it.key) { rememberVectorPainter(PathIcons.vector(it.icon, 2.5f)) } }
+    val colors = items.map { it.color }
 
-    // Largest first, clockwise from the top, like the legend. Sorted by the final values, so the
-    // order holds for the whole animation: sorting by the animated values swapped two arcs (and their
-    // colours) the moment one grew past the other.
-    val order = remember(slots) { slots.indices.sortedWith(compareByDescending<Int> { slots[it] }.thenBy { it }) }
-
+    // Largest first, clockwise from the top, like the legend; [items] come in their final order, so the
+    // order holds for the whole animation (sorting by the animated values swapped two arcs, and their
+    // colours, the moment one grew past the other).
     fun segments(): List<Seg> {
-        val v = values.map { it.value.coerceAtLeast(0f) }
-        val sum = v.sum().takeIf { it > 0f } ?: 1f
+        var sum = 0f
+        for (a in values.values) sum += a.value.coerceAtLeast(0f)
+        if (sum <= 0f) sum = 1f
         val sw = sweep.value.coerceIn(0f, 1f)
-        val targetSum = slots.sum().toFloat().takeIf { it > 0f } ?: 1f
+        val targetSum = items.sumOf { it.amount }.toFloat().takeIf { it > 0f } ?: 1f
         var ang = -90f
-        return order.mapNotNull { i ->
-            val x = v[i]
+        // A category that left the period draws nothing while its value springs to 0; it sits after
+        // the others, so its shrinking share is a closing gap at the top.
+        return items.mapIndexed { i, item ->
+            val x = values[item.key]?.value?.coerceAtLeast(0f) ?: 0f
             val st = ang
             val en = ang + x / sum * 360f * sw
             ang = en
-            // A category with nothing in the period draws nothing, even while its value springs to 0.
-            if (slots[i] <= 0L) null else Seg(i, st, en, x / sum, slots[i] / targetSum)
+            Seg(i, st, en, x / sum, item.amount / targetSum)
         }
     }
 
     Canvas(
         modifier
             .size(BOX.dp)
-            .semantics { contentDescription = if (base == 0) "Доли категорий в расходах" else "Доли категорий в доходах" },
+            .semantics { contentDescription = description },
     ) {
         val k = size.width / BOX
         val segs = segments()

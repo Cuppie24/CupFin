@@ -402,13 +402,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Главная's Расходы / Доходы switch over the ring (HANDOFF §8.3); kept while the app runs. */
     var ringDir by mutableStateOf(Direction.Out)
 
-    /**
-     * A tap on a legend row opens История filtered to that ring place, keeping the period. "Другое"
-     * and "Другие доходы" select every category folded into them that occurs in the history.
-     */
-    fun openRingSlotInHistory(place: Int) {
-        val used = store.transactionsNow.mapTo(HashSet()) { it.categoryId }
-        _historyCategories.value = Categories.ringIds(place, used)
+    /** A tap on a legend row opens История filtered to that category, keeping the period (HANDOFF §8.3). */
+    fun openCategoryInHistory(id: String) {
+        _historyCategories.value = setOf(id)
         _historyDir.value = DirFilter.All
         historyQuery.clearText()
         selectTab(Tab.History)

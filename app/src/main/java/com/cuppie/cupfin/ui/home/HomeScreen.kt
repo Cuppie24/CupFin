@@ -31,7 +31,7 @@ fun HomeScreen(vm: AppViewModel, list: LazyListState) {
         }
         item(key = "ring") {
             Spacer(Modifier.height(20.dp))
-            CategoryCard(s.ring, vm.ringDir, { vm.ringDir = it }, replayKey = period.toString(), onOpen = vm::openRingSlotInHistory)
+            CategoryCard(s.spentBy, s.incomeBy, vm.ringDir, { vm.ringDir = it }, replayKey = period.toString(), onOpen = vm::openCategoryInHistory)
         }
         if (s.buckets.isNotEmpty()) {
             item(key = "bars") {

@@ -26,7 +26,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.cuppie.cupfin.ui.components.ringColor
+import com.cuppie.cupfin.ui.components.tint
+import com.cuppie.cupfin.domain.REST_KEY
+import com.cuppie.cupfin.domain.categoryShares
+import com.cuppie.cupfin.domain.ringParts
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.ui.theme.CupFinColors
@@ -37,13 +42,23 @@ import kotlin.math.roundToInt
 
 /**
  * The ring card (HANDOFF §8.3): a Расходы / Доходы switch, the ring of that direction and its
- * single-column legend. [ring] holds all sixteen places; [dir] picks the eight shown.
+ * single-column legend. The ring has a segment per category, except that several small ones share
+ * the grey "Остальное"; the legend lists every category, the grouped ones with the grey dot.
  */
 @Composable
-fun CategoryCard(ring: List<Long>, dir: Direction, onDir: (Direction) -> Unit, replayKey: String, onOpen: (Int) -> Unit) {
-    val base = if (dir == Direction.Out) 0 else Categories.RING_PLACES
-    val slots = ring.subList(base, base + Categories.RING_PLACES)
-    val total = slots.sum()
+fun CategoryCard(
+    spent: Map<String, Long>,
+    income: Map<String, Long>,
+    dir: Direction,
+    onDir: (Direction) -> Unit,
+    replayKey: String,
+    onOpen: (String) -> Unit,
+) {
+    val amounts = if (dir == Direction.Out) spent else income
+    val catalog = Categories.all // the names, icons and colours below follow catalogue edits
+    val shares = remember(amounts, catalog) { categoryShares(amounts, Categories::rank) }
+    val parts = remember(shares) { ringParts(shares) }
+    val total = shares.sumOf { it.second }
     Column(
         Modifier
             .fillMaxWidth()
@@ -63,22 +78,36 @@ fun CategoryCard(ring: List<Long>, dir: Direction, onDir: (Direction) -> Unit, r
             )
             return@Column
         }
+        val items = remember(parts, catalog) {
+            parts.map { p ->
+                if (p.key == REST_KEY) RingItem(REST_KEY, p.amount, REST_COLOR, REST_ICON)
+                else Categories[p.key].let { RingItem(p.key, p.amount, it.tint, it.icon) }
+            }
+        }
+        val grouped = parts.lastOrNull()?.takeIf { it.key == REST_KEY }?.ids.orEmpty().toSet()
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             // A new direction draws the ring in again, like a new period.
-            CategoryRing(slots, total, "$replayKey/$dir", base = base)
+            CategoryRing(
+                items, total, "$replayKey/$dir",
+                description = if (dir == Direction.Out) "Доли категорий в расходах" else "Доли категорий в доходах",
+            )
         }
         Column {
-            // Largest first, in the ring's order.
-            slots.indices.filter { slots[it] > 0 }.sortedWith(compareByDescending<Int> { slots[it] }.thenBy { it }).forEach { i ->
-                val place = base + i
-                LegendRow(Categories.ringCategory(place).name, slots[i], (slots[i] * 100.0 / total).roundToInt(), place) { onOpen(place) }
+            // Every category, largest first, in the ring's order.
+            shares.forEach { (id, amount) ->
+                val c = Categories[id]
+                LegendRow(c.name, amount, (amount * 100.0 / total).roundToInt(), if (id in grouped) REST_COLOR else c.tint) { onOpen(id) }
             }
         }
     }
 }
 
+/** The segment of several small categories: a neutral grey, apart from Без категории's darker one. */
+private val REST_COLOR = Color(0xFFB4B5C0)
+private const val REST_ICON = "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"
+
 @Composable
-private fun LegendRow(name: String, amount: Long, percent: Int, place: Int, onClick: () -> Unit) {
+private fun LegendRow(name: String, amount: Long, percent: Int, dot: Color, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -89,7 +118,7 @@ private fun LegendRow(name: String, amount: Long, percent: Int, place: Int, onCl
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.size(12.dp).clip(CircleShape).background(ringColor(place)))
+        Box(Modifier.size(12.dp).clip(CircleShape).background(dot))
         Text(name, style = cupText(14, 700), modifier = Modifier.weight(1f))
         Text(groupDigits(amount), style = cupText(14, 700, tabular = true), color = CupFinColors.TextSecondary, maxLines = 1)
         // HANDOFF §8.3: the share, right-aligned in a fixed column so the percents line up.

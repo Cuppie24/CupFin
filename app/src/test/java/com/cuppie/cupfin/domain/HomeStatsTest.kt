@@ -31,21 +31,15 @@ class HomeStatsTest {
         assertEquals("t", s.last?.comment)
     }
 
-    @Test fun ringPlacesCoverBothDirections() {
+    @Test fun amountsPerCategoryForBothDirections() {
         val extra = listOf(
             tx(3, Categories.NONE_OUT, 10_000),
-            tx(2, "debt_in", 300_000, Direction.In), // seventh income category: Другие доходы
+            tx(2, "debt_in", 300_000, Direction.In),
             tx(2, Categories.NONE_IN, 5_000, Direction.In),
         )
         val s = homeStats(list + extra, Period.Month(YearMonth.of(2026, 12)), today)
-        val r = s.ring
-        assertEquals(16, r.size)
-        assertEquals(124_000, r[0])
-        assertEquals(325_000, r[5])
-        assertEquals(10_000, r[7]) // Без категории, expenses
-        assertEquals(9_000_000, r[8]) // Зарплата, first income category
-        assertEquals(300_000, r[14])
-        assertEquals(5_000, r[15])
+        assertEquals(mapOf("food" to 124_000L, "health" to 95_000L, "util" to 230_000L, Categories.NONE_OUT to 10_000L), s.spentBy)
+        assertEquals(mapOf("salary" to 9_000_000L, "debt_in" to 300_000L, Categories.NONE_IN to 5_000L), s.incomeBy)
         assertEquals(9_305_000, s.income)
         assertEquals(459_000, s.total)
     }

@@ -244,11 +244,11 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
 
     /**
      * Привязать (HANDOFF §12b): saves the new category and moves to it what [match] found. If the
-     * deleted category was a ring category, the new one gets its id back, and with it the ring place
-     * and the monthly limit.
+     * deleted category was one of [Categories.coreIds], the new one gets its id back, and with it
+     * its monthly limit.
      */
     fun saveCategoryRelinked(c: Category, match: LostMatch) {
-        val ringId = match.lostIds.firstOrNull { it in Categories.ringSlots && !Categories.exists(it) }
+        val ringId = match.lostIds.firstOrNull { it in Categories.coreIds && !Categories.exists(it) }
         val cat = if (ringId != null) c.copy(id = ringId) else c
         val list = withCategory(cat)
         val none = Categories.none(c.direction).id
