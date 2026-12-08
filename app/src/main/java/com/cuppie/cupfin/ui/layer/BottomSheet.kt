@@ -124,7 +124,8 @@ fun Modifier.sheetDrag(motion: SheetMotion, enabled: Boolean, onDismiss: () -> U
  * on it closes it; the back gesture shrinks it a little and closes it on release.
  *
  * [modifier] goes on the full-screen container (zIndex and the like), [sheetModifier] on the sheet.
- * [keepComposed] keeps a heavy sheet composed off screen while closed, so opening it composes nothing.
+ * [keepComposed] keeps a heavy sheet composed off screen while closed, so opening it composes nothing. With
+ * [dragEnabled] off the sheet ignores swipes (a list open on it, a button being held).
  */
 @Composable
 fun BottomSheet(
@@ -135,6 +136,7 @@ fun BottomSheet(
     motion: SheetMotion = remember { SheetMotion() },
     scrimAlpha: Float = 0.4f,
     keepComposed: Boolean = false,
+    dragEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val density = LocalDensity.current
@@ -172,7 +174,7 @@ fun BottomSheet(
                 }
                 .background(CupFinColors.Card, SheetShape)
                 .consumeTaps()
-                .sheetDrag(motion, open, onDismiss),
+                .sheetDrag(motion, open && dragEnabled, onDismiss),
         ) {
             SheetHandle()
             content()

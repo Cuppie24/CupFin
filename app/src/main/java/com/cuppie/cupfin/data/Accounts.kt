@@ -18,3 +18,6 @@ object AccountIcons {
 
 /** Fresh install and Удалить все данные: one cash account, the main one (HANDOFF §12c). */
 const val CASH_NAME = "Наличные"
+
+/** HANDOFF §10a: what a transfer shows for an account deleted for good. */
+const val DELETED_ACCOUNT = "Удалённый счёт"

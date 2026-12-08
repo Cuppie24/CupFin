@@ -1,5 +1,7 @@
 package com.cuppie.cupfin.ui
 
+import com.cuppie.cupfin.data.DELETED_ACCOUNT
+import com.cuppie.cupfin.data.Transfer
 import com.cuppie.cupfin.domain.accountBalances
 import com.cuppie.cupfin.data.Category
 import com.cuppie.cupfin.data.FinanceStore
@@ -99,9 +101,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** The search field's text; owned here so a ring tap can clear it. */
     val historyQuery = TextFieldState()
 
+    private val operations = combine(store.transactions, store.transfers, store.accounts) { t, tr, a -> Triple(t, tr, a) }
+
     val history: StateFlow<HistoryResult?> = combine(
-        store.transactions, _period, _historyDir, _historyCategories, snapshotFlow { historyQuery.text.toString() },
-    ) { list, p, dir, cats, q -> filterHistory(list, HistoryFilter(p, dir, cats, q), today) }
+        operations, _period, _historyDir, _historyCategories, snapshotFlow { historyQuery.text.toString() },
+    ) { (list, transfers, accounts), p, dir, cats, q ->
+        val names = accounts.associate { it.id to it.name }
+        filterHistory(list, HistoryFilter(p, dir, cats, q), today, transfers) { names[it] ?: DELETED_ACCOUNT }
+    }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -166,6 +173,28 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** The last one shown, kept while the sheet slides away. */
     var detailsShown by mutableStateOf<Transaction?>(null)
         private set
+
+    /** HANDOFF §10a: the transfer whose details sheet is open (it can only be deleted). */
+    var transferOpen by mutableStateOf(false)
+        private set
+    var transferShown by mutableStateOf<Transfer?>(null)
+        private set
+    var confirmTransferDelete by mutableStateOf(false)
+
+    fun openTransfer(t: Transfer) {
+        transferShown = t
+        transferOpen = true
+    }
+
+    fun closeTransfer() {
+        transferOpen = false
+    }
+
+    fun deleteTransfer() {
+        confirmTransferDelete = false
+        transferOpen = false
+        transferShown?.let { store.deleteTransfer(it.id) }
+    }
 
     fun openDetails(t: Transaction) {
         detailsShown = t
@@ -237,6 +266,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val id = detailsId ?: return
         detailsId = null
         store.deleteTransaction(id)
+    }
+
+    /** Перевод (HANDOFF §10a): dated today, now; it moves money between balances and is no expense. */
+    fun addTransfer(from: Long, to: Long, amount: Long) {
+        store.addTransfer(Transfer(0, LocalDate.now(), LocalTime.now().withSecond(0).withNano(0), from, to, amount))
     }
 
     /**

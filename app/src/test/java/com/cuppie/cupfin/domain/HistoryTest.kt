@@ -2,6 +2,7 @@ package com.cuppie.cupfin.domain
 
 import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.data.Transaction
+import com.cuppie.cupfin.data.Transfer
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
@@ -50,5 +51,19 @@ class HistoryTest {
         assertEquals(setOf("taxi", "cafe"), effectiveCategories(DirFilter.Out, picked))
         assertEquals(setOf("salary"), effectiveCategories(DirFilter.In, picked))
         assertEquals(picked, effectiveCategories(DirFilter.All, picked))
+    }
+
+    @Test fun transfersJoinTheListUnlessFiltered() {
+        val move = Transfer(7, LocalDate.of(2026, 12, 4), LocalTime.of(18, 0), from = 1, to = 2, amount = 50_000)
+        val names = mapOf(1L to "Наличные", 2L to "Карта Humo")
+        fun run(f: HistoryFilter) = filterHistory(all, f, today, listOf(move)) { names[it] ?: "" }
+        // Newest first: the 18:00 transfer goes before the noon taxi ride of the same day.
+        assertEquals(listOf(1L, 2L, 7L, 3L), run(filter()).list.map { it.id })
+        assertEquals(-30_000L, run(filter()).dayNet[today.minusDays(1)])
+        // Found by "перевод" or an account name; hidden by a direction or category filter.
+        assertEquals(listOf(7L), run(filter(q = "перев")).list.map { it.id })
+        assertEquals(listOf(7L), run(filter(q = "humo")).list.map { it.id })
+        assertEquals(listOf(1L, 3L), run(filter(DirFilter.Out)).list.map { it.id })
+        assertEquals(listOf(3L), run(filter(cats = setOf("taxi"))).list.map { it.id })
     }
 }

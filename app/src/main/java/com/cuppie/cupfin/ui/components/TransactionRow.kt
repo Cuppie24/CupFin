@@ -1,5 +1,8 @@
 package com.cuppie.cupfin.ui.components
 
+import com.cuppie.cupfin.data.Transfer
+import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.ui.theme.Glyphs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,18 +42,35 @@ fun CategoryTile(icon: String, tileSize: Dp, iconSize: Dp, color: Color = CupFin
 /** HANDOFF §10: income amounts are green, with their "+" sign; expenses stay black. */
 fun amountColor(d: Direction): Color = if (d == Direction.In) CupFinColors.Income else CupFinColors.Accent
 
-/** Icon, category, "time · comment", signed amount: shared by Главная and История. */
+/**
+ * Icon, category, "time · comment", signed amount: shared by Главная and История. With two or more
+ * accounts [account] goes between the time and the comment (HANDOFF §10a).
+ */
 @Composable
-fun TransactionContent(t: Transaction, tileSize: Dp = 40.dp, iconSize: Dp = 20.dp, modifier: Modifier = Modifier) {
+fun TransactionContent(t: Transaction, tileSize: Dp = 40.dp, iconSize: Dp = 20.dp, modifier: Modifier = Modifier, account: String? = null) {
     val cat = Categories[t.categoryId]
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         CategoryTile(cat.icon, tileSize, iconSize, cat.tint)
         Column(Modifier.weight(1f)) {
             // HANDOFF §10: an operation has no name of its own, only its category and comment.
             Text(cat.name, style = cupText(16, 700, lineHeight = 22), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val sub = if (t.comment.isEmpty()) t.time.format(hhmm) else "${t.time.format(hhmm)} · ${t.comment}"
+            val sub = listOfNotNull(t.time.format(hhmm), account, t.comment.takeIf { it.isNotEmpty() }).joinToString(" · ")
             Text(sub, style = cupText(13, 600, lineHeight = 18), color = CupFinColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text(signedAmount(t.amount, t.direction), style = cupText(16, 800, tabular = true), maxLines = 1, color = amountColor(t.direction))
+    }
+}
+
+/** HANDOFF §10a: a transfer's row: two-arrow icon, "Перевод", "time · From → To · comment", amount without a sign. */
+@Composable
+fun TransferContent(t: Transfer, from: String, to: String, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        CategoryTile(Glyphs.Transfer, 40.dp, 20.dp)
+        Column(Modifier.weight(1f)) {
+            Text("Перевод", style = cupText(16, 700, lineHeight = 22), maxLines = 1)
+            val sub = listOfNotNull(t.time.format(hhmm), "$from → $to", t.comment.takeIf { it.isNotEmpty() }).joinToString(" · ")
+            Text(sub, style = cupText(13, 600, lineHeight = 18), color = CupFinColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Text(groupDigits(t.amount), style = cupText(16, 800, tabular = true), maxLines = 1)
     }
 }

@@ -53,6 +53,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuppie.cupfin.data.Transaction
+import com.cuppie.cupfin.data.Transfer
+import com.cuppie.cupfin.data.DELETED_ACCOUNT
+import com.cuppie.cupfin.ui.components.TransferContent
 import com.cuppie.cupfin.domain.DirFilter
 import com.cuppie.cupfin.domain.dayHeader
 import com.cuppie.cupfin.domain.effectiveCategories
@@ -85,6 +88,10 @@ fun HistoryScreen(vm: AppViewModel, list: LazyListState, onOpenFilter: () -> Uni
     val dir by vm.historyDir.collectAsStateWithLifecycle()
     val cats by vm.historyCategories.collectAsStateWithLifecycle()
     val r = result ?: return
+    val accounts by vm.store.accounts.collectAsStateWithLifecycle()
+    val names = remember(accounts) { accounts.associate { it.id to it.name } }
+    val many = accounts.size > 1
+    val mainId = accounts.firstOrNull { it.main }?.id ?: 0L
     // A new filter starts over at 40 rows; returning to the tab keeps what was shown.
     var limit by rememberSaveable(r.filter) { mutableIntStateOf(PAGE) }
     val n = minOf(limit, r.list.size)
@@ -105,7 +112,14 @@ fun HistoryScreen(vm: AppViewModel, list: LazyListState, onOpenFilter: () -> Uni
                     DayHeader(dayHeader(t.date, vm.today), netLabel(r.dayNet[t.date] ?: 0L))
                 }
             }
-            item(key = t.id, contentType = "row") { HistoryRow(t, first, last) { vm.openDetails(t) } }
+            when (t) {
+                is Transaction -> item(key = "t${t.id}", contentType = "row") {
+                    HistoryRow(t, first, last, if (many) names[t.accountId] ?: names[mainId] else null) { vm.openDetails(t) }
+                }
+                is Transfer -> item(key = "x${t.id}", contentType = "row") {
+                    TransferRow(t, names[t.from] ?: DELETED_ACCOUNT, names[t.to] ?: DELETED_ACCOUNT, first, last) { vm.openTransfer(t) }
+                }
+            }
         }
 
         if (r.list.size > n) {
@@ -257,17 +271,25 @@ private fun DayHeader(label: String, net: String) {
 
 /** 64 dp white row; a day's rows form one card with 28 dp outer corners. */
 @Composable
-private fun HistoryRow(t: Transaction, first: Boolean, last: Boolean, onClick: () -> Unit) {
+private fun HistoryRow(t: Transaction, first: Boolean, last: Boolean, account: String?, onClick: () -> Unit) {
+    TransactionContent(t, modifier = rowModifier(first, last, onClick), account = account)
+}
+
+/** A transfer in the same day card: icon, "Перевод", From → To, amount without a sign (HANDOFF §16). */
+@Composable
+private fun TransferRow(t: Transfer, from: String, to: String, first: Boolean, last: Boolean, onClick: () -> Unit) {
+    TransferContent(t, from, to, rowModifier(first, last, onClick))
+}
+
+private fun rowModifier(first: Boolean, last: Boolean, onClick: () -> Unit): Modifier {
     val top = if (first) 28.dp else 0.dp
     val bottom = if (last) 28.dp else 0.dp
-    TransactionContent(
-        t,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(64.dp)
-            .background(CupFinColors.Card, RoundedCornerShape(top, top, bottom, bottom))
-            .clip(RoundedCornerShape(top, top, bottom, bottom))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp),
-    )
+    val shape = RoundedCornerShape(top, top, bottom, bottom)
+    return Modifier
+        .fillMaxWidth()
+        .height(64.dp)
+        .background(CupFinColors.Card, shape)
+        .clip(shape)
+        .clickable(onClick = onClick)
+        .padding(horizontal = 18.dp)
 }

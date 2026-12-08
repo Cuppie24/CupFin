@@ -3,6 +3,13 @@ package com.cuppie.cupfin.data
 import java.time.LocalDate
 import java.time.LocalTime
 
+/** An entry of История: an expense or income ([Transaction]), or a [Transfer]. */
+sealed interface Operation {
+    val id: Long
+    val date: LocalDate
+    val time: LocalTime
+}
+
 /**
  * One expense or income. Every screen is derived from the list of these (HANDOFF §13). [amount] is
  * always positive. [accountId] 0 or an account that no longer exists counts as the main account.
@@ -10,9 +17,9 @@ import java.time.LocalTime
  * new category of that name can take it back (HANDOFF §12a).
  */
 data class Transaction(
-    val id: Long,
-    val date: LocalDate,
-    val time: LocalTime,
+    override val id: Long,
+    override val date: LocalDate,
+    override val time: LocalTime,
     val categoryId: String,
     val amount: Long,
     val direction: Direction,
@@ -21,7 +28,7 @@ data class Transaction(
     val accountId: Long = 0,
     val lostId: String? = null,
     val lostName: String? = null,
-)
+) : Operation
 
 const val COMMENT_MAX = 80
 
@@ -48,14 +55,14 @@ data class Account(val id: Long, val name: String, val icon: String, val start: 
 
 /** Money moved between two accounts; not an expense or an income anywhere in the statistics. */
 data class Transfer(
-    val id: Long,
-    val date: LocalDate,
-    val time: LocalTime,
+    override val id: Long,
+    override val date: LocalDate,
+    override val time: LocalTime,
     val from: Long,
     val to: Long,
     val amount: Long,
     val comment: String = "",
-)
+) : Operation
 
 /**
  * HANDOFF §11a, Шаблоны: a ready-made operation. [amount] 0 = no amount; [used] grows each time the

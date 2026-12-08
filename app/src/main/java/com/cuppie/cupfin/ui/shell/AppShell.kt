@@ -1,5 +1,12 @@
 package com.cuppie.cupfin.ui.shell
 
+import com.cuppie.cupfin.ui.accounts.AccountDelete
+import com.cuppie.cupfin.ui.accounts.DeleteAccountSheet
+import com.cuppie.cupfin.ui.accounts.TransferDraft
+import com.cuppie.cupfin.ui.accounts.TransferSheet
+import com.cuppie.cupfin.ui.accounts.operationsText
+import com.cuppie.cupfin.domain.operationCount
+import kotlinx.coroutines.delay
 import com.cuppie.cupfin.ui.accounts.AccountsScreen
 import com.cuppie.cupfin.ui.accounts.AccountSheet
 import com.cuppie.cupfin.ui.accounts.AccountDraft
@@ -78,6 +85,8 @@ import com.cuppie.cupfin.ui.Tab
 import com.cuppie.cupfin.ui.history.FilterDraft
 import com.cuppie.cupfin.ui.history.HistoryFilterSheet
 import com.cuppie.cupfin.ui.history.TransactionSheet
+import com.cuppie.cupfin.ui.history.TransferDetailsSheet
+import com.cuppie.cupfin.data.DELETED_ACCOUNT
 import com.cuppie.cupfin.ui.layer.ConfirmDialog
 import com.cuppie.cupfin.ui.history.HistoryScreen
 import com.cuppie.cupfin.ui.home.HomeScreen
@@ -144,6 +153,8 @@ fun AppShell(vm: AppViewModel) {
     var subsOpen by rememberSaveable { mutableStateOf(false) }
     val subsMotion = remember { PageMotion() }
     val accountDraft = remember { AccountDraft() }
+    val accountDelete = remember { AccountDelete() }
+    val transferDraft = remember { TransferDraft() }
     val settingsMotion = remember { PageMotion() }
     val limitsMotion = remember { PageMotion() }
     val categoriesMotion = remember { PageMotion() }
@@ -186,7 +197,7 @@ fun AppShell(vm: AppViewModel) {
                                 accountDraft.showEdit(a, vm.balances.value[a.id] ?: a.start, vm.store.accounts.value.size)
                             }
                         },
-                        onTransfer = {},
+                        onTransfer = { transferDraft.show(vm.store.accounts.value) },
                     )
                 }
             }
@@ -429,8 +440,51 @@ fun AppShell(vm: AppViewModel) {
                 accountDraft.close()
                 vm.store.saveAccount(it)
             },
-            onDelete = {},
+            onDelete = { a ->
+                // HANDOFF §10a: the account sheet goes first, then the delete sheet rises.
+                accountDraft.close()
+                scope.launch {
+                    delay(160)
+                    accountDelete.show(a, vm.store.accounts.value)
+                }
+            },
         )
+        val accountList by vm.store.accounts.collectAsStateWithLifecycle()
+        val balanceMap by vm.balances.collectAsStateWithLifecycle()
+        val deleting = accountDelete.account
+        DeleteAccountSheet(
+            accountDelete, accountList, balanceMap,
+            operations = remember(deleting, accountDelete.open) { deleting?.let { operationCount(it.id, vm.store.transactionsNow) } ?: 0 },
+            onDeleteForever = {
+                accountDelete.close()
+                vm.store.deleteAccountForever(it)
+            },
+        )
+        ConfirmDialog(
+            open = accountDelete.confirmMerge,
+            title = "Перенести «${deleting?.name.orEmpty()}»?",
+            pane = "Перенос счёта",
+            message = deleting?.let { a ->
+                val n = operationCount(a.id, vm.store.transactionsNow)
+                val target = accountDelete.target?.name.orEmpty()
+                (if (n > 0) "${operationsText(n)} и баланс перейдут" else "Баланс перейдёт") + " в «$target». Счёт «${a.name}» исчезнет из списка."
+            }.orEmpty(),
+            confirm = "Перенести",
+            confirmColor = CupFinColors.Accent,
+            onCancel = { accountDelete.confirmMerge = false },
+            onConfirm = {
+                accountDelete.confirmMerge = false
+                val a = accountDelete.account
+                val t = accountDelete.target
+                accountDelete.close()
+                if (a != null && t != null) vm.store.mergeAccount(a, t)
+            },
+            modifier = Modifier.zIndex(4f),
+        )
+        TransferSheet(transferDraft, accountList, balanceMap, onTransfer = { from, to, amount ->
+            transferDraft.close()
+            vm.addTransfer(from, to, amount)
+        })
         ConfirmDialog(
             open = accountDraft.confirmFix,
             title = "Исправить баланс?",
@@ -457,6 +511,27 @@ fun AppShell(vm: AppViewModel) {
             onDelete = { vm.confirmTxDelete = true },
             onEdit = form::showEditTransaction,
             motion = detailsMotion,
+            account = vm.detailsShown?.takeIf { accountList.size > 1 }?.let { d ->
+                (accountList.firstOrNull { it.id == d.accountId } ?: accountList.firstOrNull { it.main })?.name
+            },
+        )
+        val tr = vm.transferShown
+        TransferDetailsSheet(
+            open = vm.transferOpen,
+            t = tr,
+            from = accountList.firstOrNull { it.id == tr?.from }?.name ?: DELETED_ACCOUNT,
+            to = accountList.firstOrNull { it.id == tr?.to }?.name ?: DELETED_ACCOUNT,
+            today = vm.today,
+            onDismiss = vm::closeTransfer,
+            onDelete = { vm.confirmTransferDelete = true },
+        )
+        ConfirmDialog(
+            open = vm.confirmTransferDelete,
+            title = "Удалить перевод?",
+            pane = "Удаление перевода",
+            onCancel = { vm.confirmTransferDelete = false },
+            onConfirm = vm::deleteTransfer,
+            modifier = Modifier.zIndex(4f),
         )
 
         AddFormHost(form, formMotion, vm.today, onSave = vm::saveForm, modifier = Modifier.zIndex(2f))
