@@ -33,7 +33,6 @@ import com.cuppie.cupfin.domain.MINUS
 import com.cuppie.cupfin.domain.currencySign
 import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.domain.headline
-import com.cuppie.cupfin.domain.inMonthCaption
 import com.cuppie.cupfin.domain.shortSum
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
@@ -48,7 +47,7 @@ import kotlin.math.abs
  * money out and in as one split bar with its two labels.
  */
 @Composable
-fun BalanceBlock(balance: Long, monthOut: Long, monthIn: Long, today: LocalDate, onOpenAccounts: () -> Unit) {
+fun BalanceBlock(balance: Long, out: Long, inc: Long, caption: String, onOpenAccounts: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 28.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -71,15 +70,15 @@ fun BalanceBlock(balance: Long, monthOut: Long, monthIn: Long, today: LocalDate,
             CountingTotal(balance)
         }
         Text(
-            inMonthCaption(today),
+            caption,
             style = cupText(13, 700),
             color = CupFinColors.TextSecondary,
             modifier = Modifier.padding(top = 10.dp),
         )
-        MoneyBar(monthOut, monthIn)
+        MoneyBar(out, inc)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Расходы ${shortSum(monthOut)}", style = cupText(14, 800, tabular = true), color = CupFinColors.Accent)
-            Text("Доходы ${shortSum(monthIn)}", style = cupText(14, 800, tabular = true), color = CupFinColors.Income)
+            Text("Расходы ${shortSum(out)}", style = cupText(14, 800, tabular = true), color = CupFinColors.Accent)
+            Text("Доходы ${shortSum(inc)}", style = cupText(14, 800, tabular = true), color = CupFinColors.Income)
         }
     }
 }

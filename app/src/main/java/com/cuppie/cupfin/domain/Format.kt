@@ -114,5 +114,15 @@ private val monthsIn = listOf(
     "июле", "августе", "сентябре", "октябре", "ноябре", "декабре",
 )
 
-/** "В декабре": the caption over this month's money in / out. */
+/** "В декабре": a month as a caption (the limit warning). */
 fun inMonthCaption(d: LocalDate): String = "В " + monthsIn[d.monthValue - 1]
+
+/**
+ * HANDOFF §8.2: the caption over the money in / out bar, which follows the selected period: a month
+ * reads "В декабре" ("В ноябре 2025" in another year), anything else as its pill label ("Сегодня",
+ * "Эта неделя", "1–7 дек", "Всё время").
+ */
+fun periodCaption(period: Period, today: LocalDate): String = when (period) {
+    is Period.Month -> "В " + monthsIn[period.month.monthValue - 1] + if (period.month.year == today.year) "" else " ${period.month.year}"
+    else -> periodLabel(period, today)
+}

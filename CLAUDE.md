@@ -74,7 +74,7 @@ quick-category edit mode (`ui/add/QuickTileEditor.kt`); swipe-anywhere sheets (`
 full-width settings pages with swipe back and the gear morph; calendar pager; dollar app icon;
 Вход по биометрии (`ui/lock/`: platform BiometricPrompt with PIN fallback, no extra library). Счета tab (`ui/accounts/`): accounts with balances, the account sheet
 (icon, main switch, balance fix), transfers, delete or merge an account, the account picker in both forms;
-Главная shows the total balance and this month's money in and out; monthly limits for any expense category.
+Главная shows the total balance and the selected period's money in and out; monthly limits for any expense category.
 Subscriptions record their charges on the charge date and notify (`notify/`, AlarmManager, no WorkManager).
 Шаблоны (`ui/templates/`): hold "+" for the last three, the "Все шаблоны" sheet, Настройки → Шаблоны with the
 template form; Настройки has Категории and Шаблоны tiles; "Изменить категории ›" / "Изменить шаблоны ›" shortcuts

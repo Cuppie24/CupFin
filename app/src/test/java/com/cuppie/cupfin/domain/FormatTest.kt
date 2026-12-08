@@ -48,5 +48,9 @@ class FormatTest {
         assertEquals("12,5 млн", shortSum(12_500_000))
         assertEquals("150 млн", shortSum(150_400_000))
         assertEquals("В декабре", inMonthCaption(java.time.LocalDate.of(2026, 12, 8)))
+        val today = java.time.LocalDate.of(2026, 12, 8)
+        assertEquals("В декабре", periodCaption(Period.Month(java.time.YearMonth.of(2026, 12)), today))
+        assertEquals("В ноябре 2025", periodCaption(Period.Month(java.time.YearMonth.of(2025, 11)), today))
+        assertEquals(periodLabel(Period.Day(today), today), periodCaption(Period.Day(today), today))
     }
 }

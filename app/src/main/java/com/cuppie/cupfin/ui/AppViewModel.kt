@@ -99,18 +99,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     /** HANDOFF §8.2: this month's expenses and income, for the current month whatever the period. */
-    val monthMoney: StateFlow<Pair<Long, Long>> = store.transactions.map { list ->
-        var out = 0L
-        var inc = 0L
-        for (t in list) {
-            if (t.date.year != today.year || t.date.month != today.month) continue
-            if (t.direction == Direction.In) inc += t.amount else out += t.amount
-        }
-        out to inc
-    }
-        .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, 0L to 0L)
-
     /** История's category filter; empty means all (HANDOFF §10). Insertion order is the summary order. */
     private val _historyCategories = MutableStateFlow<Set<String>>(emptySet())
     val historyCategories: StateFlow<Set<String>> = _historyCategories.asStateFlow()
