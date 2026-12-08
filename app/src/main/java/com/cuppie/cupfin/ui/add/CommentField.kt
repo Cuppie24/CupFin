@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -44,6 +43,7 @@ import com.cuppie.cupfin.ui.layer.consumeTaps
 import com.cuppie.cupfin.ui.layer.rememberReveal
 import com.cuppie.cupfin.ui.layer.shown
 import com.cuppie.cupfin.ui.components.TextInput
+import com.cuppie.cupfin.ui.layer.castShadow
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
@@ -105,8 +105,8 @@ fun NoteOverlay(form: AddFormState, top: Dp) {
                     val s = (0.92f + 0.08f * reveal.move.value) * (1f - 0.05f * reveal.back.value.coerceIn(0f, 1f))
                     scaleX = s
                     scaleY = s
+                    castShadow(16.dp, RoundedCornerShape(30.dp))
                 }
-                .shadow(16.dp, RoundedCornerShape(30.dp), ambientColor = CupFinColors.Accent, spotColor = CupFinColors.Accent)
                 .background(Color.White, RoundedCornerShape(30.dp))
                 .consumeTaps()
                 .padding(start = 20.dp, end = 8.dp),

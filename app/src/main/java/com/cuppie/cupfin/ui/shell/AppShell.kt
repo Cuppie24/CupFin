@@ -52,7 +52,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -78,6 +77,7 @@ import com.cuppie.cupfin.ui.layer.PageMotion
 import com.cuppie.cupfin.ui.settings.CategoriesScreen
 import com.cuppie.cupfin.ui.settings.CategoryEditor
 import com.cuppie.cupfin.ui.settings.CategoryEditorSheet
+import com.cuppie.cupfin.ui.layer.castShadow
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.Springs
@@ -327,8 +327,10 @@ fun AddButton(motion: FormMotion, label: String, onClick: () -> Unit, modifier: 
     Box(
         modifier
             .size(72.dp)
-            .graphicsLayer { this.alpha = alpha() }
-            .shadow(12.dp, shape, ambientColor = CupFinColors.Accent, spotColor = CupFinColors.Accent)
+            .graphicsLayer {
+                this.alpha = alpha()
+                castShadow(12.dp, shape)
+            }
             .clip(shape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label }

@@ -15,6 +15,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.input.pointer.pointerInput
 import com.cuppie.cupfin.ui.theme.CupFinColors
@@ -102,4 +104,17 @@ fun GraphicsLayerScope.backShrink(back: Float, amount: Float = 0.05f, origin: Tr
     scaleX = s
     scaleY = s
     transformOrigin = origin
+}
+
+/**
+ * A soft shadow cast by this graphicsLayer itself, in the accent colour, with the content clipped to
+ * [shape]. Use it instead of Modifier.shadow on anything that fades: a faded layer is drawn through an
+ * off-screen buffer the size of its bounds, which would cut a separate shadow off at a square edge.
+ */
+fun GraphicsLayerScope.castShadow(elevation: Dp, shape: Shape) {
+    shadowElevation = elevation.toPx()
+    this.shape = shape
+    clip = true
+    ambientShadowColor = CupFinColors.Accent
+    spotShadowColor = CupFinColors.Accent
 }

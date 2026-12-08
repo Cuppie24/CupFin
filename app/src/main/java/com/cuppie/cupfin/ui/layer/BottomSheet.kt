@@ -168,8 +168,8 @@ fun BottomSheet(
                 .graphicsLayer {
                     translationY = motion.offset.value
                     backShrink(back.value, origin = TransformOrigin(0.5f, 1f))
+                    castShadow(24.dp, SheetShape)
                 }
-                .shadow(24.dp, SheetShape, ambientColor = CupFinColors.Accent, spotColor = CupFinColors.Accent)
                 .background(CupFinColors.Card, SheetShape)
                 .consumeTaps()
                 .sheetDrag(motion, open, onDismiss),

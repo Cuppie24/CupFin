@@ -36,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -63,6 +62,7 @@ import com.cuppie.cupfin.ui.components.CategoryToggleTile
 import com.cuppie.cupfin.ui.components.SegmentedSwitch
 import com.cuppie.cupfin.ui.components.CircleButton
 import com.cuppie.cupfin.ui.components.TextInput
+import com.cuppie.cupfin.ui.layer.castShadow
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
@@ -250,9 +250,9 @@ private fun SaveButton(onSave: () -> Unit, sheet: SheetMotion, enabled: Boolean,
                 val p = sheet.progress
                 alpha = 1f - (p * 2.5f).coerceIn(0f, 1f)
                 translationY = p * 60.dp.toPx()
+                castShadow(12.dp, shape)
             }
             .size(276.dp, 72.dp)
-            .shadow(12.dp, shape, ambientColor = CupFinColors.Accent, spotColor = CupFinColors.Accent)
             .background(CupFinColors.Accent, shape)
             .clip(shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onSave),
