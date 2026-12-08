@@ -64,8 +64,12 @@ private val HG = (2.5f / R * 180f / PI).toFloat()
 private val ICON_MIN_DEG = ((BADGE + CAP_RIM + 1.5f) / R * 180f / PI).toFloat()
 private const val LABEL_MIN_DEG = 14f
 
-/** Below this span a segment's own cap reaches the previous cap's rim: no body shows between them. */
-private val SMALL_DEG = ((CAP + CAP_RIM) / R * 180f / PI).toFloat()
+// A short segment's body shows only where its cap and the previous cap's rim leave the ring's edge
+// uncovered. Below about 9° that is two hairline slivers along the rim, which read as an outline, so the
+// body is left out; from 9° to 15° it widens in, and from 15° on it is full width and fills the waist
+// between the two caps (without it a 6 % segment would be a loose circle).
+private const val BODY_MIN_DEG = 9f
+private const val BODY_FULL_DEG = 15f
 
 /** [share] follows the animation; [target] is the final share, which decides whether a badge or label fits. */
 private class Seg(val slot: Int, val start: Float, val end: Float, val share: Float, val target: Float)
@@ -185,10 +189,8 @@ fun CategoryRing(
             // Piece 3: the first segment's rim is only the front half; a full one would cut the underlay.
             if (s === first) frontHalf(CupFinColors.OnAccent, capAt, CAP_RIM) else drawCircle(CupFinColors.OnAccent, CAP_RIM * k, cap)
             // The first body starts at the top (just past the rim gap); the others start under the previous cap.
-            // A segment shorter than a cap and rim together shows only two thin corners of its body
-            // around the previous rim, which read as an outline: its body narrows to nothing below that
-            // size (it is just its cap), over the next 8°, so it never pops in.
-            val width = if (s === first) 1f else ((s.end - s.start - SMALL_DEG) / 8f).coerceIn(0f, 1f)
+            // A tiny segment's body narrows away (see BODY_MIN_DEG).
+            val width = if (s === first) 1f else ((s.end - s.start - BODY_MIN_DEG) / (BODY_FULL_DEG - BODY_MIN_DEG)).coerceIn(0f, 1f)
             if (width > 0f) arc(color, if (s === first) s.start + HG else s.start - DG, capAt, width)
             drawCircle(color, CAP * k, cap)
         }
