@@ -1,6 +1,6 @@
 package com.cuppie.cupfin.ui.add
 
-import androidx.activity.compose.BackHandler
+import com.cuppie.cupfin.ui.common.LayerBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -63,7 +63,7 @@ fun ConfirmDialog(open: Boolean, title: String, pane: String, onCancel: () -> Un
             fade.animateTo(target, effects)
         }
     }
-    BackHandler(open, onCancel)
+    LayerBackHandler(open, onCancel)
     val active by remember { derivedStateOf { fade.value > 0.01f } }
     if (!open && !active) return
     val shownTitle = remember { arrayOf(title) }

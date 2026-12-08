@@ -1,6 +1,6 @@
 package com.cuppie.cupfin.ui.add
 
-import androidx.activity.compose.BackHandler
+import com.cuppie.cupfin.ui.common.LayerBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -143,7 +143,7 @@ fun AddFormHost(form: AddFormState, motion: FormMotion, today: LocalDate, onSave
     val layered = form.dateOpen || form.sheetOpen || form.noteOpen || form.editTiles
     BackGesture(enabled = form.open && !layered, progress = back, onBack = form::back)
     // The calendar or the category sheet closes on release, without a gesture preview.
-    BackHandler(enabled = form.open && layered, onBack = form::back)
+    LayerBackHandler(enabled = form.open && layered, onBack = form::back)
     val navBottom = WindowInsets.navigationBars.getBottom(LocalDensity.current).toFloat()
 
     Box(modifier.fillMaxSize()) {
