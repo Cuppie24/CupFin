@@ -93,7 +93,7 @@ private fun buckets(period: Period, r: DateRange, today: LocalDate): Pair<String
     fun byWeek() {
         var cur = r.start
         while (cur < r.endExclusive) {
-            val next = minOf(r.endExclusive, mondayOf(cur).plusDays(7))
+            val next = minOf(r.endExclusive, WeekStart.of(cur).plusDays(7))
             val e = next.minusDays(1)
             items += Bucket(
                 label = cur.dayOfMonth.toString() + if (e != cur) "–${e.dayOfMonth}" else "",
@@ -105,7 +105,7 @@ private fun buckets(period: Period, r: DateRange, today: LocalDate): Pair<String
     }
 
     fun rollingWeeks() {
-        val m0 = mondayOf(today)
+        val m0 = WeekStart.of(today)
         for (k in 4 downTo 0) {
             val d = m0.minusWeeks(k.toLong())
             val e = d.plusDays(6)

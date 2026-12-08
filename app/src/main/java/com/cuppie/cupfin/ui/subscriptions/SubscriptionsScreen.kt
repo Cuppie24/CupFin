@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.subscriptions
 
+import com.cuppie.cupfin.domain.currencySign
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -124,7 +125,7 @@ private fun SummaryCard(s: SubscriptionsSummary, today: LocalDate) {
                 color = CupFinColors.OnAccent,
                 modifier = Modifier.alignByBaseline(),
             )
-            Text(" сум", style = cupText(16, 700), color = soft, modifier = Modifier.alignByBaseline())
+            Text(" $currencySign", style = cupText(16, 700), color = soft, modifier = Modifier.alignByBaseline())
         }
         Text(
             s.soonest?.let { "Ближайшее: ${it.name}, ${shortDate(nextCharge(it.dayOfMonth, today))}" } ?: "Активных подписок нет",

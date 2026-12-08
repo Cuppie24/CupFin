@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.home
 
+import com.cuppie.cupfin.domain.currencySign
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.Animatable
@@ -122,7 +123,7 @@ fun BarChart(title: String, buckets: List<Bucket>, totals: List<Long>, defaultBa
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
                         )
-                        .semantics { contentDescription = "${b.full}: ${groupDigits(totals[i])} сум" },
+                        .semantics { contentDescription = "${b.full}: ${groupDigits(totals[i])} $currencySign" },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom),
                 ) {

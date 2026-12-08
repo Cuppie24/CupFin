@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.home
 
+import com.cuppie.cupfin.domain.isWeekend
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.animation.animateColorAsState
@@ -154,7 +155,7 @@ private fun RangeCalendar(current: Period, today: LocalDate, onPick: (Period) ->
                     selected = on,
                     today = date == today,
                     enabled = !future,
-                    weekend = col >= 5,
+                    weekend = date.isWeekend(),
                     shape = RoundedCornerShape(
                         topStart = if (leftRound) 14.dp else 0.dp, bottomStart = if (leftRound) 14.dp else 0.dp,
                         topEnd = if (rightRound) 14.dp else 0.dp, bottomEnd = if (rightRound) 14.dp else 0.dp,

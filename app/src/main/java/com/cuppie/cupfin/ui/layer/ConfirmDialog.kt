@@ -29,7 +29,16 @@ import com.cuppie.cupfin.ui.theme.cupText
  * fast spatial spring while the page behind darkens to 50 %. A tap outside or back cancels.
  */
 @Composable
-fun ConfirmDialog(open: Boolean, title: String, pane: String, onCancel: () -> Unit, onConfirm: () -> Unit, modifier: Modifier = Modifier) {
+fun ConfirmDialog(
+    open: Boolean,
+    title: String,
+    pane: String,
+    onCancel: () -> Unit,
+    onConfirm: () -> Unit,
+    modifier: Modifier = Modifier,
+    message: String = "Это действие нельзя отменить.",
+    confirm: String = "Удалить",
+) {
     val reveal = rememberReveal(open, Springs.spatialFast())
     BackGesture(open, reveal.back, onCancel)
     if (!reveal.shown(open)) return
@@ -57,11 +66,11 @@ fun ConfirmDialog(open: Boolean, title: String, pane: String, onCancel: () -> Un
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(shownTitle[0], style = cupText(22, 800, letterSpacingPx = -0.4f))
-            Text("Это действие нельзя отменить.", style = cupText(15, 600, lineHeight = 21), color = CupFinColors.TextTertiary)
+            Text(message, style = cupText(15, 600, lineHeight = 21), color = CupFinColors.TextTertiary)
             Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val text = cupText(16, 700)
                 PillButton("Отмена", onCancel, Modifier.weight(1f), 52.dp, CupFinColors.Tonal, CupFinColors.Accent, text)
-                PillButton("Удалить", onConfirm, Modifier.weight(1f), 52.dp, CupFinColors.Destructive, CupFinColors.OnAccent, text)
+                PillButton(confirm, onConfirm, Modifier.weight(1f), 52.dp, CupFinColors.Destructive, CupFinColors.OnAccent, text)
             }
         }
     }

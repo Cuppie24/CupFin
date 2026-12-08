@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.domain
 
+import java.time.LocalDate
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -67,13 +68,22 @@ object Currencies {
 /** The sign of the chosen currency, for "<amount> <sign>". */
 val currencySign: String get() = Currencies.current.sign
 
+/** Saturday and Sunday are red in calendars whichever day the week starts on. */
+fun LocalDate.isWeekend(): Boolean = dayOfWeek == DayOfWeek.SATURDAY || dayOfWeek == DayOfWeek.SUNDAY
+
 /**
  * HANDOFF §12, Начало недели. Read by the period and calendar code; the screens that depend on it
  * recompute when the setting changes.
  */
 object WeekStart {
-    @Volatile var day: DayOfWeek = DayOfWeek.MONDAY
+    var day: DayOfWeek by mutableStateOf(DayOfWeek.MONDAY)
 
     /** Column of [d] in a week that starts on [day]: 0…6. */
     fun column(d: DayOfWeek): Int = (d.value - day.value + 7) % 7
+
+    /** The first day of the week that holds [date]. */
+    fun of(date: LocalDate): LocalDate = date.minusDays(column(date.dayOfWeek).toLong())
+
+    /** Пн … Вс from the week start on (Вс first when the week starts on Sunday). */
+    val names: List<String> get() = List(7) { Ru.weekdayShort[(day.value - 1 + it) % 7] }
 }

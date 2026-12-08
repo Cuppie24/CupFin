@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.history
 
+import com.cuppie.cupfin.domain.currencySign
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -85,7 +86,7 @@ fun TransactionSheet(
             Text(
                 buildAnnotatedString {
                     append(sign + groupDigits(t.amount))
-                    withStyle(SpanStyle(fontSize = 20.sp, letterSpacing = 0.em)) { append(" сум") }
+                    withStyle(SpanStyle(fontSize = 20.sp, letterSpacing = 0.em)) { append(" $currencySign") }
                 },
                 style = cupText(44, 800, lineHeight = 52, tabular = true).copy(letterSpacing = (-0.04).em),
                 color = amountColor(t.direction),

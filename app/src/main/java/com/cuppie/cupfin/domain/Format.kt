@@ -54,9 +54,9 @@ fun headline(valueSum: Double, targetSum: Long): Headline {
     return if (targetSum >= 1_000_000) {
         val millions = v / 1_000_000.0
         val decimals = if (targetSum >= 100_000_000) 1 else 2
-        Headline(String.format(Locale.ROOT, "%.${decimals}f", millions).replace('.', ','), "млн сум")
+        Headline(String.format(Locale.ROOT, "%.${decimals}f", millions).replace('.', ','), "млн $currencySign")
     } else {
-        Headline(groupDigits((v / 1000.0).roundToLong()), "тыс сум")
+        Headline(groupDigits((v / 1000.0).roundToLong()), "тыс $currencySign")
     }
 }
 
@@ -65,7 +65,7 @@ fun periodLabel(period: Period, today: LocalDate): String {
     periodShortcuts(today).firstOrNull { it.second == period }?.let { return it.first }
     return when (period) {
         is Period.Day -> dayLabel(period.date, today)
-        is Period.Week -> rangeLabel(period.monday, period.monday.plusDays(6), today)
+        is Period.Week -> rangeLabel(period.start, period.start.plusDays(6), today)
         is Period.Month -> monthLabel(period.month, today)
         is Period.Year -> "${period.year} год"
         Period.AllTime -> "Всё время"

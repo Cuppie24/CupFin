@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.home
 
+import com.cuppie.cupfin.domain.currencySign
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.Animatable
@@ -46,7 +47,7 @@ fun TotalBlock(s: HomeStats, monthlyBudget: Long) {
         val left: String
         val right: String
         if (s.isMonth) {
-            left = "из ${groupDigits(monthlyBudget)} сум"
+            left = "из ${groupDigits(monthlyBudget)} $currencySign"
             right = if (s.total <= monthlyBudget) "осталось ${groupDigits(monthlyBudget - s.total)}"
             else "перерасход ${groupDigits(s.total - monthlyBudget)}"
         } else {

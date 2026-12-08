@@ -57,6 +57,7 @@ object Glyphs {
     const val Minus = "M5 12h14"
     const val ChevronDown = "M6 9l6 6 6-6"
     const val ChevronRight = "M9 5l7 7-7 7"
+    const val Cloud = "M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9zM12 11v5M9.5 13.5L12 11l2.5 2.5"
     const val ChevronLeft = "M15 5l-7 7 7 7"
     const val Filter = "M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5"
     const val Close = "M6 6l12 12M18 6L6 18"

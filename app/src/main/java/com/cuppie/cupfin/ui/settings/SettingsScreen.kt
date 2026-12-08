@@ -1,5 +1,8 @@
 package com.cuppie.cupfin.ui.settings
 
+import java.time.DayOfWeek
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.getValue
@@ -44,8 +47,8 @@ import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.cupText
 
 /**
- * Настройки (HANDOFF §12): profile, Бюджет → Месячные лимиты and Категории, two notification switches (they
- * hold their state; notifications themselves are not built), Вход по биометрии, read-only general settings, version.
+ * Настройки (HANDOFF §12): Бюджет, three notification switches (kept; the notifications come later),
+ * Вход по биометрии, Общие (currency, week start, theme: each opens the choice sheet), Данные and the version.
  */
 @Composable
 fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, onCategories: () -> Unit, onChoice: (ChoiceKind) -> Unit) {
@@ -70,19 +73,43 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
         }
         item { Section("Уведомления") }
         item {
+            val s = vm.settings
             Card {
-                SwitchRow("Напоминание вечером", "Если за день нет ни одной записи", vm.remindEvening) { vm.remindEvening = !vm.remindEvening }
-                SwitchRow("Превышение лимита", "Когда категория выходит за лимит", vm.warnLimit) { vm.warnLimit = !vm.warnLimit }
+                SwitchRow("Напоминание вечером", "Если за день нет ни одной записи", s.remindEvening) { s.changeRemindEvening(!s.remindEvening) }
+                SwitchRow("Превышение лимита", "Когда категория выходит за лимит", s.warnLimit) { s.changeWarnLimit(!s.warnLimit) }
+                SwitchRow("Подписки в расходах", "Когда наступает день оплаты подписки", s.subscriptionCharges) {
+                    s.changeSubscriptionCharges(!s.subscriptionCharges)
+                }
             }
         }
         item { Section("Безопасность") }
         item { Card { BiometricRow(vm.lock) } }
         item { Section("Общие") }
         item {
+            val s = vm.settings
             Card {
-                ValueRow("Валюта", "Сум (UZS)")
-                ValueRow("Начало недели", "Понедельник")
-                ValueRow("Тема", vm.settings.theme.label) { onChoice(ChoiceKind.Theme) }
+                ValueRow("Валюта", s.currency.rowLabel) { onChoice(ChoiceKind.Currency) }
+                ValueRow("Начало недели", if (s.weekStart == DayOfWeek.SUNDAY) "Воскресенье" else "Понедельник") {
+                    onChoice(ChoiceKind.WeekStart)
+                }
+                ValueRow("Тема", s.theme.label) { onChoice(ChoiceKind.Theme) }
+            }
+        }
+        item { Section("Данные") }
+        item { DriveRow() }
+        item {
+            Box(
+                Modifier
+                    .padding(top = 8.dp)
+                    .fillMaxWidth()
+                    .heightIn(min = 60.dp)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(CupFinColors.Card)
+                    .clickable(role = Role.Button) { vm.confirmWipe = true }
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text("Удалить все данные", style = cupText(16, 700), color = CupFinColors.Destructive)
             }
         }
         item { Section("О приложении") }
@@ -153,13 +180,39 @@ private fun ValueRow(title: String, value: String, onClick: (() -> Unit)? = null
             .fillMaxWidth()
             .heightIn(min = 60.dp)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .padding(start = 18.dp, end = if (onClick != null) 10.dp else 18.dp, top = 10.dp, bottom = 10.dp),
+            .padding(start = 18.dp, end = if (onClick != null) 14.dp else 18.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(title, style = cupText(16, 700), modifier = Modifier.weight(1f))
-        Text(value, style = cupText(15, 700), color = CupFinColors.TextSecondary, maxLines = 1)
-        if (onClick != null) PathIcon(Glyphs.ChevronRight, size = 18.dp, strokeWidth = 2.4f, tint = CupFinColors.TextSecondary)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(value, style = cupText(15, 700), color = CupFinColors.TextSecondary, maxLines = 1)
+            if (onClick != null) PathIcon(Glyphs.ChevronRight, size = 18.dp, strokeWidth = 2.4f, tint = CupFinColors.TextSecondary)
+        }
+    }
+}
+
+/** Google Drive backup: shown, not connected yet; a tap does nothing (HANDOFF §12). */
+@Composable
+private fun DriveRow() {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 68.dp)
+            .background(CupFinColors.Card, RoundedCornerShape(28.dp))
+            .semantics(mergeDescendants = true) { contentDescription = "Google Drive: резервная копия, не подключено" }
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(Modifier.size(40.dp).background(CupFinColors.Tonal, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+            PathIcon(Glyphs.Cloud, size = 20.dp)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("Google Drive", style = cupText(16, 700))
+            Text("Резервная копия · не подключено", style = cupText(13, 600), color = CupFinColors.TextSecondary)
+        }
+        PathIcon(Glyphs.ChevronRight, size = 18.dp, strokeWidth = 2.6f, tint = CupFinColors.TextSecondary)
     }
 }
 

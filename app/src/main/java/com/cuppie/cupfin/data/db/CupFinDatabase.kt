@@ -163,6 +163,33 @@ abstract class FinanceDao {
     @Insert
     protected abstract suspend fun insertSubscriptions(s: List<SubscriptionEntity>)
 
+    @Query("DELETE FROM transactions")
+    protected abstract suspend fun clearTransactions()
+
+    @Query("DELETE FROM subscriptions")
+    protected abstract suspend fun clearSubscriptions()
+
+    @Query("DELETE FROM limits")
+    protected abstract suspend fun clearLimits()
+
+    @Query("DELETE FROM categories")
+    protected abstract suspend fun clearCategories()
+
+    @Query("DELETE FROM quick_tiles")
+    protected abstract suspend fun clearQuickTiles()
+
+    /** Удалить все данные (HANDOFF §12): everything goes, the catalogue and limits start over. */
+    @Transaction
+    open suspend fun wipe(limits: List<Long>, categories: List<CategoryEntity>) {
+        clearTransactions()
+        clearSubscriptions()
+        clearLimits()
+        clearCategories()
+        clearQuickTiles()
+        insertLimits(limits.mapIndexed { i, v -> LimitEntity(i, v) })
+        upsertCategories(categories)
+    }
+
     /** First launch: default limits plus (debug builds only) the demo data, in one transaction. */
     @Transaction
     open suspend fun seed(limits: List<Long>, transactions: List<TransactionEntity>, subscriptions: List<SubscriptionEntity>) {

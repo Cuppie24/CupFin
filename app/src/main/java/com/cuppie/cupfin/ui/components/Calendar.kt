@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.components
 
+import com.cuppie.cupfin.domain.WeekStart
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -173,15 +174,15 @@ fun MonthPager(
     }
 }
 
-/** Пн … Вс; Saturday and Sunday in red (HANDOFF §5.2). */
+/** Пн … Вс from the week start on; Saturday and Sunday in red (HANDOFF §5.2, §12). */
 @Composable
 fun WeekdayRow() {
     Row(Modifier.fillMaxWidth().height(24.dp), verticalAlignment = Alignment.CenterVertically) {
-        Ru.weekdayShort.forEachIndexed { i, d ->
+        WeekStart.names.forEachIndexed { i, d ->
             Text(
                 d,
                 style = cupText(12, 700),
-                color = if (i >= 5) CupFinColors.Weekend else CupFinColors.TextTertiary,
+                color = if (d == "Сб" || d == "Вс") CupFinColors.Weekend else CupFinColors.TextTertiary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f),
             )
@@ -189,10 +190,10 @@ fun WeekdayRow() {
     }
 }
 
-/** Monday-first month grid; [cell] gets the date and its column (0 = Monday). */
+/** Month grid from the week start; [cell] gets the date and its column (0 = the first day of the week). */
 @Composable
 fun MonthGrid(month: YearMonth, cell: @Composable (LocalDate, Int) -> Unit) {
-    val lead = month.atDay(1).dayOfWeek.value - 1
+    val lead = WeekStart.column(month.atDay(1).dayOfWeek)
     val days = month.lengthOfMonth()
     val weeks = (lead + days + 6) / 7
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

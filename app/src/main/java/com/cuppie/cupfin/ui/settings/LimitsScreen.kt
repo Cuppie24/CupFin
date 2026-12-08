@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.settings
 
+import com.cuppie.cupfin.domain.currencySign
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.cuppie.cupfin.ui.layer.PageTitle
@@ -82,7 +83,7 @@ fun LimitsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text("Всего в месяц", style = cupText(14, 600), color = CupFinColors.OnAccent.copy(alpha = 0.7f))
-                Text("${groupDigits(limits.sum())} сум", style = cupText(26, 800, letterSpacingPx = -0.5f, tabular = true), color = CupFinColors.OnAccent)
+                Text("${groupDigits(limits.sum())} $currencySign", style = cupText(26, 800, letterSpacingPx = -0.5f, tabular = true), color = CupFinColors.OnAccent)
             }
         }
         item {

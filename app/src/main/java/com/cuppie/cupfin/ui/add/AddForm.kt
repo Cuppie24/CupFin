@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.add
 
+import com.cuppie.cupfin.domain.currencySign
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
@@ -148,7 +149,7 @@ internal fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Uni
 }
 
 /**
- * The amount on the page background with "сум". It must never wrap: the type steps down
+ * The amount on the page background with the currency sign. It must never wrap: the type steps down
  * 64 → 56 → 49 → 43 for 7, 8 and 9 digits on the fast spatial spring. The text is laid out once
  * at 64 and scaled from its baseline in the layout phase, so a step never recomposes.
  */
@@ -191,7 +192,7 @@ private fun AmountLine(amount: String, income: Boolean, modifier: Modifier = Mod
                     }
                 },
         )
-        Text("сум", style = cupText(20, 800), modifier = Modifier.alignByBaseline())
+        Text(currencySign, style = cupText(20, 800), modifier = Modifier.alignByBaseline())
     }
 }
 

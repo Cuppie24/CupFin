@@ -52,7 +52,7 @@ class HomeStatsTest {
         Transaction(0, LocalDate.of(2026, month, day), LocalTime.NOON, "t", cat, amount, Direction.Out)
 
     @Test fun weekHasSevenDays() {
-        val s = homeStats(list, Period.Week(mondayOf(today)), today)
+        val s = homeStats(list, Period.Week(WeekStart.of(today)), today)
         assertEquals(listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"), s.buckets.map { it.label })
         assertEquals(5, s.defaultBar)
     }

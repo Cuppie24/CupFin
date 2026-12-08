@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.add
 
+import com.cuppie.cupfin.domain.isWeekend
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
@@ -146,7 +147,7 @@ private fun FormCalendar(form: AddFormState, today: LocalDate, monthsBack: Int, 
                 selected = date == form.date,
                 today = date == today,
                 enabled = date <= today,
-                weekend = col >= 5,
+                weekend = date.isWeekend(),
                 shape = RoundedCornerShape(14.dp),
             ) { form.pickDate(date) }
         }

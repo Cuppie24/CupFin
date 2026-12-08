@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.home
 
+import com.cuppie.cupfin.domain.currencySign
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -74,7 +75,7 @@ private fun LegendRow(name: String, amount: Long, percent: Int, slot: Int, onCli
             .height(44.dp)
             .clip(RoundedCornerShape(12.dp))
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "$name: ${groupDigits(amount)} сум, $percent%, открыть в истории" },
+            .semantics { contentDescription = "$name: ${groupDigits(amount)} $currencySign, $percent%, открыть в истории" },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {

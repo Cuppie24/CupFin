@@ -144,6 +144,19 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
         write { dao.upsertQuickTiles(q.toEntity(dir)) }
     }
 
+    /**
+     * Удалить все данные (HANDOFF §12): operations and subscriptions go; categories, limits and quick
+     * tiles return to the defaults. The screens empty on the tap, the database follows.
+     */
+    fun wipe() {
+        Categories.replace(Categories.defaults)
+        _transactions.value = emptyList()
+        _subscriptions.value = emptyList()
+        _limits.value = Categories.defaultLimits
+        _quick.value = mapOf(Direction.Out to QuickTiles.defaultOut, Direction.In to QuickTiles.defaultIn)
+        write { dao.wipe(Categories.defaultLimits, positions(Categories.defaults)) }
+    }
+
     private fun positions(list: List<Category>) =
         Direction.entries.flatMap { d -> list.filter { it.direction == d }.mapIndexed { i, c -> c.toEntity(i) } }
 }

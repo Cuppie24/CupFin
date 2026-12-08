@@ -196,7 +196,7 @@ fun AppShell(vm: AppViewModel) {
             open = settingsOpen,
             onClose = { settingsOpen = false },
             motion = settingsMotion,
-            swipeEnabled = !limitsOpen && !categoriesOpen && !choice.open,
+            swipeEnabled = !limitsOpen && !categoriesOpen && !choice.open && !vm.confirmWipe,
             onCovering = { settingsCover = it },
         ) {
             SettingsScreen(vm, settingsList, onLimits = { limitsOpen = true }, onCategories = { categoriesOpen = true }, onChoice = choice::show)
@@ -226,11 +226,27 @@ fun AppShell(vm: AppViewModel) {
             vm.store.saveCategory(it)
             editor.close()
         })
-        ChoiceSheet(choice, vm.settings.theme, onTheme = { mode, at ->
-            // The circle only runs when light and dark actually swap; otherwise there is nothing to reveal.
-            if (paletteDark(mode, systemDark) != CupFinColors.palette.isDark) reveal.tapOrigin = at
-            vm.settings.changeTheme(mode)
-        })
+        ChoiceSheet(
+            choice,
+            vm.settings,
+            onCurrency = vm.settings::changeCurrency,
+            onWeekStart = vm::changeWeekStart,
+            onTheme = { mode, at ->
+                // The circle only runs when light and dark actually swap; otherwise there is nothing to reveal.
+                if (paletteDark(mode, systemDark) != CupFinColors.palette.isDark) reveal.tapOrigin = at
+                vm.settings.changeTheme(mode)
+            },
+        )
+        ConfirmDialog(
+            open = vm.confirmWipe,
+            title = "Удалить все данные?",
+            pane = "Удаление всех данных",
+            message = "Все операции, подписки и шаблоны удалятся, категории и лимиты вернутся к исходным. Отменить нельзя.",
+            confirm = "Удалить всё",
+            onCancel = { vm.confirmWipe = false },
+            onConfirm = vm::wipeAll,
+            modifier = Modifier.zIndex(4f),
+        )
 
         TabPill(
             selected = tab,

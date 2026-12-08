@@ -1,5 +1,7 @@
 package com.cuppie.cupfin.ui
 
+import java.time.DayOfWeek
+import com.cuppie.cupfin.domain.WeekStart
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.text.input.TextFieldState
@@ -70,8 +72,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _period = MutableStateFlow(defaultPeriod(today))
     val period: StateFlow<Period> = _period.asStateFlow()
 
-    /** Recomputed off the main thread whenever the history or the period changes. */
-    val home: StateFlow<HomeStats?> = combine(store.transactions, _period) { list, p -> homeStats(list, p, today) }
+    /** Recomputed off the main thread whenever the history, the period or the week start changes. */
+    val home: StateFlow<HomeStats?> = combine(store.transactions, _period, snapshotFlow { settings.weekStart }) { list, p, _ ->
+        homeStats(list, p, today)
+    }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -115,9 +119,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /** Notification switches: they keep their state; the notifications themselves are not built yet. */
-    var remindEvening by mutableStateOf(true)
-    var warnLimit by mutableStateOf(true)
+    /**
+     * Начало недели (HANDOFF §12): a selected week moves to the week that starts on or before its old
+     * first day, so it stays a whole week.
+     */
+    fun changeWeekStart(day: DayOfWeek) {
+        settings.changeWeekStart(day)
+        (_period.value as? Period.Week)?.let { _period.value = Period.Week(WeekStart.of(it.start)) }
+    }
 
     /** Steps a slot's limit by [delta], never below [LIMIT_STEP]. */
     fun changeLimit(slot: Int, delta: Long) {
@@ -160,6 +169,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch { store.quick.collect { form.loadQuick(it) } }
         viewModelScope.launch { store.transactions.collect { refreshDetails(it) } }
+    }
+
+    /** "Удалить все данные?" in Настройки. */
+    var confirmWipe by mutableStateOf(false)
+
+    /** Confirmed wipe: the history and its filters are cleared; the page stays on Настройки. */
+    fun wipeAll() {
+        confirmWipe = false
+        detailsId = null
+        store.wipe()
+        _historyCategories.value = emptySet()
+        _historyDir.value = DirFilter.All
+        historyQuery.clearText()
     }
 
     /** Confirmed delete from the details sheet: the sheet closes and every screen recomputes. */
