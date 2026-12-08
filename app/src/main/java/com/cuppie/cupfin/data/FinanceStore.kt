@@ -20,7 +20,8 @@ import java.time.LocalTime
 
 /**
  * The single source of truth (HANDOFF §13): one transaction list, newest first, plus subscriptions,
- * limits, the category catalogue and the quick tiles, kept in Room and mirrored here as state.
+ * limits, the category catalogue, the quick tiles, accounts, transfers and templates, kept in Room and
+ * mirrored here as state.
  *
  * Writes go through one queue, so they reach the database in the order they were made. Edits that a
  * control shows at once (switches, deletes, categories, quick tiles) also update the mirror on the tap
@@ -45,26 +46,46 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
     private val _quick = MutableStateFlow(mapOf(Direction.Out to QuickTiles.defaultOut, Direction.In to QuickTiles.defaultIn))
     val quick: StateFlow<Map<Direction, QuickTiles>> = _quick.asStateFlow()
 
+    /** In the order they were added; never empty once loaded. */
+    private val _accounts = MutableStateFlow<List<Account>>(emptyList())
+    val accounts: StateFlow<List<Account>> = _accounts.asStateFlow()
+
+    /** Newest first, like [transactions]. */
+    private val _transfers = MutableStateFlow<List<Transfer>>(emptyList())
+    val transfers: StateFlow<List<Transfer>> = _transfers.asStateFlow()
+
+    private val _templates = MutableStateFlow<List<Template>>(emptyList())
+    val templates: StateFlow<List<Template>> = _templates.asStateFlow()
+
     private val writes = Channel<suspend () -> Unit>(Channel.UNLIMITED)
 
     init {
         scope.launch {
             if (dao.limitCount() == 0) {
                 if (BuildConfig.DEMO_DATA) {
-                    // Demo entries later today than "now" would be in the future: drop them.
-                    val demo = SampleData.transactions(today).filterNot { it.date == today && it.time > now }
-                    dao.seed(Categories.defaultLimits, demo.map { it.toEntity() }, SampleData.subscriptions().map { it.toEntity() })
+                    val demo = SampleData.build(today, now)
+                    dao.seed(
+                        Categories.defaultLimits,
+                        demo.accounts.map { it.toEntity() },
+                        demo.transactions.map { it.toEntity() },
+                        demo.subscriptions.map { it.toEntity() },
+                        demo.transfers.map { it.toEntity() },
+                        demo.templates.map { it.toEntity() },
+                    )
                 } else {
-                    dao.seed(Categories.defaultLimits, emptyList(), emptyList())
+                    dao.seed(Categories.defaultLimits, emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
                 }
             }
             // Fresh installs and databases from before categories were editable.
             if (dao.categoryCount() == 0) dao.upsertCategories(positions(Categories.defaults))
             // One consistent first snapshot; transactions last, since the screens wait for them.
             Categories.replace(dao.categories().first().map { it.toModel() })
+            _accounts.value = dao.accounts().first().map { it.toModel() }
             _subscriptions.value = dao.subscriptions().first().map { it.toModel() }
             _limits.value = dao.limits().first()
             applyQuick(dao.quickTiles().first().map { Direction.valueOf(it.direction) to it.toModel() })
+            _transfers.value = dao.transfers().first().map { it.toModel() }
+            _templates.value = dao.templates().first().map { it.toModel() }
             _transactions.value = dao.transactions().first().map { it.toModel() }
 
             launch { dao.transactions().collect { list -> _transactions.value = list.map { it.toModel() } } }
@@ -72,6 +93,9 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
             launch { dao.limits().collect { _limits.value = it } }
             launch { dao.categories().collect { list -> Categories.replace(list.map { it.toModel() }) } }
             launch { dao.quickTiles().collect { list -> applyQuick(list.map { Direction.valueOf(it.direction) to it.toModel() }) } }
+            launch { dao.accounts().collect { list -> _accounts.value = list.map { it.toModel() } } }
+            launch { dao.transfers().collect { list -> _transfers.value = list.map { it.toModel() } } }
+            launch { dao.templates().collect { list -> _templates.value = list.map { it.toModel() } } }
             for (write in writes) write()
         }
     }
@@ -83,6 +107,12 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
     private fun write(block: suspend () -> Unit) {
         writes.trySend(block)
     }
+
+    /** The main account: new operations go to it, and so does anything whose account is gone. */
+    val mainAccount: Account? get() = _accounts.value.let { list -> list.firstOrNull { it.main } ?: list.firstOrNull() }
+
+    /** [id] if that account exists, otherwise the main one (HANDOFF §10a). */
+    fun accountOf(id: Long): Account? = _accounts.value.firstOrNull { it.id == id } ?: mainAccount
 
     /** Saves a transaction and returns its new id once it is stored. */
     suspend fun add(t: Transaction): Long {
@@ -116,10 +146,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
         write { dao.deleteSubscription(id) }
     }
 
-    /**
-     * HANDOFF §12a: saves an edited category everywhere at once (transactions titled with its old name
-     * are renamed with it), or adds a new one just before its direction's "Другое".
-     */
+    /** HANDOFF §12a: saves an edited category, or adds a new one just before its direction's "Другое". */
     fun saveCategory(c: Category) {
         val old = Categories.all.firstOrNull { it.id == c.id }
         val list = if (old != null) {
@@ -131,11 +158,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
             if (c.direction == Direction.Out) withNew + other else other + withNew
         }
         Categories.replace(list)
-        val renamed = if (old != null && old.name != c.name) Triple(c.id, old.name, c.name) else null
-        if (renamed != null) {
-            _transactions.update { l -> l?.map { if (it.categoryId == c.id && it.title == old!!.name) it.copy(title = c.name) else it } }
-        }
-        write { dao.saveCategories(positions(list), renamed) }
+        write { dao.upsertCategories(positions(list)) }
     }
 
     fun setQuick(dir: Direction, q: QuickTiles) {
@@ -144,14 +167,38 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
         write { dao.upsertQuickTiles(q.toEntity(dir)) }
     }
 
+    /** Id 0 adds a template at the end; any other id replaces that one. */
+    fun saveTemplate(t: Template) {
+        if (t.id != 0L) _templates.update { list -> list.map { if (it.id == t.id) t else it } }
+        write { dao.upsertTemplate(t.toEntity()) }
+    }
+
+    fun deleteTemplate(id: Long) {
+        _templates.update { list -> list.filterNot { it.id == id } }
+        write { dao.deleteTemplate(id) }
+    }
+
+    fun addTransfer(t: Transfer) {
+        write { dao.insertTransfer(t.copy(id = 0).toEntity()) }
+    }
+
+    fun deleteTransfer(id: Long) {
+        _transfers.update { list -> list.filterNot { it.id == id } }
+        write { dao.deleteTransfer(id) }
+    }
+
     /**
-     * Удалить все данные (HANDOFF §12): operations and subscriptions go; categories, limits and quick
-     * tiles return to the defaults. The screens empty on the tap, the database follows.
+     * Удалить все данные (HANDOFF §12c): operations, transfers, subscriptions and templates go; categories,
+     * limits and quick tiles return to the defaults; one cash account remains. The screens empty on the
+     * tap, the database follows.
      */
     fun wipe() {
         Categories.replace(Categories.defaults)
         _transactions.value = emptyList()
         _subscriptions.value = emptyList()
+        _transfers.value = emptyList()
+        _templates.value = emptyList()
+        _accounts.value = listOf(Account(1, CASH_NAME, "cash", 0, true))
         _limits.value = Categories.defaultLimits
         _quick.value = mapOf(Direction.Out to QuickTiles.defaultOut, Direction.In to QuickTiles.defaultIn)
         write { dao.wipe(Categories.defaultLimits, positions(Categories.defaults)) }

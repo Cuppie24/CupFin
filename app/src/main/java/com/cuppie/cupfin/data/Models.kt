@@ -3,22 +3,33 @@ package com.cuppie.cupfin.data
 import java.time.LocalDate
 import java.time.LocalTime
 
-/** One money movement. Every screen is derived from the list of these (HANDOFF §13). [amount] is in сум, always positive. */
+/**
+ * One expense or income. Every screen is derived from the list of these (HANDOFF §13). [amount] is
+ * always positive. [accountId] 0 or an account that no longer exists counts as the main account.
+ * A deleted category leaves the operation on "Без категории" with [lostId] and [lostName] kept, so a
+ * new category of that name can take it back (HANDOFF §12a).
+ */
 data class Transaction(
     val id: Long,
     val date: LocalDate,
     val time: LocalTime,
-    val title: String,
     val categoryId: String,
     val amount: Long,
     val direction: Direction,
     /** HANDOFF §9: optional, at most [COMMENT_MAX] characters; empty when there is none. */
     val comment: String = "",
+    val accountId: Long = 0,
+    val lostId: String? = null,
+    val lostName: String? = null,
 )
 
 const val COMMENT_MAX = 80
 
-/** HANDOFF §11. [dayOfMonth] is the charge day; a paused subscription ([active] = false) is left out of the monthly total. */
+/**
+ * HANDOFF §11. [dayOfMonth] is the charge day; a paused subscription ([active] = false) is left out of
+ * the monthly total and records nothing. [nextDate] is the next day it records an expense (null until
+ * the store works it out).
+ */
 data class Subscription(
     val id: Long,
     val name: String,
@@ -26,6 +37,39 @@ data class Subscription(
     val dayOfMonth: Int,
     val categoryId: String,
     val active: Boolean,
+    val accountId: Long = 0,
+    val nextDate: LocalDate? = null,
+    val lostId: String? = null,
+    val lostName: String? = null,
+)
+
+/** HANDOFF §10a, Счета. [start] is the balance before any operation; [icon] is an [AccountIcons] key. */
+data class Account(val id: Long, val name: String, val icon: String, val start: Long, val main: Boolean)
+
+/** Money moved between two accounts; not an expense or an income anywhere in the statistics. */
+data class Transfer(
+    val id: Long,
+    val date: LocalDate,
+    val time: LocalTime,
+    val from: Long,
+    val to: Long,
+    val amount: Long,
+    val comment: String = "",
+)
+
+/**
+ * HANDOFF §11a, Шаблоны: a ready-made operation. [amount] 0 = no amount; [used] grows each time the
+ * template is picked, so the most used come first.
+ */
+data class Template(
+    val id: Long,
+    val name: String,
+    val direction: Direction,
+    val categoryId: String,
+    val amount: Long,
+    val accountId: Long,
+    val comment: String,
+    val used: Long,
 )
 
 /**

@@ -10,7 +10,7 @@ import java.time.LocalTime
 class HistoryTest {
     private val today = LocalDate.of(2026, 12, 5)
     private fun tx(id: Long, day: Int, note: String, cat: String, amount: Long, dir: Direction = Direction.Out) =
-        Transaction(id, LocalDate.of(2026, 12, day), LocalTime.NOON, "", cat, amount, dir, comment = note)
+        Transaction(id, LocalDate.of(2026, 12, day), LocalTime.NOON, cat, amount, dir, comment = note)
 
     private val all = listOf(
         tx(1, 5, "Korzinka", "food", 100_000),

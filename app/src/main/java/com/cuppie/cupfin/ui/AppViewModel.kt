@@ -193,9 +193,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Closes the form; a non-zero amount becomes a transaction titled with its category, inserted
-     * by date. Every screen recalculates from the history (HANDOFF §9). An edit replaces its record,
-     * keeping its time and any title of its own (HANDOFF §10).
+     * Closes the form; a non-zero amount becomes a transaction on the main account, inserted by date.
+     * Every screen recalculates from the history (HANDOFF §9). An edit replaces its record and keeps its
+     * time; picking another category lets go of a deleted category's name (HANDOFF §10, §12b).
      */
     fun saveForm() {
         val f = form
@@ -205,9 +205,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         f.close()
         if (sum <= 0L) return
         if (edited != null && f.mode == FormMode.Transaction) {
-            val oldName = Categories[edited.categoryId].name
-            val title = if (edited.title != oldName) edited.title else Categories[f.category].name
-            val t = edited.copy(date = f.date, title = title, categoryId = f.category, amount = sum, direction = f.dir, comment = note)
+            val moved = f.category != edited.categoryId
+            val t = edited.copy(
+                date = f.date, categoryId = f.category, amount = sum, direction = f.dir, comment = note,
+                lostId = if (moved) null else edited.lostId, lostName = if (moved) null else edited.lostName,
+            )
             store.update(t)
             if (detailsId == t.id) detailsShown = t
             f.reset()
@@ -221,7 +223,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val now = LocalTime.now().withSecond(0).withNano(0)
-        val t = Transaction(0, f.date, now, Categories[f.category].name, f.category, sum, f.dir, note)
+        val t = Transaction(0, f.date, now, f.category, sum, f.dir, note, accountId = store.mainAccount?.id ?: 0)
         viewModelScope.launch { justSaved = store.add(t) }
         f.reset()
     }

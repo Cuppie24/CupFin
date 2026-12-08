@@ -5,6 +5,7 @@ import androidx.room.AutoMigration
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
+import androidx.room.DeleteColumn
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.Insert
@@ -15,17 +16,23 @@ import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
+import androidx.room.migration.AutoMigrationSpec
+import androidx.sqlite.SQLiteConnection
+import com.cuppie.cupfin.data.Account
+import com.cuppie.cupfin.data.CASH_NAME
 import com.cuppie.cupfin.data.Category
 import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.data.QuickTiles
 import com.cuppie.cupfin.data.Subscription
+import com.cuppie.cupfin.data.Template
+import com.cuppie.cupfin.data.Transfer
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.LocalTime
 import com.cuppie.cupfin.data.Transaction as Tx
 
 /**
- * One money movement. Dates and times are stored as plain numbers (epoch day, second of day) so
+ * One expense or income. Dates and times are stored as plain numbers (epoch day, second of day) so
  * sorting and range filters stay cheap integer comparisons; the direction is stored by name.
  */
 @Entity(tableName = "transactions", indices = [Index("date", "time")])
@@ -33,13 +40,16 @@ data class TransactionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long,
     val date: Long,
     val time: Int,
-    val title: String,
     val categoryId: String,
     val amount: Long,
     val direction: String,
     @ColumnInfo(defaultValue = "") val comment: String,
+    @ColumnInfo(defaultValue = "1") val accountId: Long,
+    val lostId: String?,
+    val lostName: String?,
 )
 
+/** [nextDate] is an epoch day; 0 = not worked out yet. */
 @Entity(tableName = "subscriptions")
 data class SubscriptionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long,
@@ -48,6 +58,10 @@ data class SubscriptionEntity(
     val dayOfMonth: Int,
     val categoryId: String,
     val active: Boolean,
+    @ColumnInfo(defaultValue = "1") val accountId: Long,
+    @ColumnInfo(defaultValue = "0") val nextDate: Long,
+    val lostId: String?,
+    val lostName: String?,
 )
 
 /** Monthly limit of one ring segment ([com.cuppie.cupfin.data.Categories.ringSlots] index). */
@@ -77,15 +91,55 @@ data class QuickTilesEntity(
     val lastOn: Boolean,
 )
 
-fun TransactionEntity.toModel() = Tx(
-    id, LocalDate.ofEpochDay(date), LocalTime.ofSecondOfDay(time.toLong()), title, categoryId, amount, Direction.valueOf(direction), comment,
+/** Accounts in the order they were added. */
+@Entity(tableName = "accounts")
+data class AccountEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long,
+    val name: String,
+    val icon: String,
+    val start: Long,
+    val main: Boolean,
 )
 
-fun Tx.toEntity() = TransactionEntity(id, date.toEpochDay(), time.toSecondOfDay(), title, categoryId, amount, direction.name, comment)
+@Entity(tableName = "transfers", indices = [Index("date", "time")])
+data class TransferEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long,
+    val date: Long,
+    val time: Int,
+    val fromId: Long,
+    val toId: Long,
+    val amount: Long,
+    val comment: String,
+)
 
-fun SubscriptionEntity.toModel() = Subscription(id, name, amount, dayOfMonth, categoryId, active)
+@Entity(tableName = "templates")
+data class TemplateEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long,
+    val name: String,
+    val direction: String,
+    val categoryId: String,
+    val amount: Long,
+    val accountId: Long,
+    val comment: String,
+    val used: Long,
+)
 
-fun Subscription.toEntity() = SubscriptionEntity(id, name, amount, dayOfMonth, categoryId, active)
+fun TransactionEntity.toModel() = Tx(
+    id, LocalDate.ofEpochDay(date), LocalTime.ofSecondOfDay(time.toLong()), categoryId, amount, Direction.valueOf(direction), comment,
+    accountId, lostId, lostName,
+)
+
+fun Tx.toEntity() = TransactionEntity(
+    id, date.toEpochDay(), time.toSecondOfDay(), categoryId, amount, direction.name, comment, accountId, lostId, lostName,
+)
+
+fun SubscriptionEntity.toModel() = Subscription(
+    id, name, amount, dayOfMonth, categoryId, active, accountId, nextDate.takeIf { it != 0L }?.let(LocalDate::ofEpochDay), lostId, lostName,
+)
+
+fun Subscription.toEntity() = SubscriptionEntity(
+    id, name, amount, dayOfMonth, categoryId, active, accountId, nextDate?.toEpochDay() ?: 0L, lostId, lostName,
+)
 
 fun CategoryEntity.toModel() = Category(id, name, icon, Direction.valueOf(direction), color)
 
@@ -94,6 +148,21 @@ fun Category.toEntity(position: Int) = CategoryEntity(id, name, icon, color, dir
 fun QuickTilesEntity.toModel() = QuickTiles(pins.split(',').filter { it.isNotEmpty() }, lastId, lastOn)
 
 fun QuickTiles.toEntity(dir: Direction) = QuickTilesEntity(dir.name, pins.joinToString(","), lastId, lastOn)
+
+fun AccountEntity.toModel() = Account(id, name, icon, start, main)
+
+fun Account.toEntity() = AccountEntity(id, name, icon, start, main)
+
+fun TransferEntity.toModel() = Transfer(id, LocalDate.ofEpochDay(date), LocalTime.ofSecondOfDay(time.toLong()), fromId, toId, amount, comment)
+
+fun Transfer.toEntity() = TransferEntity(id, date.toEpochDay(), time.toSecondOfDay(), from, to, amount, comment)
+
+fun TemplateEntity.toModel() = Template(id, name, Direction.valueOf(direction), categoryId, amount, accountId, comment, used)
+
+fun Template.toEntity() = TemplateEntity(id, name, direction.name, categoryId, amount, accountId, comment, used)
+
+/** The one account of a fresh install, a wipe and a database from before accounts. */
+private val cashAccount = AccountEntity(1, CASH_NAME, "cash", 0, true)
 
 @Dao
 abstract class FinanceDao {
@@ -113,6 +182,15 @@ abstract class FinanceDao {
     @Query("SELECT * FROM quick_tiles")
     abstract fun quickTiles(): Flow<List<QuickTilesEntity>>
 
+    @Query("SELECT * FROM accounts ORDER BY id")
+    abstract fun accounts(): Flow<List<AccountEntity>>
+
+    @Query("SELECT * FROM transfers ORDER BY date DESC, time DESC, id DESC")
+    abstract fun transfers(): Flow<List<TransferEntity>>
+
+    @Query("SELECT * FROM templates ORDER BY id")
+    abstract fun templates(): Flow<List<TemplateEntity>>
+
     @Insert
     abstract suspend fun insert(t: TransactionEntity): Long
 
@@ -127,6 +205,27 @@ abstract class FinanceDao {
 
     @Query("DELETE FROM subscriptions WHERE id = :id")
     abstract suspend fun deleteSubscription(id: Long)
+
+    @Upsert
+    abstract suspend fun upsertAccount(a: AccountEntity): Long
+
+    @Upsert
+    abstract suspend fun upsertAccounts(a: List<AccountEntity>)
+
+    @Query("DELETE FROM accounts WHERE id = :id")
+    abstract suspend fun deleteAccount(id: Long)
+
+    @Insert
+    abstract suspend fun insertTransfer(t: TransferEntity): Long
+
+    @Query("DELETE FROM transfers WHERE id = :id")
+    abstract suspend fun deleteTransfer(id: Long)
+
+    @Upsert
+    abstract suspend fun upsertTemplate(t: TemplateEntity): Long
+
+    @Query("DELETE FROM templates WHERE id = :id")
+    abstract suspend fun deleteTemplate(id: Long)
 
     /** Steps a limit in SQL, so quick repeated taps never read a stale value. */
     @Query("UPDATE limits SET value = MAX(:min, value + :delta) WHERE slot = :slot")
@@ -144,16 +243,6 @@ abstract class FinanceDao {
     @Upsert
     abstract suspend fun upsertQuickTiles(q: QuickTilesEntity)
 
-    /** Transactions titled with a category's old name follow its rename (HANDOFF §12a). */
-    @Query("UPDATE transactions SET title = :new WHERE categoryId = :id AND title = :old")
-    abstract suspend fun renameTitles(id: String, old: String, new: String)
-
-    @Transaction
-    open suspend fun saveCategories(c: List<CategoryEntity>, renamed: Triple<String, String, String>?) {
-        upsertCategories(c)
-        if (renamed != null) renameTitles(renamed.first, renamed.second, renamed.third)
-    }
-
     @Insert
     protected abstract suspend fun insertLimits(l: List<LimitEntity>)
 
@@ -162,6 +251,30 @@ abstract class FinanceDao {
 
     @Insert
     protected abstract suspend fun insertSubscriptions(s: List<SubscriptionEntity>)
+
+    @Insert
+    protected abstract suspend fun insertTransfers(t: List<TransferEntity>)
+
+    @Insert
+    protected abstract suspend fun insertTemplates(t: List<TemplateEntity>)
+
+    /** First launch: default limits and one cash account, or (debug builds) the whole demo data set. */
+    @Transaction
+    open suspend fun seed(
+        limits: List<Long>,
+        accounts: List<AccountEntity>,
+        transactions: List<TransactionEntity>,
+        subscriptions: List<SubscriptionEntity>,
+        transfers: List<TransferEntity>,
+        templates: List<TemplateEntity>,
+    ) {
+        insertLimits(limits.mapIndexed { i, v -> LimitEntity(i, v) })
+        upsertAccounts(accounts.ifEmpty { listOf(cashAccount) })
+        insertTransactions(transactions)
+        insertSubscriptions(subscriptions)
+        insertTransfers(transfers)
+        insertTemplates(templates)
+    }
 
     @Query("DELETE FROM transactions")
     protected abstract suspend fun clearTransactions()
@@ -178,33 +291,59 @@ abstract class FinanceDao {
     @Query("DELETE FROM quick_tiles")
     protected abstract suspend fun clearQuickTiles()
 
-    /** Удалить все данные (HANDOFF §12): everything goes, the catalogue and limits start over. */
+    @Query("DELETE FROM accounts")
+    protected abstract suspend fun clearAccounts()
+
+    @Query("DELETE FROM transfers")
+    protected abstract suspend fun clearTransfers()
+
+    @Query("DELETE FROM templates")
+    protected abstract suspend fun clearTemplates()
+
+    /**
+     * Удалить все данные (HANDOFF §12c): everything goes; the catalogue and limits start over and one
+     * cash account remains.
+     */
     @Transaction
     open suspend fun wipe(limits: List<Long>, categories: List<CategoryEntity>) {
         clearTransactions()
         clearSubscriptions()
+        clearTransfers()
+        clearTemplates()
+        clearAccounts()
         clearLimits()
         clearCategories()
         clearQuickTiles()
         insertLimits(limits.mapIndexed { i, v -> LimitEntity(i, v) })
         upsertCategories(categories)
+        upsertAccounts(listOf(cashAccount))
     }
+}
 
-    /** First launch: default limits plus (debug builds only) the demo data, in one transaction. */
-    @Transaction
-    open suspend fun seed(limits: List<Long>, transactions: List<TransactionEntity>, subscriptions: List<SubscriptionEntity>) {
-        insertLimits(limits.mapIndexed { i, v -> LimitEntity(i, v) })
-        insertTransactions(transactions)
-        insertSubscriptions(subscriptions)
+/**
+ * v3: accounts, transfers and templates; operations and subscriptions get an account (the one cash
+ * account that existing data moves to) and keep a deleted category's name; subscriptions remember
+ * their next charge day; operations lose the store title the screens no longer show.
+ */
+@DeleteColumn(tableName = "transactions", columnName = "title")
+class V3Migration : AutoMigrationSpec {
+    override fun onPostMigrate(connection: SQLiteConnection) {
+        connection.prepare("INSERT OR IGNORE INTO accounts (id, name, icon, start, main) VALUES (1, ?, 'cash', 0, 1)").use {
+            it.bindText(1, CASH_NAME)
+            it.step()
+        }
     }
 }
 
 @Database(
-    entities = [TransactionEntity::class, SubscriptionEntity::class, LimitEntity::class, CategoryEntity::class, QuickTilesEntity::class],
-    version = 2,
+    entities = [
+        TransactionEntity::class, SubscriptionEntity::class, LimitEntity::class, CategoryEntity::class, QuickTilesEntity::class,
+        AccountEntity::class, TransferEntity::class, TemplateEntity::class,
+    ],
+    version = 3,
     exportSchema = true,
-    // v2: transaction comments, editable categories, quick tiles.
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    // v2: transaction comments, editable categories, quick tiles. v3: see V3Migration.
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3, spec = V3Migration::class)],
 )
 abstract class CupFinDatabase : RoomDatabase() {
     abstract fun dao(): FinanceDao

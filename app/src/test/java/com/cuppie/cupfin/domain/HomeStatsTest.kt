@@ -13,7 +13,7 @@ class HomeStatsTest {
     private val today = LocalDate.of(2026, 12, 5) // Saturday
 
     private fun tx(day: Int, cat: String, amount: Long, dir: Direction = Direction.Out) =
-        Transaction(0, LocalDate.of(2026, 12, day), LocalTime.NOON, "t", cat, amount, dir)
+        Transaction(0, LocalDate.of(2026, 12, day), LocalTime.NOON, cat, amount, dir, comment = "t")
 
     private val list = listOf(
         tx(5, "food", 124_000),
@@ -27,7 +27,7 @@ class HomeStatsTest {
         assertEquals(449_000, s.total)
         assertEquals(124_000, s.slots[0]) // Продукты
         assertEquals(325_000, s.slots[5]) // Другое = Здоровье + Коммуналка
-        assertEquals("t", s.last?.title)
+        assertEquals("t", s.last?.comment)
     }
 
     @Test fun currentMonthShowsFiveRollingWeeks() {
@@ -49,7 +49,7 @@ class HomeStatsTest {
     }
 
     private fun tx2(day: Int, month: Int, cat: String, amount: Long) =
-        Transaction(0, LocalDate.of(2026, month, day), LocalTime.NOON, "t", cat, amount, Direction.Out)
+        Transaction(0, LocalDate.of(2026, month, day), LocalTime.NOON, cat, amount, Direction.Out)
 
     @Test fun weekHasSevenDays() {
         val s = homeStats(list, Period.Week(WeekStart.of(today)), today)
