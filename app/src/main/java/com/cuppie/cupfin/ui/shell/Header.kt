@@ -21,6 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -42,14 +44,13 @@ fun SharedHeader(
     periodLabel: String,
     showPeriod: Boolean,
     periodOpen: Boolean,
-    settingsOpen: Boolean,
+    gearHidden: () -> Boolean,
     onPeriodClick: () -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val pillAlpha by animateFloatAsState(if (showPeriod) 1f else 0f, Springs.effects(), label = "pillAlpha")
     val chevron by animateFloatAsState(if (periodOpen) 180f else 0f, Springs.spatialFast(), label = "chevron")
-    val gear by animateFloatAsState(if (settingsOpen) 60f else 0f, Springs.spatial(), label = "gear")
 
     Row(
         modifier.fillMaxWidth().height(48.dp).padding(horizontal = 4.dp),
@@ -79,8 +80,10 @@ fun SharedHeader(
             PathIcon(Glyphs.ChevronDown, size = 16.dp, strokeWidth = 2.8f, modifier = Modifier.graphicsLayer { rotationZ = chevron })
         }
         Spacer(Modifier.weight(1f))
+        // Hidden while Настройки is on screen: the gear morph below stands in for it.
         Box(
             Modifier
+                .graphicsLayer { alpha = if (gearHidden()) 0f else 1f }
                 .size(48.dp)
                 .clip(CircleShape)
                 .background(CupFinColors.Tonal)
@@ -88,7 +91,59 @@ fun SharedHeader(
                 .semantics { contentDescription = "Настройки" },
             contentAlignment = Alignment.Center,
         ) {
-            PathIcon(Glyphs.Gear, size = 24.dp, strokeWidth = 2f, modifier = Modifier.graphicsLayer { rotationZ = gear })
+            PathIcon(Glyphs.Gear, size = 24.dp, strokeWidth = 2f)
         }
+    }
+}
+
+/**
+ * HANDOFF §5.2, gear → back button: opening Настройки, the header's gear travels from the top right to the
+ * back button's place at the top left while its icon turns into the back arrow (pointing right, the way
+ * the page leaves): the two icons cross-fade while turning together through 180°. Driven by the page's
+ * own slide, so it follows the finger on a swipe back and reverses on close. Only drawn while the page
+ * is on screen; everything moves in the layer, nothing recomposes per frame.
+ *
+ * [fromY] and [toY] are how far the header and the settings page have scrolled away.
+ */
+@Composable
+fun GearMorph(progress: () -> Float, fromY: () -> Float, toY: () -> Float, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .layout { m, c ->
+                val btn = 48.dp.roundToPx()
+                val p = m.measure(Constraints.fixed(btn, btn))
+                val startX = c.maxWidth - 20.dp.toPx() - btn
+                val endX = 16.dp.toPx()
+                layout(c.maxWidth, btn) {
+                    p.placeWithLayer(0, 0) {
+                        val t = progress()
+                        translationX = startX + (endX - startX) * t
+                        translationY = fromY() + (toY() - fromY()) * t
+                        alpha = if (t > 0.003f) 1f else 0f
+                    }
+                }
+            }
+            .clip(CircleShape)
+            .background(CupFinColors.Tonal)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = "Назад" },
+        contentAlignment = Alignment.Center,
+    ) {
+        PathIcon(
+            Glyphs.Gear, size = 24.dp, strokeWidth = 2f,
+            modifier = Modifier.graphicsLayer {
+                val t = progress()
+                alpha = (1f - t).coerceIn(0f, 1f)
+                rotationZ = 180f * t
+            },
+        )
+        PathIcon(
+            Glyphs.ChevronRight, size = 22.dp, strokeWidth = 2.6f,
+            modifier = Modifier.graphicsLayer {
+                val t = progress()
+                alpha = t.coerceIn(0f, 1f)
+                rotationZ = 180f * (1f - t.coerceAtMost(1f))
+            },
+        )
     }
 }

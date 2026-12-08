@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,19 +37,20 @@ import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.cupText
 
 /**
- * Настройки (HANDOFF §12): profile, Бюджет → Месячные лимиты, two notification switches (they
+ * Настройки (HANDOFF §12): profile, Бюджет → Месячные лимиты and Категории, two notification switches (they
  * hold their state; notifications themselves are not built), read-only general settings, version.
  */
 @Composable
-fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onLimits: () -> Unit) {
+fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, onCategories: () -> Unit) {
     val limits by vm.store.limits.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "—"
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = pagePadding()) {
-        item { PageTitle("Настройки", "Назад", onBack) }
+    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pagePadding()) {
+        // The header's gear turns into this page's back button, so the title only leaves room for it.
+        item { PageTitle("Настройки", "Назад", null) }
         item {
             Row(
                 Modifier
@@ -69,28 +71,14 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onLimits: () -> Unit) {
             }
         }
         item { Section("Бюджет") }
+        item { NavRow("Месячные лимиты", "${Categories.ringSlots.size} категорий · всего ${groupDigits(limits.sum())}", onLimits) }
         item {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 68.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(CupFinColors.Card)
-                    .clickable(role = Role.Button, onClick = onLimits)
-                    .padding(horizontal = 18.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Месячные лимиты", style = cupText(16, 700))
-                    Text(
-                        "${Categories.ringSlots.size} категорий · всего ${groupDigits(limits.sum())}",
-                        style = cupText(13, 600, tabular = true),
-                        color = CupFinColors.TextSecondary,
-                    )
-                }
-                PathIcon(Glyphs.ChevronRight, size = 18.dp, strokeWidth = 2.6f, tint = CupFinColors.TextSecondary)
-            }
+            NavRow(
+                "Категории",
+                "Расходов: ${Categories.expense.size} · доходов: ${Categories.income.size}",
+                onCategories,
+                Modifier.padding(top = 8.dp),
+            )
         }
         item { Section("Уведомления") }
         item {
@@ -152,5 +140,27 @@ private fun ValueRow(title: String, value: String) {
     ) {
         Text(title, style = cupText(16, 700), modifier = Modifier.weight(1f))
         Text(value, style = cupText(15, 700), color = CupFinColors.TextSecondary, maxLines = 1)
+    }
+}
+
+/** A 68 dp white row that opens a sub-screen. */
+@Composable
+private fun NavRow(title: String, subtitle: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 68.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(CupFinColors.Card)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = cupText(16, 700))
+            Text(subtitle, style = cupText(13, 600, tabular = true), color = CupFinColors.TextSecondary)
+        }
+        PathIcon(Glyphs.ChevronRight, size = 18.dp, strokeWidth = 2.6f, tint = CupFinColors.TextSecondary)
     }
 }

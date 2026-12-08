@@ -71,6 +71,10 @@ import com.cuppie.cupfin.ui.subscriptions.SubscriptionsScreen
 import com.cuppie.cupfin.ui.settings.LimitsScreen
 import com.cuppie.cupfin.ui.settings.SettingsScreen
 import com.cuppie.cupfin.ui.settings.SlidePage
+import com.cuppie.cupfin.ui.settings.PageMotion
+import com.cuppie.cupfin.ui.settings.CategoriesScreen
+import com.cuppie.cupfin.ui.settings.CategoryEditor
+import com.cuppie.cupfin.ui.settings.CategoryEditorSheet
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.Springs
@@ -116,7 +120,19 @@ fun AppShell(vm: AppViewModel) {
     // drawn at all (they stay composed and laid out).
     var settingsCover by remember { mutableStateOf(false) }
     var limitsCover by remember { mutableStateOf(false) }
-    val tabsCovered by remember { derivedStateOf { formMotion.covers || settingsCover || limitsCover } }
+    var categoriesCover by remember { mutableStateOf(false) }
+    val tabsCovered by remember { derivedStateOf { formMotion.covers || settingsCover || limitsCover || categoriesCover } }
+
+    var categoriesOpen by rememberSaveable { mutableStateOf(false) }
+    val settingsMotion = remember { PageMotion() }
+    val limitsMotion = remember { PageMotion() }
+    val categoriesMotion = remember { PageMotion() }
+    val settingsList = rememberLazyListState()
+    val editor = remember { CategoryEditor() }
+    val settingsShown by remember { derivedStateOf { settingsMotion.slide.value > 0.003f } }
+    val density = LocalDensity.current
+    // HANDOFF §5.2: the tab bar and "+" slide down out of view with the settings page.
+    val barDrop = Modifier.graphicsLayer { translationY = with(density) { 140.dp.toPx() } * settingsMotion.slide.value.coerceAtLeast(0f) }
 
     CompositionLocalProvider(LocalContentColor provides CupFinColors.Accent) {
     // No background here: the window theme already paints the page colour.
@@ -147,7 +163,7 @@ fun AppShell(vm: AppViewModel) {
             periodLabel = periodLabel(period, vm.today),
             showPeriod = tab != Tab.Subscriptions,
             periodOpen = periodOpen,
-            settingsOpen = settingsOpen,
+            gearHidden = { settingsMotion.slide.value > 0.003f },
             onPeriodClick = {
                 // The panel is anchored to the top of the screen, so bring the page back to its start first.
                 scope.launch { lists[tab.ordinal].scrollToItem(0) }
@@ -164,13 +180,41 @@ fun AppShell(vm: AppViewModel) {
         )
       }
 
-        // Настройки and Месячные лимиты cover the tabs; the bottom bar stays on top (HANDOFF §12).
-        SlidePage(open = settingsOpen, onClose = { settingsOpen = false }, onCovering = { settingsCover = it }) {
-            SettingsScreen(vm, onBack = { settingsOpen = false }, onLimits = { limitsOpen = true })
+        // Настройки and its sub-screens cover the tabs; the bottom bar slides away under them (HANDOFF §5.2).
+        SlidePage(
+            open = settingsOpen,
+            onClose = { settingsOpen = false },
+            motion = settingsMotion,
+            swipeEnabled = !limitsOpen && !categoriesOpen,
+            onCovering = { settingsCover = it },
+        ) {
+            SettingsScreen(vm, settingsList, onLimits = { limitsOpen = true }, onCategories = { categoriesOpen = true })
         }
-        SlidePage(open = limitsOpen, onClose = { limitsOpen = false }, onCovering = { limitsCover = it }) {
+        if (settingsShown) {
+            GearMorph(
+                progress = { settingsMotion.slide.value },
+                fromY = { -headerY.value },
+                toY = { -settingsList.headerScroll() },
+                onClick = { settingsOpen = false },
+                modifier = Modifier.statusBarsPadding(),
+            )
+        }
+        SlidePage(open = limitsOpen, onClose = { limitsOpen = false }, motion = limitsMotion, onCovering = { limitsCover = it }) {
             LimitsScreen(vm, onBack = { limitsOpen = false })
         }
+        SlidePage(
+            open = categoriesOpen,
+            onClose = { categoriesOpen = false },
+            motion = categoriesMotion,
+            swipeEnabled = !editor.open,
+            onCovering = { categoriesCover = it },
+        ) {
+            CategoriesScreen(editor, onBack = { categoriesOpen = false })
+        }
+        CategoryEditorSheet(editor, onSave = {
+            vm.store.saveCategory(it)
+            editor.close()
+        })
 
         TabPill(
             selected = tab,
@@ -179,10 +223,12 @@ fun AppShell(vm: AppViewModel) {
                 filterOpen = false
                 settingsOpen = false
                 limitsOpen = false
+                categoriesOpen = false
                 vm.selectTab(it)
             },
             modifier = Modifier
                 .align(Alignment.BottomStart)
+                .then(barDrop)
                 .navigationBarsPadding()
                 .padding(start = 16.dp, bottom = 24.dp),
         )
@@ -205,6 +251,7 @@ fun AppShell(vm: AppViewModel) {
             },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
+                .then(barDrop)
                 .navigationBarsPadding()
                 .padding(end = 16.dp, bottom = 24.dp)
                 // Above the form while it is up; otherwise under the overlays' scrim.
