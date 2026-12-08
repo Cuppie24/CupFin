@@ -72,6 +72,9 @@ private val HG = (2.5f / R * 180f / PI).toFloat()
 // the segment's own cap; it fits when it clears the previous segment's cap and rim, which reach
 // CAP_RIM past that segment's end: badge + rim + 1.5 dp of air, as an angle (about 21°).
 private val ICON_MIN_DEG = ((BADGE + CAP_RIM + 1.5f) / R * 180f / PI).toFloat()
+
+/** The thin line between two straight (small) segments, as an angle: the rim's 2.5 dp. */
+private val SEP_DEG = (2.5f / R * 180f / PI).toFloat()
 private const val LABEL_MIN_DEG = 14f
 
 // A short segment's body shows only where its cap and the previous cap's rim leave the ring's edge
@@ -218,6 +221,9 @@ fun CategoryRing(
         val card = CupFinColors.Card
         fun fade(s: Seg) = fades[items[s.slot].key]?.value ?: 0f
         fun colorOf(s: Seg) = fade(s).let { f -> if (f <= 0f) colors[s.slot] else lerp(colors[s.slot], card, 0.7f * f) }
+        // HANDOFF §8.3: only a segment big enough for its badge gets the round end; by the final share,
+        // so a segment keeps its shape while the ring sweeps in.
+        fun flat(s: Seg) = s.target * 360f < ICON_MIN_DEG
         val first = segs.first()
         val last = segs.last()
 
@@ -227,26 +233,42 @@ fun CategoryRing(
         arc(colorOf(first), -90f - DG - 3f, -90f + HG + 0.6f)
 
         // Back to front: each cap lies over the start of the next segment.
-        for (s in segs.asReversed()) {
+        for ((index, s) in segs.withIndex().reversed()) {
             val color = colorOf(s)
+            // Where this body starts: the first at the top (just past the rim gap); after a round end,
+            // under that cap; after a straight piece, right at its separator.
+            val prevFlat = index > 0 && flat(segs[index - 1])
+            val from = when {
+                s === first -> s.start + HG
+                prevFlat -> s.start
+                else -> s.start - DG
+            }
+            if (flat(s)) {
+                // Too small for a round end and badge (it would be all cap, a bead): a straight piece of
+                // the ring, with a thin separator in the rim colour over the next segment's start.
+                arc(color, from, s.end)
+                arc(CupFinColors.OnAccent, s.end - SEP_DEG / 2f, s.end + SEP_DEG / 2f)
+                continue
+            }
             val capAt = s.end - DG
             val cap = pt(capAt, R)
             // Piece 3: the first segment's rim is only the front half; a full one would cut the underlay.
             if (s === first) frontHalf(CupFinColors.OnAccent, capAt, CAP_RIM) else drawCircle(CupFinColors.OnAccent, CAP_RIM * k, cap)
-            // The first body starts at the top (just past the rim gap); the others start under the previous cap.
-            // A tiny segment's body narrows away (see BODY_MIN_DEG).
-            val width = if (s === first) 1f else ((s.end - s.start - BODY_MIN_DEG) / (BODY_FULL_DEG - BODY_MIN_DEG)).coerceIn(0f, 1f)
-            if (width > 0f) arc(color, if (s === first) s.start + HG else s.start - DG, capAt, width)
+            // A body whose start hides under the previous cap narrows away while it is tiny (see
+            // BODY_MIN_DEG); after a straight piece nothing covers it, so it stays full width.
+            val width = if (s === first || prevFlat) 1f else ((s.end - s.start - BODY_MIN_DEG) / (BODY_FULL_DEG - BODY_MIN_DEG)).coerceIn(0f, 1f)
+            if (width > 0f) arc(color, from, capAt, width)
             drawCircle(color, CAP * k, cap)
         }
 
         // Piece 2: the last cap redrawn over everything, since a small first segment's cap reaches back
         // past the top. If the last segment is shorter than a cap, only the part its neighbour's cap
         // does not cover (a crescent), or it would hide its small neighbours.
-        if (sweep.value > 0.985f && last !== first) {
+        if (sweep.value > 0.985f && last !== first && !flat(last)) {
             val capAt = last.end - DG
             val arcLen = (last.end - last.start) * PI.toFloat() / 180f * R
-            if (arcLen < CAP + CAP_RIM) {
+            // The crescent is cut by the previous cap; after a straight piece there is none to cut by.
+            if (arcLen < CAP + CAP_RIM && !flat(segs[segs.size - 2])) {
                 val c1 = pt(capAt, R)
                 val c0 = pt(last.start - DG, R)
                 for ((r, color) in listOf(CAP_RIM to CupFinColors.OnAccent, CAP to colorOf(last))) {
