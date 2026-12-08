@@ -70,6 +70,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.zIndex
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.domain.groupDigits
@@ -240,7 +241,9 @@ private fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Unit
             // Room for Сохранить: 28 dp gap, the 72 dp button, 24 dp to the edge.
             Spacer(Modifier.height(124.dp))
         }
-        CategorySheet(form, sheet, Modifier.padding(top = top + 40.dp))
+        // Above the date pill, which is composed last so its calendar can darken the whole form; the two
+        // are never open together.
+        CategorySheet(form, sheet, Modifier.zIndex(1f).padding(top = top + 40.dp))
         SaveButton(
             onSave, sheet, enabled = !form.sheetOpen,
             modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 16.dp, bottom = 24.dp),
