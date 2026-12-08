@@ -59,9 +59,9 @@ Gradle needs a JDK: on Windows use Android Studio's, e.g.
 transaction); История with filters; add form; Подписки with add/edit/delete; Настройки and Месячные лимиты;
 Room persistence; baseline and startup profiles (emulator: cold start 628 → 539 ms); tab pages kept alive
 (`ui/shell/TabPages.kt`); back through layers and a loop-free tab history, with predictive back everywhere
-(`ui/common/BackGesture.kt`); swipe between tabs; category colours and an editable catalogue (Категории,
+(`ui/layer/BackGesture.kt`); swipe between tabs; category colours and an editable catalogue (Категории,
 Room v2); filter bottom sheet with chips; transaction details sheet with edit, delete and comment;
-quick-category edit mode (`ui/add/QuickTileEditor.kt`); swipe-anywhere sheets (`ui/common/BottomSheet.kt`);
+quick-category edit mode (`ui/add/QuickTileEditor.kt`); swipe-anywhere sheets (`ui/layer/BottomSheet.kt`);
 full-width settings pages with swipe back and the gear morph; calendar pager; dollar app icon.
 
 The overdraw and off-screen-layer fixes (phone trace): over-budget frames 19 % → 11 %, layer flushes
