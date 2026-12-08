@@ -320,7 +320,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // takes the category's.
             val name = f.templateName.text.toString().trim().ifEmpty { Categories[f.category].name }
             val base = f.editingTemplate ?: Template(0, name, f.dir, f.category, 0, account, "", used = 0)
-            store.saveTemplate(base.copy(name = name, direction = f.dir, categoryId = f.category, amount = sum, accountId = account, comment = note))
+            store.saveTemplate(base.copy(name = name, direction = f.dir, categoryId = f.category, amount = sum, accountId = account, comment = ""))
             return
         }
         if (sum <= 0L) return

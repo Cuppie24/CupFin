@@ -24,6 +24,9 @@ import java.time.LocalDate
 const val MAX_DIGITS = 9
 const val MAX_NAME = 28
 
+/** HANDOFF §11a.1: the comment of an operation made from a template. */
+fun templateComment(name: String): String = "Шаблон: $name"
+
 /** One form for four cases (HANDOFF §9, §10, §11.3): a new or edited transaction, a new or edited subscription. */
 enum class FormMode { Transaction, Subscription, Template }
 
@@ -201,7 +204,7 @@ class AddFormState(
         val cat = t?.categoryId?.let { Categories.pickable(it, d) } ?: selected.getValue(d)
         selected[d] = cat
         useCategory(d, cat)
-        comment.setTextAndPlaceCursorAtEnd(t?.comment ?: "")
+        comment.clearText()
         origin = from
         originDark = false
         open = true
@@ -223,7 +226,8 @@ class AddFormState(
         useCategory(t.direction, cat)
         amount = t.amount.takeIf { it > 0 }?.toString()?.take(MAX_DIGITS) ?: ""
         date = today
-        comment.setTextAndPlaceCursorAtEnd(t.comment)
+        // The operation says where it came from; templates have no comment of their own.
+        comment.setTextAndPlaceCursorAtEnd(templateComment(t.name))
         stale = true
         origin = from
         originDark = false

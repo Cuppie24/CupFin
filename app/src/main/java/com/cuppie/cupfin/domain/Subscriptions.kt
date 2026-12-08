@@ -43,9 +43,15 @@ class ChargePlan(val charges: List<Transaction>, val changed: List<Subscription>
 /** Every charge is recorded at 09:00 (HANDOFF §11.2). */
 val CHARGE_TIME: LocalTime = LocalTime.of(9, 0)
 
+private const val CHARGE_PREFIX = "Подписка: "
+
+/** The comment of an operation a subscription recorded, and the name back from it. */
+fun chargeComment(name: String): String = CHARGE_PREFIX + name
+fun chargeName(comment: String): String = comment.removePrefix(CHARGE_PREFIX)
+
 /**
  * HANDOFF §11.2: every active subscription whose next date has come records an ordinary expense on
- * that date at 09:00, with its name as the comment, on its own account and category; missed months are
+ * that date at 09:00, with "Подписка: <name>" as the comment, on its own account and category; missed months are
  * all caught up, each on its own date. A subscription without a next date (older data) only gets one,
  * the next future day, and records nothing. Paused ones are skipped.
  */
@@ -63,7 +69,7 @@ fun subscriptionCharges(subs: List<Subscription>, today: LocalDate): ChargePlan 
         while (next!! <= today) {
             charges += Transaction(
                 id = 0, date = next, time = CHARGE_TIME, categoryId = s.categoryId, amount = s.amount,
-                direction = Direction.Out, comment = s.name, accountId = s.accountId,
+                direction = Direction.Out, comment = chargeComment(s.name), accountId = s.accountId,
                 lostId = s.lostId, lostName = s.lostName,
             )
             next = followingCharge(next, s.dayOfMonth)

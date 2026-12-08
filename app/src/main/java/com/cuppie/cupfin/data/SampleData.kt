@@ -118,7 +118,7 @@ object SampleData {
             Template(1, "Обед", Direction.Out, "cafe", 45_000, CARD, "", 9),
             Template(2, "Такси на работу", Direction.Out, "taxi", 32_000, PAYME, "", 8),
             Template(3, "Продукты на неделю", Direction.Out, "food", 150_000, CASH, "", 7),
-            Template(4, "Интернет", Direction.Out, "net", 70_000, CARD, "Домашний", 3),
+            Template(4, "Интернет", Direction.Out, "net", 70_000, CARD, "", 3),
             Template(5, "Аренда квартиры", Direction.Out, "home", 3_000_000, CARD, "", 2),
             Template(6, "Зарплата", Direction.In, "salary", 9_000_000, CARD, "", 1),
             Template(7, "Кофе", Direction.Out, "cafe", 0, CASH, "", 4),

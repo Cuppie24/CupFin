@@ -16,6 +16,7 @@ import com.cuppie.cupfin.MainActivity
 import com.cuppie.cupfin.R
 import com.cuppie.cupfin.data.Account
 import com.cuppie.cupfin.data.Transaction
+import com.cuppie.cupfin.domain.chargeName
 import com.cuppie.cupfin.domain.currencySign
 import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.domain.shortDate
@@ -69,13 +70,13 @@ object SubscriptionCharges {
         val title: String
         val text: String
         if (one != null) {
-            title = "Записали в расходы: «${one.comment}»"
+            title = "Записали в расходы: «${chargeName(one.comment)}»"
             val day = if (one.date == today) "Сегодня день оплаты" else "День оплаты ${shortDate(one.date)}"
             val account = if (accounts.size > 1) accounts.firstOrNull { it.id == one.accountId }?.name else null
             text = listOfNotNull(day, "${groupDigits(one.amount)} $currencySign", account).joinToString(" · ")
         } else {
             title = "Записали в расходы подписки: ${charged.size}"
-            text = charged.map { it.comment }.distinct().joinToString(", ")
+            text = charged.map { chargeName(it.comment) }.distinct().joinToString(", ")
         }
         val open = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)

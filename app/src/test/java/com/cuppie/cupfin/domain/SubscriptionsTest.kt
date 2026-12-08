@@ -38,7 +38,7 @@ class SubscriptionsTest {
         val p = subscriptionCharges(listOf(music, gym, paused, fresh), day(9))
         // Two missed months of the gym (30 Nov is November's last day), and today's music at 09:00.
         assertEquals(
-            listOf(LocalDate.of(2026, 10, 31) to "Фитнес", LocalDate.of(2026, 11, 30) to "Фитнес", day(9) to "Музыка"),
+            listOf(LocalDate.of(2026, 10, 31) to "Фитнес", LocalDate.of(2026, 11, 30) to "Фитнес", day(9) to "Музыка").map { (d, n) -> d to chargeComment(n) },
             p.charges.map { it.date to it.comment },
         )
         assertEquals(2L, p.charges.last().accountId)

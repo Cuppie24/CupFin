@@ -152,16 +152,16 @@ internal fun FormContent(form: AddFormState, today: LocalDate, accounts: List<Ac
             val picked = if (many) accounts.firstOrNull { it.id == form.account } ?: accounts.firstOrNull { it.main } ?: accounts.first() else null
             if (picked != null) {
                 Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (!sub) CommentRow(form, Modifier.weight(1f), short = true) else Spacer(Modifier.weight(1f))
+                    if (!head) CommentRow(form, Modifier.weight(1f), short = true) else Spacer(Modifier.weight(1f))
                     AccountPicker(picked, form::openAccounts, Modifier.onPlaced { pill = it })
                 }
-            } else if (!sub) {
+            } else if (!head) {
                 CommentRow(form, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
             }
             // The keypad sits just above Сохранить; on tall screens its keys grow (58 dp under the
             // comment line in the prototype's 844 dp frame) instead of leaving a hole above it.
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp), contentAlignment = Alignment.BottomCenter) {
-                val keyHeight = ((maxHeight - 30.dp) / 4).coerceIn(if (tpl || sub && many) 50.dp else 52.dp, 80.dp)
+                val keyHeight = ((maxHeight - 30.dp) / 4).coerceIn(if (head && many) 50.dp else 52.dp, 80.dp)
                 Keypad(keyHeight, onKey = form::type, onDelete = { form.backspace() }, modifier = Modifier.padding(horizontal = 16.dp))
             }
             // Room for Сохранить: 28 dp gap, the 72 dp button, 24 dp to the edge.
@@ -188,7 +188,7 @@ internal fun FormContent(form: AddFormState, today: LocalDate, accounts: List<Ac
                 top = top + if (sub) 50.dp else 2.dp,
             )
         }
-        if (!sub) NoteOverlay(form, top = top + if (tpl) 236.dp else 188.dp)
+        if (!head) NoteOverlay(form, top = top + 188.dp)
         QuickTileEditor(form, tileEdit, top, Modifier.zIndex(2f))
         if (many) {
             val r = root

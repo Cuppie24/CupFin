@@ -318,7 +318,7 @@ Opens by container transform from "+" (§5.2). Behind it the page darkens (~55%)
 
 ### 11.2 Rules
 - **[USER]** **"Subscription" is not a spending category.** Each subscription has an ordinary category (e.g. Досуг, Работа). A "Работа" category was added for this.
-- **Subscriptions become expenses on their date [USER: roadmap 6]**. Each active subscription keeps a **next charge date**. When it arrives, the app creates an ordinary expense: the subscription's category and amount, on **the subscription's own account** (§11.3; a new subscription starts on the main account), dated that day at 09:00, with the **subscription name as the comment** (so the History row reads "Досуг · 09:00 · Наличные · Музыка"). It is then a normal operation: editable, deletable, counted everywhere.
+- **Subscriptions become expenses on their date [USER: roadmap 6]**. Each active subscription keeps a **next charge date**. When it arrives, the app creates an ordinary expense: the subscription's category and amount, on **the subscription's own account** (§11.3; a new subscription starts on the main account), dated that day at 09:00, with the comment **"Подписка: <name>"** [USER, 2026-12-08] (so the History row reads "Досуг · 09:00 · Наличные · Подписка: Музыка"). It is then a normal operation: editable, deletable, counted everywhere.
   - Then the next date moves one month ahead. **Day 29–31 in a shorter month → the month's last day** (31 → 28 Feb).
   - **Missed dates are all caught up** (if the app wasn't opened for two months, both charges are created, each on its own date).
   - **A new subscription never charges today**: its first charge is the next future date (day = today → next month). Changing the day recomputes the next date the same way. **Paused** subscriptions are skipped, and **resuming does not backfill** the paused months.
@@ -360,13 +360,13 @@ Opens by container transform from "+" (§5.2). Behind it the page darkens (~55%)
 
 ## 11a. Шаблоны (payment templates) **[USER, roadmap 10 — 2026-12-08]**
 
-A template is a ready-made operation: **name, type (расход/доход), category, amount (optional), account, comment**. It is never saved as an operation by itself — choosing it opens the normal new-operation form already filled in, so the user can change anything and then saves as usual.
+A template is a ready-made operation: **name, type (расход/доход), category, amount (optional), account** (no comment of its own [USER, 2026-12-08]). It is never saved as an operation by itself — choosing it opens the normal new-operation form already filled in, so the user can change anything and then saves as usual.
 
 ### 11a.1 Quick access: hold "+" **[USER]**
 - **Press and hold the "+" FAB (250 ms; [USER, 2026-12-08] shortened from 380 ms)** → a short vibration, the page dims (scrim 0.45), the "+" turns into "×" (45°), and **pills fan out upward above the button**, right-aligned with it: the **three most recently used templates** (nearest to the button = most recent), and **the last, top-most one is "Все шаблоны"** (dots icon) **[USER]**. Each pill: white, 56 px tall, category icon (in its colour) in a grey circle, name, amount in grey (no amount → just the name).
 - Motion **[ASSISTANT]**: the pills spring in one after another (35 ms stagger, fast spring): from 26 px lower, scale 0.86 → 1 from their right edge, fading in. Closing: all together, effects spring.
 - A quick tap on "+" still opens the empty form; a hold never opens it. The release that ends the hold does nothing (menu stays open). Moving the finger > 10 px cancels the hold. Close the menu: tap "×", tap outside.
-- Tap a template pill → the menu closes and the **new-operation form expands out of that pill** (the same container transform as from "+"), prefilled: type, category, amount, account, comment; date = today. Closing it without saving leaves nothing behind; the next plain "+" opens an empty form.
+- Tap a template pill → the menu closes and the **new-operation form expands out of that pill** (the same container transform as from "+"), prefilled: type, category, amount, account; date = today; the comment reads "Шаблон: <name>" [USER, 2026-12-08]. Closing it without saving leaves nothing behind; the next plain "+" opens an empty form.
 - "Used" = picked from the menu or the list; that moves it to the front of the fan.
 - No templates yet → the fan shows a single "Создать шаблон" pill that opens the template form.
 
@@ -375,9 +375,9 @@ A template is a ready-made operation: **name, type (расход/доход), ca
 
 ### 11a.3 Managing: Настройки → Шаблоны **[USER: "of course the menu item in settings"]**
 - A page like Подписки (slides from the right, swipe right to go back): title + "+" button, a grey hint ("Зажмите «+» на главной…"), then the list (same row as in the sheet, with a chevron). Tap a row → the template form; "+" → a new one.
-- **Template form** = the add form in template mode, laid out like the subscription form: hero title "Новый шаблон" / "Изменить шаблон" (+ red trash icon when editing → confirm "Удалить шаблон «…»?" / "Операции, добавленные по нему, останутся."), name field, and **a compact Расход/Доход switch where the subscription has its date** (158 px; templates have no date). Then amount, category tiles, **the comment + account row under the categories exactly as in the expense form**, keypad (50 px keys), "Сохранить". **Saving with no amount is allowed** (the template then fills everything except the amount). An empty name takes the category name.
+- **Template form** = the add form in template mode, laid out like the subscription form: hero title "Новый шаблон" / "Изменить шаблон" (+ red trash icon when editing → confirm "Удалить шаблон «…»?" / "Операции, добавленные по нему, останутся."), name field, and **a compact Расход/Доход switch where the subscription has its date** (158 px; templates have no date). Then amount, category tiles, the account pill under the categories as in the subscription form (no comment field [USER, 2026-12-08]), keypad (50 px keys with 2+ accounts), "Сохранить". **Saving with no amount is allowed** (the template then fills everything except the amount). An empty name takes the category name.
 - Deleting a category → its templates fall back to "Другое"; deleting an account → they use the main account. "Удалить все данные" removes templates too.
-- Prototype seeds: Обед, Такси на работу, Продукты на неделю, Интернет (with a comment), Аренда квартиры, Зарплата (income), Кофе (no amount).
+- Prototype seeds: Обед, Такси на работу, Продукты на неделю, Интернет, Аренда квартиры, Зарплата (income), Кофе (no amount).
 
 ## 12a. Категории (category management)
 - **Placement [ASSISTANT — the user said "decide"]**: Settings → **"Категории"** row (under "Месячные лимиты") → a sub-screen like the limits page (slides from the right, swipe right to go back). Reason: managing categories is occasional setup; the "Все категории" sheet in the form is for picking fast. **[OPEN]** no shortcut from that sheet to this page yet.
