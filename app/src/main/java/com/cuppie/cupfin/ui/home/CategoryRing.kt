@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import com.cuppie.cupfin.ui.common.ringColor
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.domain.headline
 import com.cuppie.cupfin.ui.theme.CupFinColors
@@ -141,7 +142,7 @@ fun CategoryRing(
 
         // Back to front: the first segment's cap must lie on top of the second's body, and so on.
         for (s in segs.asReversed()) {
-            val color = CupFinColors.Ring[s.slot]
+            val color = ringColor(s.slot)
             val cap = pt(s.end - DG, R)
             drawCircle(Color.White, CAP_RIM * k, cap)
             if (s.end - s.start > 0f) {
@@ -163,7 +164,7 @@ fun CategoryRing(
             val last = segs.last()
             val a = last.end - DG
             val cap = pt(a, R)
-            for ((r, c) in listOf(CAP_RIM to Color.White, CAP to CupFinColors.Ring[last.slot])) {
+            for ((r, c) in listOf(CAP_RIM to Color.White, CAP to ringColor(last.slot))) {
                 drawArc(c, a, 180f, useCenter = true, topLeft = cap - Offset(r * k, r * k), size = Size(2 * r * k, 2 * r * k))
             }
         }

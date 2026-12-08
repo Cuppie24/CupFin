@@ -31,7 +31,8 @@ import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
 
 /**
- * 80 dp category tile (История filter, add form): selected is black and rounder. Shape follows the
+ * 80 dp category tile (add form, "Ещё", Категории): selected is black and rounder. The icon is drawn in
+ * the category's colour, white when selected (HANDOFF §4.2). Shape follows the
  * fast spatial spring and colour the effects spring (HANDOFF §9, §10); both are read only while drawing, and the label is
  * measured once per size, so a selection change redraws the tile without recomposing it.
  */
@@ -44,6 +45,7 @@ fun CategoryToggleTile(
     modifier: Modifier = Modifier,
     radiusOn: Float = 32f,
     role: Role = Role.Checkbox,
+    iconColor: Color = CupFinColors.Accent,
 ) {
     val shape by animateFloatAsState(if (selected) 1f else 0f, Springs.spatialFast(), label = "tileShape")
     val colour by animateFloatAsState(if (selected) 1f else 0f, Springs.effects(), label = "tileColour")
@@ -70,7 +72,7 @@ fun CategoryToggleTile(
                     drawRoundRect(lerp(CupFinColors.Tonal, CupFinColors.Accent, c), cornerRadius = CornerRadius(r))
                     val fg = lerp(CupFinColors.Accent, Color.White, c)
                     translate((size.width - iconPx) / 2f, top) {
-                        with(painter) { draw(Size(iconPx, iconPx), colorFilter = ColorFilter.tint(fg)) }
+                        with(painter) { draw(Size(iconPx, iconPx), colorFilter = ColorFilter.tint(lerp(iconColor, Color.White, c))) }
                     }
                     drawText(label, color = fg, topLeft = Offset((size.width - label.size.width) / 2f, top + iconPx + gap))
                 }

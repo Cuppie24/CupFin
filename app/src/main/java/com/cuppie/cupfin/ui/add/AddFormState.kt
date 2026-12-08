@@ -13,23 +13,24 @@ import androidx.compose.ui.geometry.Rect
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Category
 import com.cuppie.cupfin.data.Direction
+import com.cuppie.cupfin.data.QuickTiles
 import com.cuppie.cupfin.data.Subscription
+import com.cuppie.cupfin.data.Transaction
 import java.time.LocalDate
 
 const val MAX_DIGITS = 9
-const val QUICK_TILES = 7
 const val MAX_NAME = 28
 
-/** One form for three cases (HANDOFF §9, §11.3): a transaction, a new subscription, editing one. */
+/** One form for four cases (HANDOFF §9, §10, §11.3): a new or edited transaction, a new or edited subscription. */
 enum class FormMode { Transaction, Subscription }
 
 /**
  * Everything the add form shows. Lives in the ViewModel, so a half-typed amount survives closing
  * the form, as in the prototype. Expense and income each remember their own selected category and
- * quick tiles.
+ * quick tiles; the quick tiles are also saved through [saveQuick].
  */
 @Stable
-class AddFormState(private val today: LocalDate) {
+class AddFormState(private val today: LocalDate, private val saveQuick: (Direction, QuickTiles) -> Unit = { _, _ -> }) {
     var open by mutableStateOf(false)
         private set
     var mode by mutableStateOf(FormMode.Transaction)
@@ -57,33 +58,90 @@ class AddFormState(private val today: LocalDate) {
     var confirmDelete by mutableStateOf(false)
         private set
 
-    /** Where the form grows from: null = the "+" button, else a subscription row (in root pixels). */
+    /** Transaction mode: the transaction being edited from its details sheet (null = new). */
+    var editingTx by mutableStateOf<Transaction?>(null)
+        private set
+
+    /** Closing an edit without saving leaves edited values behind: the next "+" starts clean. */
+    private var stale = false
+
+    /** HANDOFF §9: the optional comment and its floating field. */
+    val comment = TextFieldState()
+    var noteOpen by mutableStateOf(false)
+        private set
+
+    /** HANDOFF §9: quick-category edit mode. */
+    var editTiles by mutableStateOf(false)
+        private set
+
+    /** Where the form grows from: null = the "+" button, else a row or button (in root pixels). */
     var origin by mutableStateOf<Rect?>(null)
         private set
 
+    /** The black "Изменить" button grows into the form; rows grow from white. */
+    var originDark by mutableStateOf(false)
+        private set
+
     private val selected = mutableStateMapOf(Direction.Out to "food", Direction.In to "salary")
-    private val quick = mutableStateMapOf(
-        Direction.Out to listOf("food", "cafe", "taxi", "net", "fun", "home", "health"),
-        Direction.In to listOf("salary", "freelance", "gift_in", "refund", "interest", "sale", "cashback"),
-    )
+    private val quickTiles = mutableStateMapOf(Direction.Out to QuickTiles.defaultOut, Direction.In to QuickTiles.defaultIn)
 
     val category: String get() = selected.getValue(dir)
-    val quickTiles: List<String> get() = quick.getValue(dir)
-    val categories: List<Category> get() = if (dir == Direction.Out) Categories.expense else Categories.income
-    val moreCount: Int get() = categories.size - quickTiles.size
+    val quick: QuickTiles get() = quickTiles.getValue(dir)
+    val visibleTiles: List<String> get() = quick.visible
+    val categories: List<Category> get() = Categories.of(dir)
+    val moreCount: Int get() = (categories.size - visibleTiles.size).coerceAtLeast(0)
+
+    /** Quick tiles as stored; called whenever the database's copy changes. */
+    fun loadQuick(map: Map<Direction, QuickTiles>) {
+        map.forEach { (d, q) -> if (quickTiles[d] != q) quickTiles[d] = q }
+    }
+
+    fun setQuick(q: QuickTiles) {
+        quickTiles[dir] = q
+        saveQuick(dir, q)
+    }
+
+    /** A category chosen from outside the pinned ones becomes the last-used tile (HANDOFF §9). */
+    private fun useCategory(d: Direction, id: String) {
+        val q = quickTiles.getValue(d)
+        if (id !in q.pins && q.lastId != id) {
+            val next = q.copy(lastId = id)
+            quickTiles[d] = next
+            saveQuick(d, next)
+        }
+    }
 
     /** "+" on Главная or История. */
     fun showTransaction() {
-        if (mode != FormMode.Transaction) {
-            // Coming back from a subscription: start a clean transaction.
+        if (mode != FormMode.Transaction || stale) {
+            // Coming back from a subscription or an abandoned edit: start a clean transaction.
             mode = FormMode.Transaction
+            stale = false
             amount = ""
             date = today
             selected[Direction.Out] = "food"
+            comment.clearText()
         }
         // A new entry always starts as an expense (prototype); the amount and date are kept.
         dir = Direction.Out
+        editingTx = null
         origin = null
+        originDark = false
+        open = true
+    }
+
+    /** "Изменить" on a transaction's details sheet: the form, filled, grows from that button. */
+    fun showEditTransaction(t: Transaction, from: Rect?) {
+        mode = FormMode.Transaction
+        editingTx = t
+        dir = t.direction
+        selected[t.direction] = t.categoryId
+        useCategory(t.direction, t.categoryId)
+        date = t.date
+        amount = t.amount.toString().take(MAX_DIGITS)
+        comment.setTextAndPlaceCursorAtEnd(t.comment)
+        origin = from
+        originDark = from != null
         open = true
     }
 
@@ -92,13 +150,15 @@ class AddFormState(private val today: LocalDate) {
         mode = FormMode.Subscription
         dir = Direction.Out
         editing = sub
+        editingTx = null
         subName.setTextAndPlaceCursorAtEnd(sub?.name ?: "")
         subDay = sub?.dayOfMonth ?: today.dayOfMonth
         amount = sub?.amount?.toString()?.take(MAX_DIGITS) ?: ""
         val cat = sub?.categoryId ?: "fun"
         selected[Direction.Out] = cat
-        if (cat !in quickTiles) quick[Direction.Out] = (listOf(cat) + quickTiles).take(QUICK_TILES)
+        useCategory(Direction.Out, cat)
         origin = from
+        originDark = false
         open = true
     }
 
@@ -107,17 +167,28 @@ class AddFormState(private val today: LocalDate) {
         dateOpen = false
         sheetOpen = false
         confirmDelete = false
+        closeNote()
+        editTiles = false
+        if (editingTx != null) {
+            editingTx = null
+            stale = true
+        }
     }
 
     /** The X and the back gesture close the innermost layer first. */
     fun back() {
         when {
             confirmDelete -> confirmDelete = false
+            noteOpen -> closeNote()
+            editTiles -> editTiles = false
             dateOpen -> dateOpen = false
             sheetOpen -> sheetOpen = false
             else -> close()
         }
     }
+
+    /** Some layer above the form itself is open. */
+    val layered: Boolean get() = dateOpen || sheetOpen || noteOpen || editTiles || confirmDelete
 
     fun setDirection(d: Direction) {
         dir = d
@@ -139,10 +210,9 @@ class AddFormState(private val today: LocalDate) {
         selected[dir] = id
     }
 
-    /** A category picked in "Ещё" moves to the front of the quick tiles. */
     fun pickFromSheet(id: String) {
         selected[dir] = id
-        quick[dir] = (listOf(id) + quickTiles.filter { it != id }).take(QUICK_TILES)
+        useCategory(dir, id)
         sheetOpen = false
     }
 
@@ -173,6 +243,24 @@ class AddFormState(private val today: LocalDate) {
         dateOpen = false
     }
 
+    fun openNote() {
+        noteOpen = true
+    }
+
+    /** An empty or whitespace-only comment is discarded (HANDOFF §9). */
+    fun closeNote() {
+        noteOpen = false
+        if (comment.text.isBlank()) comment.clearText()
+    }
+
+    fun openTileEditor() {
+        editTiles = true
+    }
+
+    fun closeTileEditor() {
+        editTiles = false
+    }
+
     fun askDelete() {
         confirmDelete = true
     }
@@ -181,9 +269,12 @@ class AddFormState(private val today: LocalDate) {
         confirmDelete = false
     }
 
-    /** After a saved transaction: a fresh amount, back to today. */
+    /** After a save: a fresh amount, back to today, no comment. */
     fun reset() {
         amount = ""
         date = today
+        comment.clearText()
+        editingTx = null
+        stale = false
     }
 }

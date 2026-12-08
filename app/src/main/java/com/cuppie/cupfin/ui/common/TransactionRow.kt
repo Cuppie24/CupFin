@@ -12,10 +12,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.data.Categories
+import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.data.Transaction
 import com.cuppie.cupfin.domain.signedAmount
 import com.cuppie.cupfin.ui.theme.CupFinColors
@@ -23,27 +25,31 @@ import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.cupText
 import java.time.format.DateTimeFormatter
 
-private val hhmm = DateTimeFormatter.ofPattern("HH:mm")
+val hhmm: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
-/** Black-on-grey category icon tile; categories are never coloured outside the ring (HANDOFF §4.2). */
+/** Category icon in its own colour on a grey tile (HANDOFF §4.2). */
 @Composable
-fun CategoryTile(icon: String, tileSize: Dp, iconSize: Dp) {
+fun CategoryTile(icon: String, tileSize: Dp, iconSize: Dp, color: Color = CupFinColors.Accent) {
     Box(
         Modifier.size(tileSize).clip(RoundedCornerShape(14.dp)).background(CupFinColors.Tonal),
         contentAlignment = Alignment.Center,
-    ) { PathIcon(icon, size = iconSize) }
+    ) { PathIcon(icon, size = iconSize, tint = color) }
 }
 
-/** Icon, title, "category · time", signed amount: shared by Главная and История. */
+/** HANDOFF §10: income amounts are green, with their "+" sign; expenses stay black. */
+fun amountColor(d: Direction): Color = if (d == Direction.In) CupFinColors.Income else CupFinColors.Accent
+
+/** Icon, title, "category · time · comment", signed amount: shared by Главная and История. */
 @Composable
 fun TransactionContent(t: Transaction, tileSize: Dp = 40.dp, iconSize: Dp = 20.dp, modifier: Modifier = Modifier) {
     val cat = Categories[t.categoryId]
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        CategoryTile(cat.icon, tileSize, iconSize)
+        CategoryTile(cat.icon, tileSize, iconSize, cat.tint)
         Column(Modifier.weight(1f)) {
             Text(t.title, style = cupText(16, 700, lineHeight = 22), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${cat.name} · ${t.time.format(hhmm)}", style = cupText(13, 600, lineHeight = 18), color = CupFinColors.TextSecondary)
+            val sub = if (t.comment.isEmpty()) "${cat.name} · ${t.time.format(hhmm)}" else "${cat.name} · ${t.time.format(hhmm)} · ${t.comment}"
+            Text(sub, style = cupText(13, 600, lineHeight = 18), color = CupFinColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Text(signedAmount(t.amount, t.direction), style = cupText(16, 800, tabular = true), maxLines = 1)
+        Text(signedAmount(t.amount, t.direction), style = cupText(16, 800, tabular = true), maxLines = 1, color = amountColor(t.direction))
     }
 }

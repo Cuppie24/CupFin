@@ -73,6 +73,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.zIndex
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Direction
+import com.cuppie.cupfin.data.QuickTiles as QuickTilesModel
+import com.cuppie.cupfin.ui.common.tint
 import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.ui.common.BackGesture
 import com.cuppie.cupfin.ui.common.CategoryToggleTile
@@ -231,7 +233,7 @@ private fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Unit
                 color = CupFinColors.TextSecondary,
                 modifier = Modifier.padding(start = 20.dp, top = 20.dp),
             )
-            QuickTiles(form, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
+            QuickTileGrid(form, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
             // The keypad sits just above Сохранить; on tall screens its keys grow (70 dp in the
             // prototype's 844 dp frame) instead of leaving a hole above it.
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp), contentAlignment = Alignment.BottomCenter) {
@@ -318,22 +320,22 @@ private fun AmountLine(amount: String, income: Boolean, modifier: Modifier = Mod
 
 /** Seven quick tiles and "Ещё N", always two rows of four (HANDOFF §9). */
 @Composable
-private fun QuickTiles(form: AddFormState, modifier: Modifier = Modifier) {
-    val tiles = form.quickTiles
+private fun QuickTileGrid(form: AddFormState, modifier: Modifier = Modifier) {
+    val tiles = form.visibleTiles
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (r in 0 until 2) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (c in 0 until 4) {
                     val i = r * 4 + c
                     when {
-                        i < tiles.size && i < QUICK_TILES -> key(tiles[i]) {
+                        i < tiles.size && i < QuickTilesModel.QUICK_SLOTS -> key(tiles[i]) {
                             val cat = Categories[tiles[i]]
                             CategoryToggleTile(
                                 cat.name, cat.icon, cat.id == form.category, { form.pick(cat.id) },
-                                Modifier.weight(1f), radiusOn = 34f, role = Role.RadioButton,
+                                Modifier.weight(1f), radiusOn = 34f, role = Role.RadioButton, iconColor = cat.tint,
                             )
                         }
-                        i == QUICK_TILES -> MoreTile(form.moreCount, form::openSheet, Modifier.weight(1f))
+                        i == QuickTilesModel.QUICK_SLOTS -> MoreTile(form.moreCount, form::openSheet, Modifier.weight(1f))
                         else -> Spacer(Modifier.weight(1f))
                     }
                 }

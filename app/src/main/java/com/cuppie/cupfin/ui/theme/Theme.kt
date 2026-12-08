@@ -21,16 +21,12 @@ object CupFinColors {
     val Disabled = Color(0xFFA9AAB5)
     val Destructive = Color(0xFFB3261E)
 
-    /** HANDOFF §8.3: ring segment colours, in [com.cuppie.cupfin.data.Categories.ringSlots] order. Colour appears nowhere else for categories. */
-    val Ring = listOf(
-        Color(0xFF257DE0), // Продукты
-        Color(0xFFF47230), // Транспорт
-        Color(0xFF00B894), // Кафе
-        Color(0xFFF2A600), // Дом
-        Color(0xFFEE7FAC), // Связь
-        Color(0xFF008A17), // Другое
-        Color(0xFF6A4CE2), // Досуг
-    )
+    /** HANDOFF §10: income amounts. */
+    val Income = Color(0xFF0B7A32)
+
+    /** HANDOFF §5.2: weekends in both calendars. */
+    val Weekend = Color(0xFFCC3D33)
+
 }
 
 private val LightColors = lightColorScheme(

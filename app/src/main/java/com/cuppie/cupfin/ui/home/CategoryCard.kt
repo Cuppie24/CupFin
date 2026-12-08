@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.cuppie.cupfin.ui.common.ringColor
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.ui.theme.CupFinColors
@@ -74,7 +75,7 @@ private fun LegendRow(name: String, amount: Long, slot: Int, onClick: () -> Unit
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.size(12.dp).clip(CircleShape).background(CupFinColors.Ring[slot]))
+        Box(Modifier.size(12.dp).clip(CircleShape).background(ringColor(slot)))
         Text(name, style = cupText(14, 700), modifier = Modifier.weight(1f))
         Text(groupDigits(amount), style = cupText(14, 700, tabular = true), color = CupFinColors.TextSecondary, maxLines = 1)
         PathIcon(Glyphs.ChevronRight, size = 14.dp, strokeWidth = 2.8f, tint = CupFinColors.Disabled)

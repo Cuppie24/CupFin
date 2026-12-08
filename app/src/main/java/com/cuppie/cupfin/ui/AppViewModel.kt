@@ -122,21 +122,68 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         store.stepLimit(slot, delta, LIMIT_STEP)
     }
 
-    val form = AddFormState(today)
+    val form = AddFormState(today, store::setQuick)
+
+    init {
+        viewModelScope.launch { store.quick.collect { form.loadQuick(it) } }
+        viewModelScope.launch { store.transactions.collect { refreshDetails(it) } }
+    }
 
     /** Id of the transaction just saved, until Главная has played its pop for it. */
     var justSaved by mutableStateOf<Long?>(null)
         private set
 
+    /** HANDOFF §10: the transaction whose details sheet is open (its id, so an edit shows at once). */
+    var detailsId by mutableStateOf<Long?>(null)
+        private set
+
+    /** The last one shown, kept while the sheet slides away. */
+    var detailsShown by mutableStateOf<Transaction?>(null)
+        private set
+
+    fun openDetails(t: Transaction) {
+        detailsShown = t
+        detailsId = t.id
+    }
+
+    fun closeDetails() {
+        detailsId = null
+    }
+
+    /** Keeps the open sheet on the current version of its transaction. */
+    fun refreshDetails(list: List<Transaction>) {
+        val id = detailsId ?: return
+        list.firstOrNull { it.id == id }?.let { if (it != detailsShown) detailsShown = it } ?: run { detailsId = null }
+    }
+
+    /** Confirmed delete from the details sheet: the sheet closes and every screen recomputes. */
+    fun deleteDetails() {
+        val id = detailsId ?: return
+        detailsId = null
+        store.deleteTransaction(id)
+    }
+
     /**
      * Closes the form; a non-zero amount becomes a transaction titled with its category, inserted
-     * by date. Every screen recalculates from the history (HANDOFF §9).
+     * by date. Every screen recalculates from the history (HANDOFF §9). An edit replaces its record,
+     * keeping its time and any title of its own (HANDOFF §10).
      */
     fun saveForm() {
         val f = form
         val sum = f.amount.toLongOrNull() ?: 0L
+        val edited = f.editingTx
+        val note = f.comment.text.toString().trim().take(com.cuppie.cupfin.data.COMMENT_MAX)
         f.close()
         if (sum <= 0L) return
+        if (edited != null && f.mode == FormMode.Transaction) {
+            val oldName = Categories[edited.categoryId].name
+            val title = if (edited.title != oldName) edited.title else Categories[f.category].name
+            val t = edited.copy(date = f.date, title = title, categoryId = f.category, amount = sum, direction = f.dir, comment = note)
+            store.update(t)
+            if (detailsId == t.id) detailsShown = t
+            f.reset()
+            return
+        }
         if (f.mode == FormMode.Subscription) {
             // Name falls back to the category's; editing keeps the pause state.
             val name = f.subName.text.toString().trim().ifEmpty { Categories[f.category].name }
@@ -145,7 +192,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val now = LocalTime.now().withSecond(0).withNano(0)
-        val t = Transaction(0, f.date, now, Categories[f.category].name, f.category, sum, f.dir)
+        val t = Transaction(0, f.date, now, Categories[f.category].name, f.category, sum, f.dir, note)
         viewModelScope.launch { justSaved = store.add(t) }
         f.reset()
     }

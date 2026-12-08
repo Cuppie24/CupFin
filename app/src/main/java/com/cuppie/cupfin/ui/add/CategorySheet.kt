@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.ui.common.CategoryToggleTile
+import com.cuppie.cupfin.ui.common.tint
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
@@ -170,7 +171,7 @@ fun CategorySheet(form: AddFormState, motion: SheetMotion, modifier: Modifier = 
                     row.forEach { c ->
                         CategoryToggleTile(
                             c.name, c.icon, c.id == form.category, { form.pickFromSheet(c.id) },
-                            Modifier.weight(1f), radiusOn = 34f, role = Role.RadioButton,
+                            Modifier.weight(1f), radiusOn = 34f, role = Role.RadioButton, iconColor = c.tint,
                         )
                     }
                     repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }

@@ -1,6 +1,8 @@
 package com.cuppie.cupfin.data.db
 
 import android.content.Context
+import androidx.room.AutoMigration
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -11,8 +13,11 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import androidx.room.Update
 import androidx.room.Upsert
+import com.cuppie.cupfin.data.Category
 import com.cuppie.cupfin.data.Direction
+import com.cuppie.cupfin.data.QuickTiles
 import com.cuppie.cupfin.data.Subscription
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
@@ -32,6 +37,7 @@ data class TransactionEntity(
     val categoryId: String,
     val amount: Long,
     val direction: String,
+    @ColumnInfo(defaultValue = "") val comment: String,
 )
 
 @Entity(tableName = "subscriptions")
@@ -51,15 +57,43 @@ data class LimitEntity(
     val value: Long,
 )
 
-fun TransactionEntity.toModel() = Tx(
-    id, LocalDate.ofEpochDay(date), LocalTime.ofSecondOfDay(time.toLong()), title, categoryId, amount, Direction.valueOf(direction),
+/** One category of the catalogue; [position] orders each direction's list. */
+@Entity(tableName = "categories")
+data class CategoryEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val icon: String,
+    val color: Int,
+    val direction: String,
+    val position: Int,
 )
 
-fun Tx.toEntity() = TransactionEntity(id, date.toEpochDay(), time.toSecondOfDay(), title, categoryId, amount, direction.name)
+/** The quick tiles of one direction; [pins] is a comma-separated list of category ids. */
+@Entity(tableName = "quick_tiles")
+data class QuickTilesEntity(
+    @PrimaryKey val direction: String,
+    val pins: String,
+    val lastId: String?,
+    val lastOn: Boolean,
+)
+
+fun TransactionEntity.toModel() = Tx(
+    id, LocalDate.ofEpochDay(date), LocalTime.ofSecondOfDay(time.toLong()), title, categoryId, amount, Direction.valueOf(direction), comment,
+)
+
+fun Tx.toEntity() = TransactionEntity(id, date.toEpochDay(), time.toSecondOfDay(), title, categoryId, amount, direction.name, comment)
 
 fun SubscriptionEntity.toModel() = Subscription(id, name, amount, dayOfMonth, categoryId, active)
 
 fun Subscription.toEntity() = SubscriptionEntity(id, name, amount, dayOfMonth, categoryId, active)
+
+fun CategoryEntity.toModel() = Category(id, name, icon, Direction.valueOf(direction), color)
+
+fun Category.toEntity(position: Int) = CategoryEntity(id, name, icon, color, direction.name, position)
+
+fun QuickTilesEntity.toModel() = QuickTiles(pins.split(',').filter { it.isNotEmpty() }, lastId, lastOn)
+
+fun QuickTiles.toEntity(dir: Direction) = QuickTilesEntity(dir.name, pins.joinToString(","), lastId, lastOn)
 
 @Dao
 abstract class FinanceDao {
@@ -73,8 +107,20 @@ abstract class FinanceDao {
     @Query("SELECT value FROM limits ORDER BY slot")
     abstract fun limits(): Flow<List<Long>>
 
+    @Query("SELECT * FROM categories ORDER BY direction DESC, position")
+    abstract fun categories(): Flow<List<CategoryEntity>>
+
+    @Query("SELECT * FROM quick_tiles")
+    abstract fun quickTiles(): Flow<List<QuickTilesEntity>>
+
     @Insert
     abstract suspend fun insert(t: TransactionEntity): Long
+
+    @Update
+    abstract suspend fun update(t: TransactionEntity)
+
+    @Query("DELETE FROM transactions WHERE id = :id")
+    abstract suspend fun deleteTransaction(id: Long)
 
     @Upsert
     abstract suspend fun upsert(s: SubscriptionEntity): Long
@@ -88,6 +134,25 @@ abstract class FinanceDao {
 
     @Query("SELECT COUNT(*) FROM limits")
     abstract suspend fun limitCount(): Int
+
+    @Query("SELECT COUNT(*) FROM categories")
+    abstract suspend fun categoryCount(): Int
+
+    @Upsert
+    abstract suspend fun upsertCategories(c: List<CategoryEntity>)
+
+    @Upsert
+    abstract suspend fun upsertQuickTiles(q: QuickTilesEntity)
+
+    /** Transactions titled with a category's old name follow its rename (HANDOFF §12a). */
+    @Query("UPDATE transactions SET title = :new WHERE categoryId = :id AND title = :old")
+    abstract suspend fun renameTitles(id: String, old: String, new: String)
+
+    @Transaction
+    open suspend fun saveCategories(c: List<CategoryEntity>, renamed: Triple<String, String, String>?) {
+        upsertCategories(c)
+        if (renamed != null) renameTitles(renamed.first, renamed.second, renamed.third)
+    }
 
     @Insert
     protected abstract suspend fun insertLimits(l: List<LimitEntity>)
@@ -108,9 +173,11 @@ abstract class FinanceDao {
 }
 
 @Database(
-    entities = [TransactionEntity::class, SubscriptionEntity::class, LimitEntity::class],
-    version = 1,
+    entities = [TransactionEntity::class, SubscriptionEntity::class, LimitEntity::class, CategoryEntity::class, QuickTilesEntity::class],
+    version = 2,
     exportSchema = true,
+    // v2: transaction comments, editable categories, quick tiles.
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class CupFinDatabase : RoomDatabase() {
     abstract fun dao(): FinanceDao

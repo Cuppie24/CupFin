@@ -44,6 +44,7 @@ import com.cuppie.cupfin.domain.shortDate
 import com.cuppie.cupfin.domain.subscriptionsSummary
 import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.ui.common.CategoryTile
+import com.cuppie.cupfin.ui.common.tint
 import com.cuppie.cupfin.ui.common.Toggle
 import com.cuppie.cupfin.ui.shell.pagePadding
 import com.cuppie.cupfin.ui.theme.CupFinColors
@@ -169,7 +170,7 @@ private fun SubscriptionRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            CategoryTile(cat.icon, 40.dp, 20.dp)
+            CategoryTile(cat.icon, 40.dp, 20.dp, cat.tint)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(s.name, style = cupText(16, 700), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(

@@ -47,6 +47,7 @@ import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.ui.LIMIT_STEP
 import com.cuppie.cupfin.ui.common.CategoryTile
+import com.cuppie.cupfin.ui.common.tint
 import com.cuppie.cupfin.ui.shell.pagePadding
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
@@ -96,6 +97,7 @@ fun LimitsScreen(vm: AppViewModel, onBack: () -> Unit) {
                     LimitRow(
                         name = Categories[id].name,
                         icon = Categories[id].icon,
+                        color = Categories[id].tint,
                         spent = spent?.getOrNull(i) ?: 0L,
                         limit = limits[i],
                         open = expanded == i,
@@ -120,6 +122,7 @@ fun LimitsScreen(vm: AppViewModel, onBack: () -> Unit) {
 private fun LimitRow(
     name: String,
     icon: String,
+    color: Color,
     spent: Long,
     limit: Long,
     open: Boolean,
@@ -157,7 +160,7 @@ private fun LimitRow(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                CategoryTile(icon, 40.dp, 20.dp)
+                CategoryTile(icon, 40.dp, 20.dp, color)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(name, style = cupText(16, 700), maxLines = 1)
                     if (over) {
