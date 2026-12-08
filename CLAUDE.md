@@ -1,0 +1,63 @@
+# CupFin
+
+Personal expense tracker for Android, one user, Russian UI, amounts in Uzbek sum.
+
+## Read first
+
+- [docs/design/HANDOFF.md](docs/design/HANDOFF.md): every product, design and motion decision, with
+  `[USER]` / `[ASSISTANT]` / `[REJECTED]` / `[OPEN]` markers. `[USER]` items don't change without asking;
+  `[REJECTED]` items never come back.
+- [docs/design/prototype-reference.dc.html](docs/design/prototype-reference.dc.html): the interactive
+  prototype, source of truth for exact values, copy and logic. Read it as a spec; it doesn't run outside
+  the design canvas it was made in.
+
+## Working with the user
+
+- Top priority: **animation smoothness and performance**. Warn before doing anything that costs
+  performance, and say honestly when a requested animation would look excessive.
+- Springs on the Expressive motion scheme everywhere (`ui/theme/Motion.kt`). Same component, same motion.
+- Simplest control, shortest copy. Small, reversible changes.
+- **Commit and push after every step** (standing request). Conventional commit prefixes (`feat(area):`,
+  `perf:`, `docs:`). No Claude attribution in commits.
+
+## Stack
+
+Kotlin 2.5, AGP 9.5 (built-in Kotlin), Gradle 9.9, Compose BOM 2026.12, Material 3 Expressive,
+Room 2.8 + KSP, compileSdk 37, minSdk 26. Font Manrope (`third_party/manrope`).
+
+Gradle needs a JDK: on Windows use Android Studio's, e.g.
+`$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'`, then `.\gradlew assembleDebug`.
+
+## Code layout (`app/src/main/java/com/cuppie/cupfin`)
+
+- `data/`: models, categories and default limits, `FinanceStore` (single source of truth; one write channel
+  so writes reach the DB in order), Room database in `data/db/`, `SampleData` (demo history).
+- `domain/`: pure logic: period, home stats, history filters, subscriptions, number formatting. Unit tests
+  in `app/src/test`.
+- `ui/`: `shell/` (tab bar, shared header, tab transitions), `home/`, `history/`, `subscriptions/`, `add/`
+  (container-transform form, keypad, calendar), `settings/` (settings and monthly limits pages),
+  `common/`, `theme/`.
+- `CupFinApp` owns the store and starts loading in `onCreate`; `MainActivity` holds the first frame until
+  data is loaded.
+- Demo data: `BuildConfig.DEMO_DATA`, true for every build type except `release` (release starts empty;
+  R8 strips `SampleData`).
+
+## Performance tooling
+
+- `baselineprofile/` module: `BaselineProfileGenerator` (startup + everyday journey) and
+  `StartupBenchmark`. Profiles live in `app/src/release/generated/baselineProfiles` and are committed.
+  - Regenerate after big UI changes (Android 13+ device or emulator): `.\gradlew :app:generateBaselineProfile`
+  - Measure: `.\gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest`
+  - Both **uninstall the app** from the device when they finish.
+- To judge smoothness install `.\gradlew :app:installBenchmarkRelease` (optimised, with demo data). Debug
+  builds stutter by design. Emulator frame times are not representative; use a real phone.
+- UiAutomator journeys: sleep ~1.2 s after each swipe; a tap during a Compose fling only stops the list.
+
+## Status
+
+**Done:** app shell and tab transitions; Главная (total, budget line, category ring, bar chart, last
+transaction); История with filters; add form; Подписки with add/edit/delete; Настройки and Месячные лимиты;
+Room persistence; baseline and startup profiles (emulator: cold start 628 → 539 ms).
+
+**Not done:** measuring on a real phone; persisting the two notification switches; reduced motion
+(system animation scale); predictive back; app icon; plus the `[OPEN]` items in HANDOFF §14.

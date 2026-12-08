@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Главная B — интерактивный прототип</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1b1b1f}a:hover{color:#1b1b1f}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; background: #f3f3f9; font-family: Manrope, system-ui, sans-serif; color: #1b1b1f; user-select: none">
+<div onScroll="{{ onScr0 }}" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; box-sizing: border-box; padding: 56px 16px 120px 16px; overflow-y: auto; scrollbar-width: none; opacity: {{t0op}}; transform: translateX({{t0x}}); visibility: {{t0vis}}">
+
+  <div style="height: 48px"></div>
+  <div style="padding: 28px 4px 0 4px; display: flex; flex-direction: column; gap: 6px">
+    <div style="font-size: 15px; font-weight: 700; color: #5c5d68">Потрачено</div>
+    <div style="display: flex; align-items: baseline; gap: 10px">
+      <div style="font-size: 84px; font-weight: 800; letter-spacing: -4px; line-height: 84px; font-variant-numeric: tabular-nums">{{total}}</div>
+      <div style="font-size: 22px; font-weight: 800; color: #1b1b1f">{{unit}}</div>
+    </div>
+    <sc-if value="{{ showBar }}" hint-placeholder-val="{{ true }}">
+      <div style="height: 20px; border-radius: 10px; background: #dcdbe6; margin-top: 10px; overflow: hidden">
+        <div style="width: {{pctW}}; height: 20px; border-radius: 10px; background: #1b1b1f"></div>
+      </div>
+    </sc-if>
+    <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #5c5d68; font-variant-numeric: tabular-nums">
+      <span>{{pctText}}</span><span>{{leftText}}</span>
+    </div>
+  </div>
+
+  <div style="margin-top: 20px; padding: 20px; border-radius: 32px; background: #ffffff; display: flex; flex-direction: column; gap: 16px">
+    <div style="font-size: 17px; font-weight: 800">Категории</div>
+    <sc-if value="{{ hasSpend }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+    <div style="position: relative; width: 260px; height: 260px; align-self: center">
+      <svg role="img" aria-label="Доли категорий в расходах за месяц" width="260" height="260" viewBox="0 0 260 260" style="overflow: visible; opacity: {{ringOp}}">
+        <circle cx="{{g6.x}}" cy="{{g6.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g6.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g6.d}}" fill="none" stroke="#6a4ce2" stroke-width="28"></path><circle onClick="{{ g6.open }}" style="cursor: pointer" cx="{{g6.x}}" cy="{{g6.y}}" r="14" fill="#6a4ce2"></circle>
+        <circle cx="{{g5.x}}" cy="{{g5.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g5.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g5.d}}" fill="none" stroke="#008a17" stroke-width="28"></path><circle onClick="{{ g5.open }}" style="cursor: pointer" cx="{{g5.x}}" cy="{{g5.y}}" r="14" fill="#008a17"></circle>
+        <circle cx="{{g4.x}}" cy="{{g4.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g4.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g4.d}}" fill="none" stroke="#ee7fac" stroke-width="28"></path><circle onClick="{{ g4.open }}" style="cursor: pointer" cx="{{g4.x}}" cy="{{g4.y}}" r="14" fill="#ee7fac"></circle>
+        <circle cx="{{g3.x}}" cy="{{g3.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g3.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g3.d}}" fill="none" stroke="#f2a600" stroke-width="28"></path><circle onClick="{{ g3.open }}" style="cursor: pointer" cx="{{g3.x}}" cy="{{g3.y}}" r="14" fill="#f2a600"></circle>
+        <circle cx="{{g2.x}}" cy="{{g2.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g2.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g2.d}}" fill="none" stroke="#00b894" stroke-width="28"></path><circle onClick="{{ g2.open }}" style="cursor: pointer" cx="{{g2.x}}" cy="{{g2.y}}" r="14" fill="#00b894"></circle>
+        <circle cx="{{g1.x}}" cy="{{g1.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g1.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g1.d}}" fill="none" stroke="#f47230" stroke-width="28"></path><circle onClick="{{ g1.open }}" style="cursor: pointer" cx="{{g1.x}}" cy="{{g1.y}}" r="14" fill="#f47230"></circle>
+        <circle cx="{{g0.x}}" cy="{{g0.y}}" r="16.5" fill="#ffffff"></circle><path onClick="{{ g0.open }}" style="cursor: pointer; pointer-events: stroke" d="{{g0.d}}" fill="none" stroke="#257de0" stroke-width="28"></path><circle onClick="{{ g0.open }}" style="cursor: pointer" cx="{{g0.x}}" cy="{{g0.y}}" r="14" fill="#257de0"></circle>
+        <path d="{{capW}}" fill="#ffffff" opacity="{{capOp}}" style="pointer-events: none"></path><path onClick="{{ g6.open }}" style="cursor: pointer" d="{{capC}}" fill="#6a4ce2" opacity="{{capOp}}"></path>
+        <circle onClick="{{ g0.open }}" style="cursor: pointer" cx="{{g0.x}}" cy="{{g0.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g0.tr}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g0.icon}}"></path></g>
+        <circle onClick="{{ g1.open }}" style="cursor: pointer" cx="{{g1.x}}" cy="{{g1.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g1.tr}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g1.icon}}"></path></g>
+        <circle onClick="{{ g2.open }}" style="cursor: pointer" cx="{{g2.x}}" cy="{{g2.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g2.tr}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g2.icon}}"></path></g>
+        <circle onClick="{{ g3.open }}" style="cursor: pointer" cx="{{g3.x}}" cy="{{g3.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g3.tr}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g3.icon}}"></path></g>
+        <circle onClick="{{ g4.open }}" style="cursor: pointer" cx="{{g4.x}}" cy="{{g4.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g4.tr}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g4.icon}}"></path></g>
+        <circle onClick="{{ g5.open }}" style="cursor: pointer" cx="{{g5.x}}" cy="{{g5.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g5.tr}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g5.icon}}"></path></g>
+        <circle onClick="{{ g6.open }}" style="cursor: pointer" cx="{{g6.x}}" cy="{{g6.y}}" r="10.5" fill="#ffffff"></circle><g transform="{{g6.tr}}" style="pointer-events: none" fill="none" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{g6.icon}}"></path></g>
+        </svg>
+      <div style="position: absolute; left: {{g0.lx}}; top: {{g0.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g0.pct}}</div>
+      <div style="position: absolute; left: {{g1.lx}}; top: {{g1.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g1.pct}}</div>
+      <div style="position: absolute; left: {{g2.lx}}; top: {{g2.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g2.pct}}</div>
+      <div style="position: absolute; left: {{g3.lx}}; top: {{g3.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g3.pct}}</div>
+      <div style="position: absolute; left: {{g4.lx}}; top: {{g4.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g4.pct}}</div>
+      <div style="position: absolute; left: {{g5.lx}}; top: {{g5.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g5.pct}}</div>
+      <div style="position: absolute; left: {{g6.lx}}; top: {{g6.ly}}; width: 40px; text-align: center; font-size: 13px; font-weight: 700; line-height: 18px; color: #5c5d68; font-variant-numeric: tabular-nums">{{g6.pct}}</div>
+      <div style="position: absolute; left: 0; top: 106px; width: 260px; text-align: center; font-size: 26px; font-weight: 800; letter-spacing: -0.8px; line-height: 30px; font-variant-numeric: tabular-nums">{{total}}</div>
+      <div style="position: absolute; left: 0; top: 136px; width: 260px; text-align: center; font-size: 12px; font-weight: 700; color: #5c5d68">{{unit}}</div>
+    </div>
+    <div style="display: flex; flex-direction: column">
+      <button onClick="{{ g0.open }}" aria-label="{{g0.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: #257de0; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; text-align: left">Продукты</div>
+        <div style="color: #5c5d68; white-space: nowrap; font-variant-numeric: tabular-nums">{{g0.amount}}</div>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a9aab5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
+      </button>
+      <button onClick="{{ g1.open }}" aria-label="{{g1.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: #f47230; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; text-align: left">Транспорт</div>
+        <div style="color: #5c5d68; white-space: nowrap; font-variant-numeric: tabular-nums">{{g1.amount}}</div>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a9aab5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
+      </button>
+      <button onClick="{{ g2.open }}" aria-label="{{g2.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: #00b894; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; text-align: left">Кафе</div>
+        <div style="color: #5c5d68; white-space: nowrap; font-variant-numeric: tabular-nums">{{g2.amount}}</div>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a9aab5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
+      </button>
+      <button onClick="{{ g3.open }}" aria-label="{{g3.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: #f2a600; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; text-align: left">Дом</div>
+        <div style="color: #5c5d68; white-space: nowrap; font-variant-numeric: tabular-nums">{{g3.amount}}</div>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a9aab5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
+      </button>
+      <button onClick="{{ g4.open }}" aria-label="{{g4.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: #ee7fac; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; text-align: left">Связь</div>
+        <div style="color: #5c5d68; white-space: nowrap; font-variant-numeric: tabular-nums">{{g4.amount}}</div>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a9aab5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
+      </button>
+      <button onClick="{{ g5.open }}" aria-label="{{g5.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: #008a17; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; text-align: left">Другое</div>
+        <div style="color: #5c5d68; white-space: nowrap; font-variant-numeric: tabular-nums">{{g5.amount}}</div>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a9aab5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
+      </button>
+      <button onClick="{{ g6.open }}" aria-label="{{g6.aria}}" style="width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: #1b1b1f; font-family: inherit; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: #6a4ce2; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; text-align: left">Досуг</div>
+        <div style="color: #5c5d68; white-space: nowrap; font-variant-numeric: tabular-nums">{{g6.amount}}</div>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a9aab5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
+      </button>
+    </div>
+    </div>
+    </sc-if>
+    <sc-if value="{{ noSpend }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 24px 0; text-align: center; font-size: 15px; font-weight: 600; color: #5c5d68">За этот период расходов нет</div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ hasBars }}" hint-placeholder-val="{{ true }}">
+  <div style="margin-top: 10px; padding: 20px 20px 16px 20px; border-radius: 32px; background: #ffffff; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+      <div style="font-size: 17px; font-weight: 800; white-space: nowrap">{{barsTitle}}</div>
+      <div style="font-size: 13px; font-weight: 700; color: #5c5d68; white-space: nowrap; font-variant-numeric: tabular-nums">{{dayText}}</div>
+    </div>
+    <div style="display: flex; gap: {{barsGap}}; height: 132px">
+      <sc-for list="{{bars}}" as="b" hint-placeholder-count="7">
+        <button onClick="{{ b.pick }}" aria-label="{{b.aria}}" aria-pressed="{{b.pressed}}" style="flex: 1; min-width: 0; height: 132px; padding: 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px">
+          <div style="width: {{b.w}}; height: {{b.h}}; border-radius: {{b.r}}; background: {{b.bg}}"></div>
+          <div style="font-size: {{barsFont}}; font-weight: {{b.fw}}; color: {{b.fg}}; line-height: 16px; white-space: nowrap">{{b.day}}</div>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ hasLast }}" hint-placeholder-val="{{ true }}">
+  <div style="margin-top: 10px; padding: 0 18px; height: 68px; border-radius: 28px; background: #ffffff; display: flex; align-items: center; gap: 14px; transform: scale({{popS}})">
+    <div style="width: 42px; height: 42px; border-radius: 14px; background: #e3e2ea; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{lastD}}"></path></svg>
+    </div>
+    <div style="flex-grow: 1; display: flex; flex-direction: column">
+      <div style="font-size: 16px; font-weight: 700">{{lastTitle}}</div>
+      <div style="font-size: 13px; font-weight: 600; color: #5c5d68">{{lastMeta}}</div>
+    </div>
+    <div style="font-size: 16px; font-weight: 800">{{lastAmount}}</div>
+  </div>
+  </sc-if>
+
+</div>
+
+<div onScroll="{{ onScr1 }}" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; box-sizing: border-box; padding: 56px 16px 120px 16px; overflow-y: auto; scrollbar-width: none; opacity: {{t1op}}; transform: translateX({{t1x}}); visibility: {{t1vis}}">
+  <div style="height: 48px"></div>
+
+  <div style="display: flex; gap: 8px; margin-top: 16px">
+    <input aria-label="Поиск по операциям" placeholder="Поиск" value="{{hq}}" onChange="{{ onHq }}" style="flex: 1; min-width: 0; height: 52px; box-sizing: border-box; border: 0; border-radius: 26px; background: #e3e2ea; padding: 0 22px; font-family: inherit; font-size: 16px; font-weight: 600; color: #1b1b1f; user-select: text">
+    <button onClick="{{ hcToggle }}" aria-label="{{hfAria}}" aria-expanded="{{hcOpen}}" style="position: relative; width: 52px; height: 52px; flex-shrink: 0; border: 0; border-radius: 26px; background: {{hfBg}}; color: {{hfFg}}; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5"></path></svg>
+      <sc-if value="{{ hfHas }}" hint-placeholder-val="{{ false }}">
+        <span style="position: absolute; right: -2px; top: -2px; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border-radius: 10px; background: #ffffff; border: 2px solid #1b1b1f; color: #1b1b1f; font-size: 11px; font-weight: 800; line-height: 16px; text-align: center">{{hfN}}</span>
+      </sc-if>
+    </button>
+  </div>
+  <sc-if value="{{ hfHas }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-left: 6px">
+      <div style="flex: 1; min-width: 0; font-size: 13px; font-weight: 700; color: #45464f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{hfSummary}}</div>
+      <button onClick="{{ hfClear }}" style="height: 44px; padding: 0 14px; flex-shrink: 0; border: 0; border-radius: 22px; background: transparent; color: #1b1b1f; font-size: 13px; font-weight: 800">Сбросить</button>
+    </div>
+  </sc-if>
+
+  <sc-for list="{{hItems}}" as="h" hint-placeholder-count="6">
+    <sc-if value="{{ h.head }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 20px 4px 8px 4px">
+        <div style="font-size: 17px; font-weight: 800; letter-spacing: -0.3px">{{h.label}}</div>
+        <div style="font-size: 13px; font-weight: 700; color: #5c5d68; font-variant-numeric: tabular-nums">{{h.total}}</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ h.row }}" hint-placeholder-val="{{ true }}">
+      <div style="height: 64px; box-sizing: border-box; padding: 0 18px; background: #ffffff; border-radius: {{h.r}}; display: flex; align-items: center; gap: 14px">
+        <div style="width: 40px; height: 40px; border-radius: 14px; background: #e3e2ea; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{h.d}}"></path></svg>
+        </div>
+        <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+          <div style="font-size: 16px; font-weight: 700; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{h.title}}</div>
+          <div style="font-size: 13px; font-weight: 600; line-height: 18px; color: #5c5d68">{{h.meta}}</div>
+        </div>
+        <div style="font-size: 16px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums">{{h.amount}}</div>
+      </div>
+    </sc-if>
+  </sc-for>
+  <sc-if value="{{ hHasMore }}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{ hShowMore }}" style="display: block; width: 100%; height: 52px; margin-top: 16px; border: 0; border-radius: 26px; background: #e3e2ea; color: #1b1b1f; font-size: 15px; font-weight: 700">{{hMoreText}}</button>
+  </sc-if>
+  <sc-if value="{{ hEmpty }}" hint-placeholder-val="{{ false }}">
+    <div style="padding: 40px 4px; text-align: center; font-size: 15px; font-weight: 600; color: #5c5d68">Ничего не найдено</div>
+  </sc-if>
+</div>
+
+<div onScroll="{{ onScr2 }}" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; box-sizing: border-box; padding: 56px 16px 120px 16px; overflow-y: auto; scrollbar-width: none; opacity: {{t2op}}; transform: translateX({{t2x}}); visibility: {{t2vis}}">
+  <div style="height: 48px; padding: 0 4px; display: flex; align-items: center; font-size: 28px; font-weight: 800; letter-spacing: -0.6px">Подписки</div>
+  <div style="margin: 16px 0 12px 0; padding: 20px; border-radius: 28px; background: #1b1b1f; color: #ffffff; display: flex; flex-direction: column; gap: 6px">
+    <div style="font-size: 14px; font-weight: 600; opacity: 0.9">Списывается в месяц</div>
+    <div style="font-size: 36px; font-weight: 800; letter-spacing: -1px; line-height: 40px; font-variant-numeric: tabular-nums">{{subsTotal}} <span style="font-size: 16px; font-weight: 700; opacity: 0.9">сум</span></div>
+    <div style="font-size: 13px; font-weight: 600; opacity: 0.9">{{subsNext}}</div>
+  </div>
+  <sc-if value="{{ subsEmpty }}" hint-placeholder-val="{{ false }}">
+    <div style="padding: 28px 8px; text-align: center; font-size: 15px; font-weight: 600; color: #5c5d68">Подписок пока нет. Нажмите «+», чтобы добавить первую.</div>
+  </sc-if>
+  <div style="border-radius: 28px; background: #ffffff">
+    <sc-for list="{{subRows}}" as="sr" hint-placeholder-count="5">
+      <div style="min-height: 72px; box-sizing: border-box; padding: 0 14px 0 6px; display: flex; align-items: center; gap: 6px">
+        <button onClick="{{ sr.edit }}" aria-label="{{sr.editAria}}" style="flex-grow: 1; min-width: 0; min-height: 72px; padding: 0 0 0 12px; border: 0; border-radius: 22px; background: transparent; color: #1b1b1f; font-family: inherit; text-align: left; display: flex; align-items: center; gap: 12px; opacity: {{sr.dim}}">
+          <div style="width: 40px; height: 40px; border-radius: 14px; background: #e3e2ea; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{sr.d}}"></path></svg>
+          </div>
+          <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <div style="font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{sr.name}}</div>
+            <div style="font-size: 13px; font-weight: 600; color: #5c5d68; white-space: nowrap; font-variant-numeric: tabular-nums">{{sr.meta}}</div>
+          </div>
+        </button>
+        <button role="switch" aria-checked="{{sr.on}}" aria-label="{{sr.aria}}" onClick="{{ sr.flip }}" style="position: relative; width: 60px; height: 44px; flex-shrink: 0; padding: 0; border: 0; background: transparent">
+          <span style="position: absolute; left: 2px; top: 6px; width: 56px; height: 32px; border-radius: 16px; background: {{sr.bg}}"></span>
+          <span style="position: absolute; left: {{sr.x}}; top: 10px; width: {{sr.w}}; height: 24px; border-radius: 12px; background: #ffffff"></span>
+        </button>
+      </div>
+    </sc-for>
+  </div>
+  <div style="padding: 14px 6px 0 6px; font-size: 13px; font-weight: 600; color: #5c5d68; line-height: 18px">Нажмите на подписку, чтобы изменить её. «+» добавляет новую. Выключенная подписка на паузе и не входит в сумму за месяц.</div>
+
+</div>
+
+  <button onClick="{{ oClose }}" aria-label="Закрыть выбор периода" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 0; border: 0; background: #1b1b1f; opacity: {{oScrim}}; cursor: default; z-index: 8; pointer-events: {{oPE}}"></button>
+  <div style="position: absolute; left: 16px; top: 114px; width: 358px; height: {{opH}}; overflow: hidden; border-radius: 28px; z-index: 9; pointer-events: {{oPE}}">
+    <div style="border-radius: 28px; background: #ffffff; opacity: {{opOp}}">
+      <sc-if value="{{ oIsList }}" hint-placeholder-val="{{ true }}">
+        <div style="padding: 8px; display: flex; flex-direction: column; gap: 2px">
+          <sc-for list="{{oShort}}" as="sh" hint-placeholder-count="5">
+            <button onClick="{{ sh.pick }}" aria-pressed="{{sh.on}}" style="height: 54px; padding: 0 16px; border: 0; border-radius: 20px; background: {{sh.bg}}; color: {{sh.fg}}; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+              <span style="white-space: nowrap">{{sh.name}}</span>
+              <span style="font-size: 14px; font-weight: 700; color: {{sh.fg2}}; white-space: nowrap; font-variant-numeric: tabular-nums">{{sh.sum}}</span>
+            </button>
+          </sc-for>
+          <div style="height: 1px; margin: 6px 16px; background: #e3e2ea"></div>
+          <button onClick="{{ oCustom }}" aria-pressed="{{oCustomOn}}" style="height: 54px; padding: 0 16px; border: 0; border-radius: 20px; background: {{oCustomBg}}; color: {{oCustomFg}}; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+            <span style="white-space: nowrap">{{oCustomName}}</span>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
+          </button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ oIsCustom }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 16px">
+          <div style="display: flex; align-items: center; gap: 8px; height: 48px">
+            <button onClick="{{ oPrev }}" aria-label="Предыдущий месяц" style="width: 72px; height: 48px; border: 0; border-radius: 24px; background: #f3f3f9; display: flex; align-items: center; justify-content: center; opacity: {{oPrevOp}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
+            <div style="flex: 1; text-align: center; font-size: 16px; font-weight: 800; white-space: nowrap">{{oNavTitle}}</div>
+            <button onClick="{{ oNext }}" aria-label="Следующий месяц" style="width: 72px; height: 48px; border: 0; border-radius: 24px; background: #f3f3f9; display: flex; align-items: center; justify-content: center; opacity: {{oNextOp}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></button>
+          </div>
+          <div style="height: 20px; margin-top: 4px; text-align: center; font-size: 13px; font-weight: 700; color: #5c5d68">{{oHint}}</div>
+          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: 20px; margin-top: 4px; font-size: 12px; font-weight: 700; color: #45464f; text-align: center">
+            <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; margin-top: 4px">
+            <sc-for list="{{oCal}}" as="dd" hint-placeholder-count="35">
+              <button onClick="{{ dd.pick }}" aria-label="{{dd.aria}}" aria-pressed="{{dd.on}}" aria-disabled="{{dd.off}}" style="height: 44px; padding: 0; box-sizing: border-box; border: {{dd.bd}}; border-radius: {{dd.r}}; background: {{dd.bg}}; color: {{dd.fg}}; opacity: {{dd.op}}; visibility: {{dd.vis}}; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums">{{dd.num}}</button>
+            </sc-for>
+          </div>
+          <button onClick="{{ oBack }}" style="display: block; width: 100%; height: 44px; margin-top: 8px; border: 0; border-radius: 22px; background: #e3e2ea; color: #1b1b1f; font-size: 15px; font-weight: 700">Назад к списку</button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <button onClick="{{ hcClose }}" aria-label="Закрыть выбор категорий" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 0; border: 0; background: #1b1b1f; opacity: {{hcScrim}}; cursor: default; z-index: 8; pointer-events: {{hcPE}}"></button>
+  <div style="position: absolute; left: 16px; top: 182px; width: 358px; height: {{hpH}}; overflow: hidden; border-radius: 28px; z-index: 9; pointer-events: {{hcPE}}">
+    <div style="box-sizing: border-box; padding: 16px; border-radius: 28px; background: #ffffff; opacity: {{hpOp}}">
+      <sc-if value="{{ hpCat }}" hint-placeholder-val="{{ false }}">
+      <div style="position: relative; padding: 4px; border-radius: 28px; background: #e3e2ea; display: flex; gap: 4px">
+      <div style="position: absolute; left: {{perX}}; top: 4px; width: {{perW}}; height: 44px; border-radius: 22px; background: #1b1b1f"></div>
+      <sc-for list="{{hFilters}}" as="p" hint-placeholder-count="3">
+      <button onClick="{{ p.pick }}" aria-pressed="{{p.on}}" style="position: relative; flex: 1; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {{p.fg}}; font-size: 15px; font-weight: 700">{{p.name}}</button>
+      </sc-for>
+      </div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px">
+          <sc-for list="{{hCats}}" as="c" hint-placeholder-count="8">
+            <button onClick="{{ c.pick }}" aria-pressed="{{c.on}}" style="height: 80px; padding: 0 2px; border: 0; border-radius: {{c.r}}; background: {{c.bg}}; color: {{c.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+              <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.d}}"></path></svg>
+              <span style="font-size: 12px; font-weight: 700; line-height: 16px">{{c.name}}</span>
+            </button>
+          </sc-for>
+        </div>
+        <button onClick="{{ hcToggle }}" style="display: block; width: 100%; height: 48px; margin-top: 8px; border: 0; border-radius: 24px; background: #1b1b1f; color: #ffffff; font-size: 15px; font-weight: 700">{{hcDone}}</button>
+      </sc-if>
+    </div>
+  </div>
+
+  <div data-hdr="1" style="position: absolute; left: 16px; top: 56px; width: 358px; z-index: 5; opacity: {{hdrOp}}; pointer-events: {{hdrPE}}; transform: translateY({{hdrY}})">
+  <div style="height: 48px; padding: 0 4px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <button onClick="{{ oToggle }}" aria-expanded="{{oOpen}}" style="opacity: {{pillOp2}}; pointer-events: {{pillPE2}}; height: 48px; max-width: 270px; min-width: 0; padding: 0 16px 0 20px; border: 0; border-radius: 24px; background: #e3e2ea; color: #1b1b1f; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px">
+      <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{oLabel}}</span>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; transform: rotate({{oRot}})"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+    <button onClick="{{ goSettings }}" aria-label="Настройки" aria-expanded="{{menuOpen}}" style="width: 48px; height: 48px; flex-shrink: 0; padding: 0; border: 0; border-radius: 24px; background: #e3e2ea; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{gearRot}})"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
+  </div>
+  </div>
+
+  <div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; box-sizing: border-box; padding: 56px 16px 120px 16px; overflow-y: auto; scrollbar-width: none; background: #f3f3f9; z-index: 6; opacity: {{setOp}}; transform: translateX({{setX}}); visibility: {{setVis}}">
+    <div style="height: 48px; display: flex; align-items: center; gap: 12px">
+      <button onClick="{{ menuClose }}" aria-label="Назад" style="width: 48px; height: 48px; flex-shrink: 0; border: 0; border-radius: 24px; background: #e3e2ea; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
+      <div style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px">Настройки</div>
+    </div>
+    <div style="margin-top: 16px; padding: 18px; border-radius: 28px; background: #ffffff; display: flex; align-items: center; gap: 16px">
+      <div style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 28px; background: #1b1b1f; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700">С</div>
+      <div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 20px; font-weight: 800; letter-spacing: -0.3px">Саидназар</div><div style="font-size: 14px; font-weight: 600; color: #5c5d68">Личный профиль</div></div>
+    </div>
+    <div style="padding: 22px 4px 8px 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #5c5d68">Бюджет</div>
+    <button onClick="{{ limOpen }}" style="width: 100%; min-height: 68px; box-sizing: border-box; padding: 12px 18px; border: 0; border-radius: 28px; background: #ffffff; color: #1b1b1f; font-family: inherit; text-align: left; display: flex; align-items: center; gap: 12px">
+      <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><div style="font-size: 16px; font-weight: 700">Месячные лимиты</div><div style="font-size: 13px; font-weight: 600; color: #5c5d68">7 категорий · всего {{setBudget}}</div></div>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5c5d68" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
+    </button>
+    <div style="padding: 22px 4px 8px 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #5c5d68">Уведомления</div>
+    <div style="border-radius: 28px; background: #ffffff">
+      <div style="min-height: 60px; box-sizing: border-box; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+        <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px"><div id="lbl-remind" style="font-size: 16px; font-weight: 700">Напоминание вечером</div><div style="font-size: 13px; font-weight: 600; color: #5c5d68">Если за день нет ни одной записи</div></div>
+        <button role="switch" aria-checked="{{tg.remind.on}}" aria-labelledby="lbl-remind" onClick="{{ tg.remind.flip }}" style="position: relative; width: 60px; height: 44px; flex-shrink: 0; padding: 0; border: 0; background: transparent">
+          <span style="position: absolute; left: 2px; top: 6px; width: 56px; height: 32px; border-radius: 16px; background: {{tg.remind.bg}}"></span>
+          <span style="position: absolute; left: {{tg.remind.x}}; top: 10px; width: {{tg.remind.w}}; height: 24px; border-radius: 12px; background: #ffffff"></span>
+        </button>
+      </div>
+      <div style="min-height: 60px; box-sizing: border-box; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+        <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px"><div id="lbl-warn" style="font-size: 16px; font-weight: 700">Превышение лимита</div><div style="font-size: 13px; font-weight: 600; color: #5c5d68">Когда категория выходит за лимит</div></div>
+        <button role="switch" aria-checked="{{tg.warn.on}}" aria-labelledby="lbl-warn" onClick="{{ tg.warn.flip }}" style="position: relative; width: 60px; height: 44px; flex-shrink: 0; padding: 0; border: 0; background: transparent">
+          <span style="position: absolute; left: 2px; top: 6px; width: 56px; height: 32px; border-radius: 16px; background: {{tg.warn.bg}}"></span>
+          <span style="position: absolute; left: {{tg.warn.x}}; top: 10px; width: {{tg.warn.w}}; height: 24px; border-radius: 12px; background: #ffffff"></span>
+        </button>
+      </div>
+    </div>
+    <div style="padding: 22px 4px 8px 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #5c5d68">Общие</div>
+    <div style="border-radius: 28px; background: #ffffff">
+      <div style="min-height: 60px; box-sizing: border-box; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><div style="font-size: 16px; font-weight: 700">Валюта</div><div style="font-size: 15px; font-weight: 700; color: #5c5d68; white-space: nowrap">Сум (UZS)</div></div>
+      <div style="min-height: 60px; box-sizing: border-box; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><div style="font-size: 16px; font-weight: 700">Начало недели</div><div style="font-size: 15px; font-weight: 700; color: #5c5d68; white-space: nowrap">Понедельник</div></div>
+      <div style="min-height: 60px; box-sizing: border-box; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><div style="font-size: 16px; font-weight: 700">Тема</div><div style="font-size: 15px; font-weight: 700; color: #5c5d68; white-space: nowrap">Светлая</div></div>
+    </div>
+    <div style="padding: 22px 4px 8px 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #5c5d68">О приложении</div>
+    <div style="border-radius: 28px; background: #ffffff">
+      <div style="min-height: 60px; box-sizing: border-box; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><div style="font-size: 16px; font-weight: 700">Версия</div><div style="font-size: 15px; font-weight: 700; color: #5c5d68; white-space: nowrap">1.0</div></div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; box-sizing: border-box; padding: 56px 16px 120px 16px; overflow-y: auto; scrollbar-width: none; background: #f3f3f9; z-index: 6; opacity: {{limOp}}; transform: translateX({{limX}}); visibility: {{limVis}}">
+    <div style="height: 48px; display: flex; align-items: center; gap: 12px">
+      <button onClick="{{ limClose }}" aria-label="Назад к настройкам" style="width: 48px; height: 48px; flex-shrink: 0; border: 0; border-radius: 24px; background: #e3e2ea; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
+      <div style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px">Месячные лимиты</div>
+    </div>
+    <div style="margin: 16px 0 12px 0; padding: 18px 20px; border-radius: 28px; background: #1b1b1f; color: #ffffff; display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+      <div style="font-size: 14px; font-weight: 600; opacity: 0.9">Всего в месяц</div>
+      <div style="font-size: 26px; font-weight: 800; letter-spacing: -0.6px; font-variant-numeric: tabular-nums">{{setBudget}} <span style="font-size: 15px; font-weight: 700; opacity: 0.9">сум</span></div>
+    </div>
+    <div style="border-radius: 28px; background: #ffffff; overflow: hidden">
+      <sc-for list="{{bgRows}}" as="r" hint-placeholder-count="7">
+        <div>
+          <button onClick="{{ r.toggle }}" aria-expanded="{{r.open}}" style="width: 100%; box-sizing: border-box; padding: 14px 18px 12px 18px; border: 0; background: transparent; color: #1b1b1f; text-align: left; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: center; gap: 12px; width: 100%">
+              <div style="width: 40px; height: 40px; border-radius: 14px; background: #e3e2ea; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.d}}"></path></svg>
+              </div>
+              <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+                <div style="font-size: 16px; font-weight: 700; line-height: 22px">{{r.name}}</div>
+                <div style="font-size: 13px; font-weight: {{r.subW}}; line-height: 18px; color: {{r.subC}}; font-variant-numeric: tabular-nums">{{r.sub}}</div>
+              </div>
+              <div style="font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums">{{r.pct}}</div>
+            </div>
+            <div style="width: 100%; height: 10px; border-radius: 5px; background: #ececf2; overflow: hidden"><div style="width: {{r.w}}; height: 10px; border-radius: 5px; background: #1b1b1f"></div></div>
+          </button>
+          <div style="height: {{r.h}}; overflow: hidden">
+            <div style="height: 64px; box-sizing: border-box; padding: 0 18px 12px 18px; display: flex; align-items: center; gap: 10px; opacity: {{r.op}}">
+              <div style="flex-grow: 1; font-size: 14px; font-weight: 700; color: #5c5d68">Лимит на месяц</div>
+              <button onClick="{{ r.minus }}" onPointerDown="{{ r.mDown }}" onPointerUp="{{ r.mUp }}" onPointerLeave="{{ r.mUp }}" onPointerCancel="{{ r.mUp }}" aria-label="Уменьшить лимит" style="width: 52px; height: 48px; border: 0; border-radius: {{r.mR}}; background: #e3e2ea; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+              <div style="width: 84px; text-align: center; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums">{{r.limit}}</div>
+              <button onClick="{{ r.plus }}" onPointerDown="{{ r.pDown }}" onPointerUp="{{ r.pUp }}" onPointerLeave="{{ r.pUp }}" onPointerCancel="{{ r.pUp }}" aria-label="Увеличить лимит" style="width: 52px; height: 48px; border: 0; border-radius: {{r.pR}}; background: #1b1b1f; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></button>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="padding: 14px 6px 0 6px; font-size: 13px; font-weight: 600; color: #5c5d68; line-height: 18px">Нажмите на категорию, чтобы изменить её лимит. Полоса показывает расходы за декабрь.</div>
+  </div>
+
+  <button onClick="{{ cfNo }}" aria-label="Отмена" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 0; border: 0; background: #1b1b1f; opacity: {{cfScrim}}; cursor: default; z-index: 10; pointer-events: {{cfPE}}"></button>
+  <div role="alertdialog" aria-modal="true" aria-labelledby="cf-title" style="position: absolute; left: 35px; top: 310px; width: 320px; box-sizing: border-box; padding: 24px; border-radius: 32px; background: #ffffff; z-index: 11; opacity: {{cfOp}}; transform: scale({{cfScale}}); visibility: {{cfVis}}; pointer-events: {{cfPE}}; display: flex; flex-direction: column; gap: 10px">
+    <div id="cf-title" style="font-size: 22px; font-weight: 800; letter-spacing: -0.4px; overflow-wrap: anywhere">{{cfTitle}}</div>
+    <div style="font-size: 15px; font-weight: 600; line-height: 21px; color: #45464f">{{cfText}}</div>
+    <div style="display: flex; gap: 8px; margin-top: 10px">
+      <button onClick="{{ cfNo }}" style="flex: 1; height: 52px; border: 0; border-radius: 26px; background: #e3e2ea; color: #1b1b1f; font-size: 16px; font-weight: 700">Отмена</button>
+      <button onClick="{{ cfYes }}" style="flex: 1; height: 52px; border: 0; border-radius: 26px; background: #b3261e; color: #ffffff; font-size: 16px; font-weight: 700">Удалить</button>
+    </div>
+  </div>
+
+  <nav style="position: absolute; left: 16px; bottom: 24px; width: 276px; height: 72px; border-radius: 36px; background: #e3e2ea; z-index: 6">
+    <div style="position: absolute; left: {{navX}}; top: 12px; width: {{navW}}; height: 48px; border-radius: 24px; background: #1b1b1f"></div>
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+      <button onClick="{{ t.pick }}" aria-label="{{t.label}}" aria-pressed="{{t.on}}" style="position: absolute; left: {{t.left}}; top: 12px; width: 64px; height: 48px; border-radius: 24px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{t.stroke}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.d}}"></path></svg>
+      </button>
+    </sc-for>
+  </nav>
+
+  <div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: #1b1b1f; opacity: {{scrimOp}}; pointer-events: none; z-index: 6"></div>
+
+  <div style="position: absolute; left: {{fabL}}; top: {{fabT}}; width: {{fabW}}; height: {{fabH}}; border-radius: {{fabR}}; background: {{fabBg}}; overflow: hidden; box-shadow: 0 8px 24px rgba(27,27,31,0.35); z-index: 6; opacity: {{surfOp}}; pointer-events: {{formPE}}">
+    <div style="position: absolute; left: {{inL}}; top: {{inT}}; width: 390px; height: 844px; opacity: {{formOp}}">
+      <sc-if value="{{ fmTx }}" hint-placeholder-val="{{ true }}">
+      <div role="group" aria-label="Тип операции" style="position: absolute; left: 16px; top: 50px; width: 198px; height: 44px; border-radius: 22px; background: #e3e2ea">
+        <div style="position: absolute; left: {{dirX}}; top: 4px; width: {{dirW}}; height: 36px; border-radius: 18px; background: #1b1b1f"></div>
+        <button onClick="{{ dirOut }}" aria-pressed="{{dirOutOn}}" style="position: absolute; left: 4px; top: 0; width: 93px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {{dirOutFg}}; font-size: 15px; font-weight: 700">Расход</button>
+        <button onClick="{{ dirIn }}" aria-pressed="{{dirInOn}}" style="position: absolute; left: 101px; top: 0; width: 93px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {{dirInFg}}; font-size: 15px; font-weight: 700">Доход</button>
+      </div>
+      </sc-if>
+      <sc-if value="{{ fmSub }}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; left: 20px; top: 50px; height: 40px; display: flex; align-items: center; font-size: 26px; font-weight: 800; letter-spacing: -0.6px; white-space: nowrap">{{fmTitle}}</div>
+        <input aria-label="Название подписки" placeholder="Название" value="{{subName}}" onChange="{{ onSubName }}" style="position: absolute; left: 16px; top: 98px; width: 198px; height: 44px; box-sizing: border-box; border: 0; border-radius: 22px; background: #e3e2ea; padding: 0 18px; font-family: inherit; font-size: 15px; font-weight: 700; color: #1b1b1f; user-select: text">
+      </sc-if>
+
+      <div style="position: absolute; left: 20px; top: {{fy100}}; width: 350px; height: 72px; display: flex; align-items: baseline; gap: 10px; overflow: hidden">
+        <div aria-live="polite" style="font-size: {{amtF}}; font-weight: 800; letter-spacing: -0.04em; line-height: 72px; white-space: nowrap; color: {{amtColor}}; font-variant-numeric: tabular-nums">{{amtText}}</div>
+        <div style="font-size: 20px; font-weight: 800; color: #1b1b1f">сум</div>
+      </div>
+
+      <div style="position: absolute; left: 20px; top: {{fy192}}; font-size: 15px; font-weight: 700; color: #5c5d68; line-height: 20px">Категория</div>
+      <sc-if value="{{ fmDel }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ delSub }}" aria-label="Удалить подписку" style="position: absolute; right: 13px; top: 48px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b3261e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg></button>
+      </sc-if>
+      <div style="position: absolute; left: 16px; top: {{fy220}}; width: 358px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{quick}}" as="c" hint-placeholder-count="7">
+          <button onClick="{{ c.pick }}" aria-pressed="{{c.on}}" style="height: 80px; padding: 0 2px; border: 0; border-radius: {{c.r}}; background: {{c.bg}}; color: {{c.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.d}}"></path></svg>
+            <span style="font-size: 12px; font-weight: 700; line-height: 16px">{{c.name}}</span>
+          </button>
+        </sc-for>
+        <button onClick="{{ openAll }}" style="height: 80px; padding: 0 2px; border: 2px dashed #a9aab5; border-radius: 20px; background: transparent; color: #1b1b1f; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h.01M12 12h.01M18 12h.01"></path></svg>
+          <span style="font-size: 12px; font-weight: 700; line-height: 16px">{{moreText}}</span>
+        </button>
+      </div>
+
+      <div style="position: absolute; left: 16px; top: {{fy410}}; width: 358px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="11">
+          <button onClick="{{ k.tap }}" onPointerDown="{{ k.down }}" onPointerUp="{{ k.up }}" onPointerLeave="{{ k.up }}" onPointerCancel="{{ k.up }}" style="height: {{keyH}}; border: 0; border-radius: {{k.r}}; background: {{k.bg}}; color: #1b1b1f; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; touch-action: manipulation">{{k.label}}</button>
+        </sc-for>
+        <button onClick="{{ delKey }}" onPointerDown="{{ delDown }}" onPointerUp="{{ delUp }}" onPointerLeave="{{ delUp }}" onPointerCancel="{{ delUp }}" aria-label="Стереть" style="height: {{keyH}}; border: 0; border-radius: {{delR}}; background: {{delBg}}; display: flex; align-items: center; justify-content: center; touch-action: manipulation">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11v12H9l-5-6zM13 10l4 4M17 10l-4 4"></path></svg>
+        </button>
+      </div>
+
+      <button onClick="{{ closeDate }}" aria-label="Закрыть календарь" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 0; border: 0; background: #1b1b1f; opacity: {{dateScrim}}; cursor: default; z-index: 3; pointer-events: {{datePE}}"></button>
+      <div style="position: absolute; right: 16px; top: {{fy50}}; width: {{dateW}}; height: {{dateH}}; border-radius: {{dateR}}; background: #e3e2ea; overflow: hidden; box-shadow: 0 12px 32px rgba(27,27,31,{{dateShadow}}); z-index: {{dateZ}}">
+        <button onClick="{{ toggleDate }}" aria-expanded="{{dateOpen}}" style="position: absolute; right: 0; top: 0; width: 148px; height: 44px; padding: 0 14px; border: 0; background: transparent; color: #1b1b1f; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; opacity: {{pillOp}}; pointer-events: {{pillPE}}">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4"></path></svg>
+          {{dateLabel}}
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{dateRot}})"><path d="M6 9l6 6 6-6"></path></svg>
+        </button>
+        <div style="position: absolute; right: 10px; top: {{calTop}}; width: 338px; display: flex; flex-direction: column; gap: 4px; opacity: {{dateOp}}; pointer-events: {{datePE}}">
+          <div style="display: flex; align-items: center; gap: 8px; height: 48px">
+            <button onClick="{{ monthPrev }}" onPointerDown="{{ mpDown }}" onPointerUp="{{ mpUp }}" onPointerLeave="{{ mpUp }}" onPointerCancel="{{ mpUp }}" aria-label="Предыдущий месяц" style="width: 72px; height: 48px; border: 0; border-radius: {{mpR}}; background: {{mpBg}}; display: flex; align-items: center; justify-content: center; touch-action: manipulation">
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+            </button>
+            <div style="flex: 1; text-align: center; font-size: 16px; font-weight: 800; color: #1b1b1f; white-space: nowrap">{{calTitle}}</div>
+            <button onClick="{{ monthNext }}" onPointerDown="{{ mnDown }}" onPointerUp="{{ mnUp }}" onPointerLeave="{{ mnUp }}" onPointerCancel="{{ mnUp }}" aria-label="Следующий месяц" aria-disabled="{{nextOff}}" style="width: 72px; height: 48px; border: 0; border-radius: {{mnR}}; background: {{mnBg}}; display: flex; align-items: center; justify-content: center; opacity: {{nextOp}}; touch-action: manipulation">
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1b1b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+            </button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; height: 20px; font-size: 12px; font-weight: 700; color: #45464f; text-align: center">
+            <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+            <sc-for list="{{dateDays}}" as="dd" hint-placeholder-count="35">
+              <button onClick="{{ dd.pick }}" aria-label="{{dd.aria}}" aria-pressed="{{dd.on}}" aria-disabled="{{dd.off}}" style="height: 44px; padding: 0; box-sizing: border-box; border: {{dd.bd}}; border-radius: {{dd.r}}; background: {{dd.bg}}; color: {{dd.fg}}; opacity: {{dd.op}}; visibility: {{dd.vis}}; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums">{{dd.num}}</button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="position: absolute; left: 0; top: 88px; width: 390px; height: 756px; box-sizing: border-box; padding: 20px 16px 0 16px; border-radius: 32px 32px 0 0; background: #ffffff; box-shadow: 0 -8px 32px rgba(27,27,31,0.12); transform: translateY({{panelY}}); display: flex; flex-direction: column; gap: 12px">
+        <div onPointerDown="{{ pDown }}" onPointerMove="{{ pMove }}" onPointerUp="{{ pUp }}" onPointerCancel="{{ pUp }}" style="margin: -20px -16px 0 -16px; padding: 10px 20px 0 20px; display: flex; flex-direction: column; gap: 12px; touch-action: none; cursor: grab">
+          <div style="width: 48px; height: 5px; border-radius: 3px; background: #a9aab5; align-self: center"></div>
+          <div style="font-size: 20px; font-weight: 800; letter-spacing: -0.3px; line-height: 28px">Все категории</div>
+        </div>
+        <input aria-label="Поиск категории" placeholder="Поиск" value="{{q}}" onChange="{{ onQ }}" style="height: 52px; box-sizing: border-box; border: 0; border-radius: 26px; background: #f3f3f9; padding: 0 20px; font-family: inherit; font-size: 16px; font-weight: 600; color: #1b1b1f; user-select: text">
+        <div style="max-height: 520px; overflow-y: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-bottom: 8px">
+          <sc-for list="{{all}}" as="c" hint-placeholder-count="12">
+            <button onClick="{{ c.pick }}" aria-pressed="{{c.on}}" style="height: 80px; padding: 0 2px; border: 0; border-radius: {{c.r}}; background: {{c.bg}}; color: {{c.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+              <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.d}}"></path></svg>
+              <span style="font-size: 12px; font-weight: 700; line-height: 16px">{{c.name}}</span>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size: 15px; font-weight: 600; color: #5c5d68; padding: 8px 4px">Ничего не найдено</div>
+        </sc-if>
+      </div>
+
+      <button onClick="{{ save }}" style="position: absolute; left: 16px; top: 748px; width: 276px; height: 72px; border-radius: 36px; border: 0; background: #1b1b1f; color: #ffffff; font-size: 18px; font-weight: 800; box-shadow: 0 8px 24px rgba(27,27,31,0.3); opacity: {{saveOp}}; transform: translateY({{saveY}}); pointer-events: {{savePE}}">Сохранить</button>
+    </div>
+  </div>
+
+  <button onClick="{{ toggleAdd }}" aria-label="{{fabLabel}}" style="position: absolute; left: 302px; top: 748px; width: 72px; height: 72px; border-radius: 24px; border: 0; background: {{btnBg}}; display: flex; align-items: center; justify-content: center; z-index: 7">
+    <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="{{btnFg}}" stroke-width="2.6" stroke-linecap="round" style="transform: rotate({{btnRot}})"><path d="M12 5v14M5 12h14"></path></svg>
+  </button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    /* [id, название, иконка, фон, цвет] */
+    this.catList = [
+      ['food', 'Продукты', 'M5 8h14l-1.5 11h-11zM9 8V6a3 3 0 0 1 6 0v2', '#e3e2ea', '#1b1b1f'],
+      ['cafe', 'Кафе', 'M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3', '#e3e2ea', '#1b1b1f'],
+      ['taxi', 'Транспорт', 'M4 16V12l2-5h12l2 5v4M4 16h16M4 16v2M20 16v2M7.5 13.5h.01M16.5 13.5h.01', '#e3e2ea', '#1b1b1f'],
+      ['net', 'Связь', 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2', '#e3e2ea', '#1b1b1f'],
+      ['fun', 'Досуг', 'M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z', '#e3e2ea', '#1b1b1f'],
+      ['home', 'Дом', 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM10 21v-6h4v6', '#e3e2ea', '#1b1b1f'],
+      ['health', 'Здоровье', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z', '#e3e2ea', '#1b1b1f'],
+      ['clothes', 'Одежда', 'M8 3l4 2 4-2 5 4-3 3-2-1v11H8V9l-2 1-3-3z', '#e3e2ea', '#1b1b1f'],
+      ['gifts', 'Подарки', 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2 0-4-1-4-2.5S10 2 12 7zM12 7c2 0 4-1 4-2.5S14 2 12 7z', '#e3e2ea', '#1b1b1f'],
+      ['edu', 'Учёба', 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M19 19v2H6', '#e3e2ea', '#1b1b1f'],
+      ['sport', 'Спорт', 'M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12', '#e3e2ea', '#1b1b1f'],
+      ['work', 'Работа', 'M4 8h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18', '#e3e2ea', '#1b1b1f'],
+      ['trip', 'Поездки', 'M3 13l18-8-6 16-3-7z', '#e3e2ea', '#1b1b1f'],
+      ['util', 'Коммуналка', 'M13 3L5 13h6l-1 8 8-10h-6z', '#e3e2ea', '#1b1b1f'],
+      ['other', 'Другое', 'M6 12h.01M12 12h.01M18 12h.01', '#e3e2ea', '#1b1b1f']
+    ];
+    this.cats = {};
+    /* категории доходов — свой набор */
+    this.incList = [
+      ['salary', 'Зарплата', 'M3 7h18v10H3zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 10v4M18 10v4', '#e3e2ea', '#1b1b1f'],
+      ['freelance', 'Подработка', 'M5 6h14v9H5zM3 18h18', '#e3e2ea', '#1b1b1f'],
+      ['gift_in', 'Подарок', 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2 0-4-1-4-2.5S10 2 12 7zM12 7c2 0 4-1 4-2.5S14 2 12 7z', '#e3e2ea', '#1b1b1f'],
+      ['refund', 'Возврат', 'M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-3', '#e3e2ea', '#1b1b1f'],
+      ['interest', 'Проценты', 'M19 5L5 19M7.5 5.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM16.5 14.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', '#e3e2ea', '#1b1b1f'],
+      ['sale', 'Продажа', 'M3 12V4h8l10 10-8 8zM7.5 8.5h.01', '#e3e2ea', '#1b1b1f'],
+      ['cashback', 'Кэшбэк', 'M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5', '#e3e2ea', '#1b1b1f'],
+      ['debt_in', 'Вернули долг', 'M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a6 6 0 0 1 12 0M17 8v6M14 11h6', '#e3e2ea', '#1b1b1f'],
+      ['other_in', 'Другое', 'M6 12h.01M12 12h.01M18 12h.01', '#e3e2ea', '#1b1b1f']
+    ];
+    this.saved = { out: null, in: { cat: 'salary', quick: ['salary', 'freelance', 'gift_in', 'refund', 'interest', 'sale', 'cashback'] } };
+    this.catList.concat(this.incList).forEach((c) => { this.cats[c[0]] = { name: c[1], d: c[2], bg: c[3], fg: c[4] }; });
+    this.state = {
+      dir: 'out',
+      sel: null, oSel: { g: 'month', y: 2026, m: 11 }, oGran: 'range', oView: 'list', ocm: 0, oyr: 2026, ogDir: 1, oR0: null, oPanel: false, hR0: null, hMore: 40, add: false, all: false, dateOpen: false, cm: 0, tabFrom: 0, tabDir: 1, hf: 'all', hq: '', hSel: null, hGran: 'day', hgDir: 1, hyr: 2026, hCats: [], hPanel: false, hKind: 'date', hcm: 0, bgOpen: null, lim: false, menu: false, fm: 'tx', confirm: false, editId: null, subName: '', subSeq: 5,
+      subsList: [['s1', 'Онлайн-кинотеатр', 45, 15, 'fun', true], ['s2', 'Мобильная связь', 65, 4, 'net', true], ['s3', 'Музыка', 29, 9, 'fun', true], ['s4', 'Облачное хранилище', 25, 21, 'work', false], ['s5', 'Фитнес-клуб', 350, 1, 'sport', true]].map((x) => ({ id: x[0], name: x[1], amt: x[2], day: x[3], cat: x[4], on: x[5] })), remind: true, warn: true, limits: [2000, 700, 800, 600, 350, 1150, 400], date: new Date(2026, 11, 5).getTime(), q: '', cat: 'food', amt: '', tab: 0,
+      quick: ['food', 'cafe', 'taxi', 'net', 'fun', 'home', 'health'],
+      date: new Date(2026, 11, 5).getTime()
+    };
+    this.T0 = new Date(2026, 11, 5).getTime();
+    this.S = {};
+    this.raf = null;
+    this.timers = [];
+    this.loop = this.loop.bind(this);
+    /* операции: [день, время, название, категория, сумма в тыс., направление]; суммы расходов по дням равны столбикам недели */
+    const D = (m, d) => new Date(2026, m, d).getTime();
+    this.tx = [
+      [D(11, 5), '17:10', 'Korzinka', 'food', 124, 'out'], [D(11, 5), '13:42', 'Yandex Go', 'taxi', 32, 'out'], [D(11, 5), '12:05', 'Bon! кафе', 'cafe', 30, 'out'],
+      [D(11, 4), '19:30', 'Ucell', 'net', 65, 'out'], [D(11, 4), '18:15', 'Makro', 'food', 115, 'out'],
+      [D(11, 3), '20:40', 'Havas', 'food', 80, 'out'], [D(11, 3), '14:20', 'Evos', 'cafe', 60, 'out'], [D(11, 3), '11:05', 'Аптека', 'health', 95, 'out'], [D(11, 3), '09:10', 'Yandex Go', 'taxi', 45, 'out'],
+      [D(11, 2), '18:50', 'Korzinka', 'food', 75, 'out'], [D(11, 2), '08:45', 'Yandex Go', 'taxi', 30, 'out'],
+      [D(11, 1), '10:00', 'Зарплата', 'salary', 9000, 'in'], [D(11, 1), '09:30', 'Коммунальные услуги', 'util', 230, 'out'],
+      [D(10, 30), '21:15', 'Кинотеатр', 'fun', 90, 'out'], [D(10, 30), '17:30', 'Korzinka', 'food', 60, 'out']
+    ].map((t) => ({ date: t[0], time: t[1], title: t[2], cat: t[3], amt: t[4], dir: t[5] })).concat(this.seed());
+    this.memo = {}; this.ver = 0; this.big = false;
+    this.FAB = { l: 302, t: 748, w: 72, h: 72, r: 24, bg: '#1b1b1f' }; this.origin = this.FAB;
+    this.scr = [0, 0, 0]; this.scEl = [null, null, null]; this.hdrEl = null;
+    this.get('tx', 1); this.get('txf', 1); this.get('og', 4 + 2 * 64.4);
+    this.get('t_food', 1);
+    this.get('panel', 780);
+  }
+  componentDidMount() { this.retarget(true); }
+  componentWillUnmount() { if (this.raf) cancelAnimationFrame(this.raf); this.timers.forEach(clearTimeout); clearTimeout(this.delT); clearInterval(this.delI); }
+  /* Material 3 Expressive motion physics: [stiffness, damping ratio] */
+  cfg(kind) {
+    if (kind === 'fx') return [1600, 1];
+    if (kind === 'fxs') return [800, 1];
+    if (kind === 'fast') return [800, 0.6];
+    if (kind === 'slow') return [200, 0.8];
+    return [380, 0.8];
+  }
+  get(n, init) {
+    if (!this.S[n]) this.S[n] = { x: init, v: 0, to: init, kind: 'def', eps: /^(b\d|d\d|hp$|op$|hg$|og$|bgLeftN|per|dir|nav|total|pct|panel|calH|amtF)/.test(n) ? 0.05 : 0.001 };
+    return this.S[n];
+  }
+  val(n, init) { return this.get(n, init).x; }
+  go(n, to, kind, init) {
+    const s = this.get(n, init === undefined ? to : init);
+    s.to = to; s.kind = kind; s.held = false;
+    if (!this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame(this.loop); }
+  }
+  loop(now) {
+    const dt = Math.min(0.032, Math.max(0.001, (now - this.last) / 1000));
+    this.last = now;
+    let busy = false;
+    Object.keys(this.S).forEach((n) => {
+      const s = this.S[n];
+      if (s.held || (s.x === s.to && s.v === 0)) return;
+      const p = this.cfg(s.kind), k = p[0], c = 2 * p[1] * Math.sqrt(k);
+      let t = dt;
+      while (t > 0) { const h = Math.min(0.004, t); s.v += (-k * (s.x - s.to) - c * s.v) * h; s.x += s.v * h; t -= h; }
+      if (Math.abs(s.x - s.to) < s.eps && Math.abs(s.v) < s.eps * 20) { s.x = s.to; s.v = 0; } else busy = true;
+    });
+    this.raf = busy ? requestAnimationFrame(this.loop) : null;
+    this.forceUpdate();
+  }
+  /* ---------- данные: история операций, из которой считается всё остальное ---------- */
+  D(ts, n) { const d = new Date(ts); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime(); }
+  seed() {
+    /* условная история с 2024 года до 29 ноября 2026 — детерминированный генератор, чтобы любой период был непустым */
+    let sd = 20261205;
+    const rnd = () => { sd = (sd * 1664525 + 1013904223) % 4294967296; return sd / 4294967296; };
+    const pick = (arr) => arr[Math.floor(rnd() * arr.length)], amt = (a, b) => Math.round((a + rnd() * (b - a)) / 5) * 5;
+    const tm = (h0, h1) => { const h = h0 + Math.floor(rnd() * (h1 - h0)), m = Math.floor(rnd() * 12) * 5; return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m; };
+    const out = [], stop = new Date(2024, 0, 1).getTime();
+    for (let ts = new Date(2026, 10, 29).getTime(); ts >= stop; ts = this.D(ts, -1)) {
+      const d = new Date(ts), dom = d.getDate(), wd = d.getDay(), day = [];
+      const add = (time, title, cat, a, dir) => day.push({ date: ts, time: time, title: title, cat: cat, amt: a, dir: dir || 'out' });
+      if (rnd() < 0.75) add(tm(17, 21), pick(['Korzinka', 'Makro', 'Havas', 'Базар']), 'food', amt(40, 140));
+      if (rnd() < 0.6) add(tm(8, 10), 'Yandex Go', 'taxi', amt(18, 48));
+      if (rnd() < 0.4) add(tm(12, 15), pick(['Evos', 'Bon! кафе', 'Кофейня']), 'cafe', amt(25, 80));
+      if ((wd === 0 || wd === 6) && rnd() < 0.45) add(tm(18, 22), pick(['Кинотеатр', 'Боулинг', 'Парк развлечений']), 'fun', amt(60, 150));
+      if (rnd() < 0.06) add(tm(10, 13), 'Аптека', 'health', amt(60, 180));
+      if (rnd() < 0.03) add(tm(14, 18), 'Магазин одежды', 'clothes', amt(200, 520));
+      if (rnd() < 0.08) add(tm(11, 17), 'Хозтовары', 'home', amt(80, 320));
+      if (dom === 1) { add('10:00', 'Зарплата', 'salary', 9000, 'in'); add('09:30', 'Коммунальные услуги', 'util', amt(210, 250)); }
+      if (dom === 4) add('19:30', 'Ucell', 'net', 65);
+      if (dom === 15) add('09:00', 'Онлайн-кинотеатр', 'fun', 45);
+      if (dom === 20 && rnd() < 0.5) add('16:00', 'Подработка', 'freelance', amt(800, 1500), 'in');
+      day.sort((x, y) => (x.time < y.time ? 1 : -1));
+      for (let i = 0; i < day.length; i++) out.push(day[i]);
+    }
+    return out;
+  }
+  /* выбранный период -> полуинтервал [a, b) */
+  rangeOf(sel) {
+    if (sel.g === 'all') return [new Date(2024, 0, 1).getTime(), this.D(this.T0, 1)];
+    if (sel.g === 'day') return [sel.ts, this.D(sel.ts, 1)];
+    if (sel.g === 'week') return [sel.ts, this.D(sel.ts, 7)];
+    if (sel.g === 'month') return [new Date(sel.y, sel.m, 1).getTime(), new Date(sel.y, sel.m + 1, 1).getTime()];
+    if (sel.g === 'year') return [new Date(sel.y, 0, 1).getTime(), new Date(sel.y + 1, 0, 1).getTime()];
+    return [sel.a, this.D(sel.b, 1)];
+  }
+  selLabel(sel, none) {
+    if (!sel) return none;
+    if (sel.g === 'all') return 'Всё время';
+    const sm = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'], fm = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    const lm = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    const yy = (d) => (d.getFullYear() === 2026 ? '' : ' ' + d.getFullYear());
+    if (sel.g === 'day') { const d = new Date(sel.ts); return d.getDate() + ' ' + lm[d.getMonth()] + yy(d); }
+    if (sel.g === 'month') return fm[sel.m] + (sel.y === 2026 ? '' : ' ' + sel.y);
+    if (sel.g === 'year') return sel.y + ' год';
+    const a = new Date(sel.g === 'week' ? sel.ts : sel.a), b = new Date(sel.g === 'week' ? this.D(sel.ts, 6) : sel.b);
+    if (a.getTime() === b.getTime()) return a.getDate() + ' ' + lm[a.getMonth()] + yy(a);
+    if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) return a.getDate() + '–' + b.getDate() + ' ' + sm[b.getMonth()] + yy(b);
+    /* годы разные — показываем оба, иначе непонятно, что период длиннее года */
+    if (a.getFullYear() !== b.getFullYear()) return a.getDate() + ' ' + sm[a.getMonth()] + ' ' + a.getFullYear() + ' – ' + b.getDate() + ' ' + sm[b.getMonth()] + ' ' + b.getFullYear();
+    return a.getDate() + ' ' + sm[a.getMonth()] + ' – ' + b.getDate() + ' ' + sm[b.getMonth()] + yy(b);
+  }
+  keep(key, make) {
+    if (this.memo[key] === undefined) { if (Object.keys(this.memo).length > 80) this.memo = {}; this.memo[key] = make(); }
+    return this.memo[key];
+  }
+  /* сумма расходов и разбивка по семи сегментам кольца за [a, b) */
+  agg(a, b) {
+    return this.keep('agg|' + a + '|' + b + '|' + this.ver, () => {
+      const slots = ['food', 'taxi', 'cafe', 'home', 'net', 'other', 'fun'], cats = [0, 0, 0, 0, 0, 0, 0];
+      let total = 0, last = null;
+      for (let i = 0; i < this.tx.length; i++) {
+        const t = this.tx[i];
+        if (t.date < a || t.date >= b) continue;
+        if (!last) last = t;
+        if (t.dir !== 'out') continue;
+        total += t.amt; const k = slots.indexOf(t.cat); cats[k < 0 ? 5 : k] += t.amt;
+      }
+      return { total: total, cats: cats, last: last };
+    });
+  }
+  /* на какие столбики делится период */
+  buckets(sel) {
+    const r = this.rangeOf(sel), a = r[0], b = r[1], items = [], dn = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    const sm = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'], fm = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    const nd = Math.round((b - a) / 86400000);
+    const byDay = (weekNames) => { for (let i = 0; i < nd; i++) { const x = this.D(a, i), d = new Date(x); items.push({ label: weekNames ? dn[i] : String(d.getDate()), full: (weekNames ? dn[i] + ', ' : '') + d.getDate() + ' ' + sm[d.getMonth()], a: x, b: this.D(x, 1) }); } };
+    const byWeek = () => { let cur = a; while (cur < b) { const d = new Date(cur), toMon = 7 - (d.getDay() + 6) % 7, nx = Math.min(b, this.D(cur, toMon)), e = new Date(this.D(nx, -1)); items.push({ label: d.getDate() + (e.getDate() !== d.getDate() ? '–' + e.getDate() : ''), full: d.getDate() + ' ' + sm[d.getMonth()] + (e.getTime() !== d.getTime() ? ' – ' + e.getDate() + ' ' + sm[e.getMonth()] : ''), a: cur, b: nx }); cur = nx; } };
+    const byMonth = (letters) => { let cur = a; while (cur < b) { const d = new Date(cur), nx = Math.min(b, new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime()); items.push({ label: letters ? fm[d.getMonth()].charAt(0) : sm[d.getMonth()], full: fm[d.getMonth()] + ' ' + d.getFullYear(), a: cur, b: nx }); cur = nx; } };
+    const byYear = () => { let cur = a; while (cur < b) { const d = new Date(cur), nx = Math.min(b, new Date(d.getFullYear() + 1, 0, 1).getTime()); items.push({ label: String(d.getFullYear()), full: d.getFullYear() + ' год', a: cur, b: nx }); cur = nx; } };
+    let title = '';
+    if (sel.g === 'week') { byDay(true); title = 'По дням'; }
+    else if (sel.g === 'month') { byWeek(); title = 'По неделям'; }
+    else if (sel.g === 'year') { byMonth(true); title = 'По месяцам'; }
+    else if (sel.g === 'all') { byYear(); title = 'По годам'; }
+    else if (sel.g === 'range' && nd > 1) {
+      if (nd <= 14) { byDay(false); title = 'По дням'; }
+      else if (nd <= 84) { byWeek(); title = 'По неделям'; }
+      else if (nd <= 366) { byMonth(false); title = 'По месяцам'; }
+      else { byYear(); title = 'По годам'; }
+    }
+    return { title: title, items: items.slice(0, 14) };
+  }
+  /* всё, что показывает главная за выбранный период */
+  home() {
+    const sel = this.state.oSel;
+    return this.keep('home|' + JSON.stringify(sel) + '|' + this.ver, () => {
+      const r = this.rangeOf(sel), ag = this.agg(r[0], r[1]), bk = this.buckets(sel), vals = bk.items.map(() => 0);
+      if (bk.items.length) for (let i = 0; i < this.tx.length; i++) {
+        const t = this.tx[i];
+        if (t.dir !== 'out' || t.date < r[0] || t.date >= r[1]) continue;
+        for (let j = 0; j < bk.items.length; j++) if (t.date >= bk.items[j].a && t.date < bk.items[j].b) { vals[j] += t.amt; break; }
+      }
+      let def = bk.items.length - 1;
+      bk.items.forEach((it, i) => { if (this.T0 >= it.a && this.T0 < it.b) def = i; });
+      const end = Math.min(r[1], this.D(this.T0, 1));
+      return { total: ag.total, cats: ag.cats, last: ag.last, title: bk.title, items: bk.items, vals: vals, def: def, days: Math.max(1, Math.round((end - r[0]) / 86400000)), isMonth: sel.g === 'month' };
+    });
+  }
+  dec() { return this.agg(new Date(2026, 11, 1).getTime(), new Date(2027, 0, 1).getTime()); }
+  retarget(replay) {
+    const h = this.home(), lim = this.state.limits.reduce((x, y) => x + y, 0);
+    this.big = h.total >= 1000;
+    this.go('total', h.total, 'fxs', 0);
+    this.go('pct', h.isMonth ? Math.min(100, h.total / lim * 100) : 0, 'def', 0);
+    h.cats.forEach((v, i) => this.go('d' + i, v, 'slow', 0));
+    if (replay) this.get('sweep', 0).x = 0;
+    this.go('sweep', 1, 'def', 0);
+    const mx = Math.max.apply(null, h.vals.concat([1])), step = h.vals.length > 8 ? 28 : 45;
+    for (let i = 0; i < 14; i++) {
+      const to = i < h.vals.length ? Math.max(14, h.vals[i] / mx * 108) : 14;
+      if (replay) { this.get('b' + i, 14).x = 14; this.timers.push(setTimeout(() => this.go('b' + i, to, 'fast', 14), 60 + i * step)); }
+      else this.go('b' + i, to, 'fast', 14);
+    }
+    if (replay) this.select(h.def);
+  }
+  select(i) {
+    for (let j = 0; j < 14; j++) { this.go('s' + j, j === i ? 1 : 0, 'fast', 0); this.go('sf' + j, j === i ? 1 : 0, 'fx', 0); }
+    this.setState({ sel: i });
+  }
+  hold(n, x, v) {
+    const s = this.get(n, x);
+    s.x = x; s.to = x; s.v = v || 0; s.held = true;
+    this.forceUpdate();
+  }
+  /* нажатие: вдавливается мгновенно, отпускается пружиной */
+  press(n, on) {
+    if (on) {
+      const a = this.get('k_' + n, 0), b = this.get('kf_' + n, 0);
+      a.x = 1; a.to = 1; a.v = 0; b.x = 1; b.to = 1; b.v = 0;
+      this.forceUpdate();
+    } else if (this.val('k_' + n, 0) !== 0 || this.val('kf_' + n, 0) !== 0) {
+      this.go('k_' + n, 0, 'fast', 0); this.go('kf_' + n, 0, 'fx', 0);
+    }
+  }
+  list() { return this.state.dir === 'in' ? this.incList : this.catList; }
+  setDir(d) {
+    if (d === this.state.dir) return;
+    this.saved[this.state.dir] = { cat: this.state.cat, quick: this.state.quick };
+    const n = this.saved[d];
+    this.setState({ dir: d, cat: n.cat, quick: n.quick, q: '' });
+    this.go('dir', d === 'in' ? 101 : 4, 'fast', 4);
+    this.pickCat(n.cat);
+  }
+  pickCat(k) {
+    this.catList.concat(this.incList).forEach((c) => this.go('t_' + c[0], c[0] === k ? 1 : 0, 'fast', 0));
+  }
+  calH(cm) {
+    const first = new Date(2026, 11 - cm, 1), dim = new Date(2026, 12 - cm, 0).getDate();
+    return 100 + Math.ceil(((first.getDay() + 6) % 7 + dim) / 7) * 46;
+  }
+  setMonth(cm) { this.setState({ cm: cm }); this.go('calH', this.calH(cm), 'def', this.calH(0)); }
+  setDate(on) {
+    if (on) { const p = new Date(this.state.date); this.setMonth(Math.max(0, (2026 * 12 + 11) - (p.getFullYear() * 12 + p.getMonth()))); }
+    this.setState({ dateOpen: on }); this.go('date', on ? 1 : 0, 'def', 0); this.go('dateFx', on ? 1 : 0, 'fx', 0);
+  }
+  /* сумма: кегль уменьшается с ростом числа цифр, чтобы строка не переносилась */
+  setAmt(v) {
+    const n = v.length, size = n <= 6 ? 64 : n === 7 ? 56 : n === 8 ? 49 : 43;
+    this.setState({ amt: v });
+    this.go('amtF', size, 'fast', 64);
+  }
+  /* панели выбора периода раскрываются на месте; высота зависит от режима и числа недель в месяце */
+  txCats() { return this.keep('cats|' + this.ver, () => this.tx.map((t) => t.cat).filter((v, i, arr) => arr.indexOf(v) === i)); }
+  pkHeight(gran, cm) {
+    if (gran === 'month') return 424;
+    if (gran === 'year') return 202;
+    const first = new Date(2026, 11 - cm, 1), dim = new Date(2026, 12 - cm, 0).getDate();
+    return (gran === 'range' ? 244 : 220) + Math.ceil(((first.getDay() + 6) % 7 + dim) / 7) * 46;
+  }
+  customH(cm) {
+    const first = new Date(2026, 11 - cm, 1), dim = new Date(2026, 12 - cm, 0).getDate();
+    return 178 + Math.ceil(((first.getDay() + 6) % 7 + dim) / 7) * 46;
+  }
+  onScr(i, e) {
+    const el = e.currentTarget; this.scEl[i] = el; this.scr[i] = el.scrollTop;
+    if (i !== this.state.tab) return;
+    if (!this.hdrEl && el.parentElement) this.hdrEl = el.parentElement.querySelector('[data-hdr]');
+    if (this.hdrEl) this.hdrEl.style.transform = 'translateY(' + (-el.scrollTop).toFixed(1) + 'px)';
+  }
+  setOPanel(open) {
+    /* открывается всегда на списке готовых вариантов */
+    this.setState(open ? { oPanel: true, oView: 'list' } : { oPanel: false, oR0: null });
+    this.go('op', open ? 421 : 0, 'def', 0);
+    this.go('opf', open ? 1 : 0, 'fx', 0);
+  }
+  setHPanel(kind) {
+    const open = !(this.state.hPanel && this.state.hKind === kind) && kind !== null;
+    const k = kind || this.state.hKind;
+    this.setState(open ? { hPanel: true, hKind: k } : { hPanel: false, hKind: k, hR0: null });
+    this.go('hp', open ? (k === 'cat' ? 144 + Math.ceil((this.txCats().length + 1) / 4) * 88 : this.pkHeight(this.state.hGran, this.state.hcm)) : 0, 'def', 0);
+    this.go('hpf', open ? 1 : 0, 'fx', 0);
+  }
+  bgRetarget(replay) {
+    const dec = this.dec(), lim = this.state.limits, sum = lim.reduce((x, y) => x + y, 0);
+    dec.cats.forEach((v, i) => { if (replay) this.get('bp' + i, 0).x = 0; this.go('bp' + i, Math.min(1, v / lim[i]), 'def', 0); });
+    if (replay) this.get('bgAll', 0).x = 0;
+    this.go('bgAll', Math.min(1, dec.total / sum), 'def', 0);
+    this.go('bgLeftN', sum - dec.total, 'fxs', sum - dec.total);
+  }
+  /* сегмент кольца -> история с фильтром по этой категории; «Другое» раскрывается во все категории, которые в него сложены */
+  openCat(i) {
+    const slots = ['food', 'taxi', 'cafe', 'home', 'net', 'other', 'fun'], expense = this.catList.map((c) => c[0]);
+    const keys = i === 5 ? this.txCats().filter((k) => expense.indexOf(k) >= 0 && (k === 'other' || slots.indexOf(k) < 0)) : [slots[i]];
+    this.setState({ hCats: keys, hf: 'all', hq: '', hMore: 40 });
+    this.go('per', 4, 'fast', 4);
+    [null].concat(this.txCats()).forEach((c2) => { const id = c2 === null ? 'all' : c2, on = c2 !== null && keys.indexOf(c2) >= 0 ? 1 : 0; this.go('hk_' + id, on, 'fast', 0); this.go('hkf_' + id, on, 'fx', 0); });
+    if (this.scEl[1] && this.scEl[1].scrollTop) this.scEl[1].scrollTop = 0;
+    this.setTab(1);
+  }
+  /* вложенный экран настроек въезжает справа и уезжает обратно */
+  setLim(on) {
+    this.setState({ lim: on });
+    this.go('lim', on ? 1 : 0, 'def', 0); this.go('limf', on ? 1 : 0, 'fxs', 0);
+    if (on) this.bgRetarget(true);
+  }
+  /* настройки — отдельный экран, въезжает справа; открывается шестерёнкой в шапке */
+  setMenu(on) {
+    this.setState({ menu: on });
+    this.go('setP', on ? 1 : 0, 'def', 0); this.go('setF', on ? 1 : 0, 'fxs', 0);
+    this.go('gear', on ? 1 : 0, 'fast', 0);
+  }
+  setTab(i) {
+    const cur = this.state.tab;
+    if (i === cur) return;
+    if (this.state.lim) this.setLim(false);
+    if (this.state.menu) this.setMenu(false);
+    if (this.state.oPanel) this.setOPanel(false);
+    if (this.state.hPanel) this.setHPanel(null);
+    /* общая ось X: новая страница въезжает с той стороны, где её вкладка, старая уходит в противоположную */
+    this.setState({ tab: i, tabFrom: cur, tabDir: i > cur ? 1 : -1 });
+    this.go('nav', [16, 106, 196][i], 'fast', 16);
+    const t = this.get('tx', 1); t.x = 0; t.v = 0;
+    this.go('tx', 1, 'def', 1);
+    const tf = this.get('txf', 1); tf.x = 0; tf.v = 0;
+    this.go('txf', 1, 'fxs', 1);
+  }
+  setAll(on) { this.setState({ all: on, q: '' }); this.go('panel', on ? 0 : 780, 'def', 780); }
+  /* одна форма на три случая: операция, новая подписка, правка подписки */
+  /* положение элемента в координатах макета (холст может быть уменьшен или увеличен) */
+  rectOf(el) {
+    try {
+      let root = el;
+      while (root && !(root.offsetWidth === 390 && root.offsetHeight === 844 && root.style.overflow === 'hidden')) root = root.parentElement;
+      if (!root) return null;
+      const a = el.getBoundingClientRect(), b = root.getBoundingClientRect(), k = b.width / 390;
+      if (!(k > 0)) return null;
+      return { l: (a.left - b.left) / k, t: (a.top - b.top) / k, w: a.width / k, h: a.height / k, r: 22, bg: '#ffffff' };
+    } catch (err) { return null; }
+  }
+  openForm(mode, sub, from) {
+    /* форма раскрывается из того, что нажали: из «+» или из строки подписки */
+    this.origin = from || this.FAB;
+    if (this.state.dir !== 'out') this.setDir('out');
+    if (mode === 'sub') {
+      const cat = sub ? sub.cat : 'fun', amt = sub ? String(Math.round(sub.amt * 1000)) : '';
+      const quick = this.state.quick.indexOf(cat) >= 0 ? this.state.quick : [cat].concat(this.state.quick).slice(0, 7);
+      this.setState({ fm: 'sub', editId: sub ? sub.id : null, subName: sub ? sub.name : '', cat: cat, quick: quick, cm: 0, date: new Date(2026, 11, sub ? sub.day : new Date(this.T0).getDate()).getTime() });
+      this.pickCat(cat); this.setAmt(amt);
+    } else if (this.state.fm !== 'tx') {
+      this.setState({ fm: 'tx', editId: null, cat: 'food', date: this.T0 }); this.pickCat('food'); this.setAmt('');
+    }
+    this.setAdd(true);
+  }
+  setConfirm(on) {
+    this.setState({ confirm: on });
+    this.go('cfp', on ? 1 : 0, 'fast', 0); this.go('cff', on ? 1 : 0, 'fx', 0);
+  }
+  setAdd(on) {
+    this.setState({ add: on });
+    this.go('fab', on ? 1 : 0, 'def', 0); this.go('fabFx', on ? 1 : 0, 'fx', 0);
+    if (!on && this.state.all) this.setAll(false);
+    if (!on && this.state.dateOpen) this.setDate(false);
+  }
+  renderVals() {
+    const s = this.state, H = this.home(), T0 = this.T0;
+    const after = (fn) => this.timers.push(setTimeout(fn, 0));
+    const L = (a, b, p) => a + (b - a) * p;
+    const px = (v) => v.toFixed(1) + 'px';
+    const cl = (v) => Math.max(0, Math.min(1, v));
+    const fmt = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const mix = (a, b, p) => {
+      const h = (c, i) => parseInt(c.substr(1 + i * 2, 2), 16); p = cl(p);
+      return 'rgb(' + [0, 1, 2].map((i) => Math.round(L(h(a, i), h(b, i), p))).join(',') + ')';
+    };
+    const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    const total = Math.max(0, this.val('total', 0));
+    const f = this.val('fab', 0), ff = this.val('fabFx', 0);
+    /* когда форма полностью свернулась обратно в строку, возвращаем начало раскрытия к кнопке «+» */
+    if (!s.add && this.origin !== this.FAB && Math.abs(f) < 0.002 && ff < 0.002) this.origin = this.FAB;
+    const O = this.origin;
+    const selI = s.sel === null || s.sel >= H.vals.length ? H.def : s.sel, many = H.vals.length > 8;
+    const bars = H.vals.map((v, i) => {
+      const p = this.val('s' + i, 0);
+      return {
+        day: H.items[i].label, aria: H.items[i].full + ': ' + fmt(v * 1000) + ' сум', pressed: selI === i ? 'true' : 'false',
+        h: px(Math.max(6, this.val('b' + i, 14))),
+        w: (L(100, 116, p)).toFixed(1) + '%',
+        r: px(L(many ? 8 : 14, many ? 6 : 10, p)),
+        bg: mix(v === 0 ? '#e3e2ea' : '#d2d1da', '#1b1b1f', this.val('sf' + i, 0)),
+        fw: selI === i ? 800 : 700, fg: selI === i ? '#1b1b1f' : '#5c5d68',
+        pick: () => this.select(i)
+      };
+    });
+    const tabDefs = [
+      ['Главная', 'M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z'],
+      ['История', 'M12 7v5l3 2M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3 4v4h4'],
+      ['Подписки', 'M5 10h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM6 6.5h12M8.5 3h7'],
+    ];
+    const navLeft = [16, 106, 196];
+    const navX = this.val('nav', 16), navV = Math.abs(this.get('nav', 16).v);
+    const stretch = Math.min(18, navV / 60);
+    const tabs = tabDefs.map((t, i) => ({
+      label: t[0], d: t[1], on: s.tab === i ? 'true' : 'false', left: navLeft[i] + 'px',
+      stroke: mix('#45464f', '#ffffff', 1 - Math.abs(navX - navLeft[i]) / 45),
+      pick: () => this.setTab(i)
+    }));
+    const tile = (k, fromAll) => {
+      const c = this.cats[k], on = s.cat === k;
+      return {
+        name: c.name, d: c.d, on: on ? 'true' : 'false',
+        bg: on ? '#1b1b1f' : c.bg, fg: on ? '#ffffff' : c.fg, r: px(Math.max(8, L(20, 34, this.val('t_' + k, 0)))),
+        pick: () => {
+          this.pickCat(k);
+          if (!fromAll) { this.setState({ cat: k }); return; }
+          const quick = [k].concat(this.state.quick.filter((x) => x !== k)).slice(0, 7);
+          this.setState({ cat: k, quick: quick });
+          this.setAll(false);
+        }
+      };
+    };
+    const q = s.q.trim().toLowerCase();
+    const allKeys = this.list().map((c) => c[0]).filter((k) => !q || this.cats[k].name.toLowerCase().indexOf(q) >= 0);
+    const type = (ch) => {
+      const cur = this.state.amt;
+      if (cur === '' && (ch === '0' || ch === '000')) return;
+      this.setAmt((cur + ch).slice(0, 9));
+    };
+    /* клавиши без фона: подложка появляется только на время нажатия */
+    const keyR = (p) => px(Math.max(8, L(35, 16, p)));
+    const keyBg = (p) => 'rgba(27,27,31,' + (0.12 * cl(p)).toFixed(3) + ')';
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0'].map((k) => ({
+      label: k, tap: () => type(k),
+      r: keyR(this.val('k_' + k, 0)),
+      bg: keyBg(this.val('kf_' + k, 0)),
+      down: () => this.press(k, true), up: () => this.press(k, false)
+    }));
+    /* кольцо категорий: тело сегмента начинается под колпачком предыдущего, скруглённый конец кончается ровно на границе доли */
+    const ring = {}, RR = 80, DG = 14 / RR * 180 / Math.PI;
+    const P = (ang, r) => [130 + r * Math.cos(ang * Math.PI / 180), 130 + r * Math.sin(ang * Math.PI / 180)];
+    const n1 = (v) => v.toFixed(1);
+    const dv = [0, 1, 2, 3, 4, 5, 6].map((i) => Math.max(0, this.val('d' + i, 0)));
+    const dsum = dv.reduce((x, y) => x + y, 0) || 1, sweep = cl(this.val('sweep', 0));
+    const ringIcons = ['food', 'taxi', 'cafe', 'home', 'net', 'other', 'fun'].map((k) => this.cats[k].d);
+    const ringNames = ['food', 'taxi', 'cafe', 'home', 'net', 'other', 'fun'].map((k) => this.cats[k].name);
+    let ang = -90;
+    dv.forEach((v, i) => {
+      const st = ang, en = ang + v / dsum * 360 * sweep; ang = en;
+      const p0 = P(st - DG, RR), p1 = P(en - DG, RR), pl = P((st + en) / 2, RR + 32);
+      ring['g' + i] = {
+        d: 'M' + n1(p0[0]) + ' ' + n1(p0[1]) + 'A' + RR + ' ' + RR + ' 0 ' + (en - st > 180 ? 1 : 0) + ' 1 ' + n1(p1[0]) + ' ' + n1(p1[1]),
+        x: n1(p1[0]), y: n1(p1[1]),
+        tr: 'translate(' + n1(p1[0] - 7) + ' ' + n1(p1[1] - 7) + ') scale(0.583)',
+        icon: ringIcons[i], pct: Math.round(v / dsum * 100) + '%',
+        lx: px(pl[0] - 20), ly: px(pl[1] - 9), amount: fmt(v * 1000),
+        aria: ringNames[i] + ': ' + fmt(v * 1000) + ' сум, открыть в истории', open: () => this.openCat(i)
+      };
+    });
+    /* замыкание кольца: передняя половина последнего колпачка поверх начала первого сегмента */
+    const half = (r) => { const a = (ang - DG) * Math.PI / 180, c = P(ang - DG, RR), ux = Math.cos(a) * r, uy = Math.sin(a) * r; return 'M' + n1(c[0] - ux) + ' ' + n1(c[1] - uy) + 'A' + r + ' ' + r + ' 0 0 0 ' + n1(c[0] + ux) + ' ' + n1(c[1] + uy) + 'Z'; };
+    ring.capW = half(16.5); ring.capC = half(14); ring.capOp = sweep > 0.985 ? 1 : 0; ring.ringOp = sweep > 0.02 ? 1 : 0;
+    /* «сегодня» в макете — суббота, 5 декабря 2026 */
+    const DAY = 86400000, today = new Date(2026, 11, 5), mon = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    const ago = (dt) => Math.round((today.getTime() - dt.getTime()) / DAY);
+    const picked = new Date(s.date), dp = this.val('date', 0), dfx2 = cl(this.val('dateFx', 0));
+    const names = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    const first = new Date(2026, 11 - s.cm, 1), lead = (first.getDay() + 6) % 7;
+    const dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const dateDays = [];
+    for (let i = 0; i < lead; i++) dateDays.push({ num: '', aria: '', on: 'false', off: 'true', vis: 'hidden', bg: 'transparent', fg: '#1b1b1f', r: '22px', bd: '0', op: 1, pick: () => {} });
+    for (let n = 1; n <= dim; n++) {
+      const dt = new Date(first.getFullYear(), first.getMonth(), n);
+      const on = dt.getTime() === s.date, future = s.fm !== 'sub' && ago(dt) < 0, isToday = ago(dt) === 0;
+      dateDays.push({
+        num: n, aria: n + ' ' + mon[dt.getMonth()], on: on ? 'true' : 'false', off: future ? 'true' : 'false', vis: 'visible',
+        bg: on ? '#1b1b1f' : 'transparent', fg: on ? '#ffffff' : '#1b1b1f', r: on ? '14px' : '22px',
+        bd: isToday && !on ? '2px solid #1b1b1f' : '0', op: future ? 0.3 : 1,
+        pick: () => { if (future) return; this.setState({ date: dt.getTime() }); this.setDate(false); }
+      });
+    }
+    const pa = ago(picked);
+    /* вкладки: переход по общей горизонтальной оси, направление зависит от того, с какой вкладки пришли */
+    const tabsFx = {}, tp = this.val('tx', 1), tfade = cl(this.val('txf', 1));
+    [0, 1, 2].forEach((j) => {
+      let op = 0, x = 0;
+      if (j === s.tab) { op = cl((tfade - 0.2) / 0.8); x = s.tabDir * 72 * (1 - tp); }
+      else if (j === s.tabFrom) { op = cl(1 - tfade * 2.5); x = -s.tabDir * 72 * tp; }
+      tabsFx['t' + j + 'op'] = op.toFixed(3); tabsFx['t' + j + 'x'] = px(x); tabsFx['t' + j + 'vis'] = op < 0.01 ? 'hidden' : 'visible';
+    });
+    /* история: фильтр и поиск, затем группировка по дням в плоский список «заголовок + строки» */
+    const catKeys = ['food', 'taxi', 'cafe', 'home', 'net', 'other', 'fun'];
+    const hq = s.hq.trim().toLowerCase();
+    const dayMs = 86400000, hs = s.hSel, hr = this.rangeOf(s.oSel);
+    const shown = this.keep('hist|' + s.hf + '|' + (hr ? hr.join('-') : '') + '|' + s.hCats.join(',') + '|' + hq + '|' + this.ver, () => {
+      const list = this.tx.filter((t) => (s.hf === 'all' || t.dir === s.hf) && (!hr || (t.date >= hr[0] && t.date < hr[1])) && (s.hCats.length === 0 || s.hCats.indexOf(t.cat) >= 0) && (!hq || t.title.toLowerCase().indexOf(hq) >= 0 || this.cats[t.cat].name.toLowerCase().indexOf(hq) >= 0));
+      const net = {};
+      list.forEach((t) => { net[t.date] = (net[t.date] || 0) + (t.dir === 'in' ? t.amt : -t.amt); });
+      return { list: list, net: net };
+    });
+    const longMon = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    /* рисуем только первые hMore строк: длинный список целиком тормозил бы */
+    const hItems = [], hLim = Math.min(shown.list.length, s.hMore);
+    for (let i = 0; i < hLim; i++) {
+      const t = shown.list[i], firstOfDay = i === 0 || shown.list[i - 1].date !== t.date, lastOfDay = i === hLim - 1 || shown.list[i + 1].date !== t.date;
+      if (firstOfDay) {
+        const dt = new Date(t.date), back = Math.round((T0 - t.date) / dayMs), net = shown.net[t.date];
+        hItems.push({ head: true, row: false, label: back === 0 ? 'Сегодня' : back === 1 ? 'Вчера' : dt.getDate() + ' ' + longMon[dt.getMonth()] + (dt.getFullYear() === 2026 ? '' : ' ' + dt.getFullYear()), total: (net < 0 ? '−' : '+') + fmt(Math.abs(net) * 1000) });
+      }
+      hItems.push({ head: false, row: true, d: this.cats[t.cat].d, title: t.title, meta: this.cats[t.cat].name + ' · ' + t.time, amount: (t.dir === 'in' ? '+' : '−') + fmt(t.amt * 1000), r: (firstOfDay ? '28px 28px ' : '0 0 ') + (lastOfDay ? '28px 28px' : '0 0') });
+    }
+    /* бюджеты */
+    const lim = s.limits, limSum = lim.reduce((x, y) => x + y, 0), decA = this.dec(), spent = decA.total, left = limSum - spent;
+    const bgRows = decA.cats.map((v, i) => {
+      const over = v > lim[i], open = s.bgOpen === i, e = this.val('be' + i, 0);
+      const setLimit = (d) => { const next = this.state.limits.slice(); next[i] = Math.max(50, next[i] + d); this.setState({ limits: next }); this.timers.push(setTimeout(() => this.bgRetarget(false), 0)); };
+      return {
+        name: this.cats[catKeys[i]].name, d: this.cats[catKeys[i]].d, open: open ? 'true' : 'false',
+        sub: over ? 'Превышен на ' + fmt((v - lim[i]) * 1000) : fmt(v * 1000) + ' из ' + fmt(lim[i] * 1000),
+        subW: over ? 800 : 600, subC: over ? '#1b1b1f' : '#5c5d68',
+        pct: Math.round(v / lim[i] * 100) + '%', w: (cl(this.val('bp' + i, 0)) * 100).toFixed(1) + '%',
+        h: px(Math.max(0, 64 * e)), op: cl(this.val('bef' + i, 0)), limit: fmt(lim[i] * 1000),
+        toggle: () => {
+          const prev = this.state.bgOpen;
+          if (prev !== null && prev !== i) { this.go('be' + prev, 0, 'def', 0); this.go('bef' + prev, 0, 'fx', 0); }
+          this.setState({ bgOpen: open ? null : i });
+          this.go('be' + i, open ? 0 : 1, 'def', 0); this.go('bef' + i, open ? 0 : 1, 'fx', 0);
+        },
+        minus: () => setLimit(-50), plus: () => setLimit(50),
+        mR: px(Math.max(8, L(24, 12, this.val('k_bm' + i, 0)))), pR: px(Math.max(8, L(24, 12, this.val('k_bp' + i, 0)))),
+        mDown: () => this.press('bm' + i, true), mUp: () => this.press('bm' + i, false),
+        pDown: () => this.press('bp' + i, true), pUp: () => this.press('bp' + i, false)
+      };
+    });
+    /* общий выбор периода: день, неделя, месяц, год или произвольный отрезок дней */
+    const fullMon = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    const pk = (P, o) => {
+      const sel = s[P + 'Sel'], gran = s[P + 'Gran'], cm = s[P + 'cm'], yr = s[P + 'yr'], r0 = s[P + 'R0'], res = {};
+      const grans = ['day', 'week', 'month', 'year', 'range'], gi = grans.indexOf(gran), gx = this.val(P + 'g', 4 + gi * 64.4);
+      const set = (obj) => { const st = {}; Object.keys(obj).forEach((k) => { st[P + k] = obj[k]; }); this.setState(st); };
+      const done = (v) => { set({ Sel: v, R0: null }); o.close(); o.changed(); };
+      const band = (l, r) => (l && r ? '14px' : l ? '14px 0 0 14px' : r ? '0 14px 14px 0' : '0');
+      res[P + 'Grans'] = [['day', 'День'], ['week', 'Неделя'], ['month', 'Месяц'], ['year', 'Год'], ['range', 'Период']].map((g, i) => ({
+        name: g[1], on: gran === g[0] ? 'true' : 'false', fg: mix('#1b1b1f', '#ffffff', 1 - Math.abs(gx - (4 + i * 64.4)) / 36),
+        pick: () => {
+          if (i === gi) return;
+          set({ Gran: g[0], gDir: i > gi ? 1 : -1, R0: null });
+          this.go(P + 'g', 4 + i * 64.4, 'fast', 4 + gi * 64.4); this.go(o.spring, (o.h || ((g2, c2) => this.pkHeight(g2, c2)))(g[0], cm), 'def', 0);
+          const a1 = this.get(P + 'gs', 1), a2 = this.get(P + 'gf', 1); a1.x = 0; a1.v = 0; a2.x = 0; a2.v = 0;
+          this.go(P + 'gs', 1, 'def', 1); this.go(P + 'gf', 1, 'fxs', 1);
+        }
+      }));
+      res[P + 'gX'] = px(gx);
+      res[P + 'cOp'] = cl(this.val(P + 'gf', 1)).toFixed(3); res[P + 'cX'] = px(s[P + 'gDir'] * 40 * (1 - this.val(P + 'gs', 1)));
+      res[P + 'Nav'] = gran !== 'year'; res[P + 'IsCal'] = gran === 'day' || gran === 'week' || gran === 'range';
+      res[P + 'IsRange'] = gran === 'range'; res[P + 'IsMonths'] = gran === 'month'; res[P + 'IsYears'] = gran === 'year';
+      res[P + 'Hint'] = r0 === null ? 'Выберите первый день' : 'Теперь выберите последний день';
+      res[P + 'NavTitle'] = gran === 'month' ? String(yr) : fullMon[((11 - cm) % 12 + 12) % 12] + (cm > 11 ? ' ' + (2026 - Math.ceil((cm - 11) / 12)) : '');
+      res[P + 'PrevOp'] = (gran === 'month' ? yr <= 2015 : cm >= 143) ? 0.3 : 1; res[P + 'NextOp'] = (gran === 'month' ? yr >= 2026 : cm === 0) ? 0.3 : 1;
+      res[P + 'Prev'] = () => { if (gran === 'month') { set({ yr: Math.max(2015, yr - 1) }); return; } const n = Math.min(143, cm + 1); set({ cm: n }); this.go(o.spring, (o.h || ((g2, c2) => this.pkHeight(g2, c2)))(gran, n), 'def', 0); };
+      res[P + 'Next'] = () => { if (gran === 'month') { set({ yr: Math.min(2026, yr + 1) }); return; } const n = Math.max(0, cm - 1); set({ cm: n }); this.go(o.spring, (o.h || ((g2, c2) => this.pkHeight(g2, c2)))(gran, n), 'def', 0); };
+      const first = new Date(2026, 11 - cm, 1), lead = (first.getDay() + 6) % 7, dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), cells = [];
+      if (res[P + 'IsCal']) {
+        for (let i = 0; i < lead; i++) cells.push({ num: '', aria: '', on: 'false', off: 'true', vis: 'hidden', bg: 'transparent', fg: '#1b1b1f', r: '22px', bd: '0', op: 1, pick: () => {} });
+        for (let n = 1; n <= dim; n++) {
+          const dt = new Date(first.getFullYear(), first.getMonth(), n), ts = dt.getTime(), col = (lead + n - 1) % 7;
+          const monday = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - col).getTime();
+          let on = false, r = '22px';
+          if (gran === 'week') { on = !!sel && sel.g === 'week' && sel.ts === monday; if (on) r = band(col === 0 || n === 1, col === 6 || n === dim); }
+          else if (gran === 'range') {
+            if (r0 !== null) { on = ts === r0; if (on) r = '14px'; }
+            else if (sel && sel.g === 'range' && ts >= sel.a && ts <= sel.b) { on = true; r = band(ts === sel.a || col === 0 || n === 1, ts === sel.b || col === 6 || n === dim); }
+          } else { on = !!sel && sel.g === 'day' && sel.ts === ts; if (on) r = '14px'; }
+          const off = gran === 'week' ? monday > T0 : ts > T0;
+          cells.push({ num: n, aria: n + ' ' + longMon[first.getMonth()], on: on ? 'true' : 'false', off: off ? 'true' : 'false', vis: 'visible',
+            bg: on ? '#1b1b1f' : 'transparent', fg: on ? '#ffffff' : '#1b1b1f', r: r, bd: ts === T0 && !on ? '2px solid #1b1b1f' : '0', op: off ? 0.3 : 1,
+            pick: () => {
+              if (off) return;
+              if (gran === 'week') done({ g: 'week', ts: monday });
+              else if (gran !== 'range') done({ g: 'day', ts: ts });
+              else if (r0 === null) set({ R0: ts });
+              else done({ g: 'range', a: Math.min(r0, ts), b: Math.max(r0, ts) });
+            } });
+        }
+      }
+      res[P + 'Cal'] = cells;
+      res[P + 'Months'] = fullMon.map((nm, mi) => {
+        const on = !!sel && sel.g === 'month' && sel.y === yr && sel.m === mi;
+        return { name: nm, on: on ? 'true' : 'false', off: 'false', bg: on ? '#1b1b1f' : '#f3f3f9', fg: on ? '#ffffff' : '#1b1b1f', r: on ? '26px' : '18px', op: 1, bd: yr === 2026 && mi === 11 && !on ? '2px solid #1b1b1f' : '0',
+          pick: () => done({ g: 'month', y: yr, m: mi }) };
+      });
+      res[P + 'Years'] = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015].map((y) => {
+        const on = !!sel && sel.g === 'year' && sel.y === y;
+        return { name: String(y), on: on ? 'true' : 'false', bg: on ? '#1b1b1f' : '#f3f3f9', fg: on ? '#ffffff' : '#1b1b1f', r: on ? '28px' : '18px', bd: y === 2026 && !on ? '2px solid #1b1b1f' : '0', pick: () => done({ g: 'year', y: y }) };
+      });
+      const isReset = o.isReset(sel);
+      res[P + 'All'] = () => done(o.reset); res[P + 'AllName'] = o.resetName; res[P + 'AllOn'] = isReset ? 'true' : 'false';
+      res[P + 'AllBg'] = isReset ? '#1b1b1f' : '#e3e2ea'; res[P + 'AllFg'] = isReset ? '#ffffff' : '#1b1b1f';
+      return res;
+    };
+    const pkHome = pk('o', { h: (g2, c2) => this.customH(c2), spring: 'op', close: () => this.setOPanel(false), changed: () => { this.setState({ hMore: 40 }); for (let j = 0; j < 7; j++) this.go('osf' + j, j === 6 ? 1 : 0, 'fx', j === 2 ? 1 : 0); after(() => this.retarget(true)); }, reset: { g: 'month', y: 2026, m: 11 }, resetName: 'Текущий месяц', isReset: (v) => v.g === 'month' && v.y === 2026 && v.m === 11 });
+    const limAll = s.limits.reduce((x, y) => x + y, 0), bigU = this.big;
+    const subNext = (day) => { const now = new Date(T0), dt = new Date(now.getFullYear(), now.getMonth() + (day > now.getDate() ? 0 : 1), day); return dt.getDate() + ' ' + ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'][dt.getMonth()]; };
+    const subOn = s.subsList.filter((x) => x.on), subSum = subOn.reduce((x, d2) => x + d2.amt, 0), subActive = subOn.length;
+    const subDays = (day) => { const now = new Date(T0); return day > now.getDate() ? day - now.getDate() : day + 31 - now.getDate(); };
+    const subSoon = subOn.slice().sort((x, y) => subDays(x.day) - subDays(y.day))[0];
+    /* главная: готовые периоды; календарь только за «Свой период» */
+    const monday0 = this.D(T0, -((new Date(T0).getDay() + 6) % 7));
+    const shortDefs = [['Сегодня', { g: 'day', ts: T0 }], ['Эта неделя', { g: 'week', ts: monday0 }], ['Этот месяц', { g: 'month', y: 2026, m: 11 }], ['Прошлый месяц', { g: 'month', y: 2026, m: 10 }], ['Этот год', { g: 'year', y: 2026 }], ['Всё время', { g: 'all' }]];
+    const curKey = JSON.stringify(s.oSel), shortI = shortDefs.map((d2) => JSON.stringify(d2[1])).indexOf(curKey);
+    const pickSel = (v, idx) => {
+      this.setState({ oSel: v, oR0: null, hMore: 40 }); this.setOPanel(false);
+      for (let j = 0; j < 7; j++) this.go('osf' + j, j === idx ? 1 : 0, 'fx', j === 2 ? 1 : 0);
+      after(() => this.retarget(true));
+    };
+    const oShort = shortDefs.map((d2, i) => {
+      const r2 = this.rangeOf(d2[1]), fx = cl(this.val('osf' + i, i === 2 ? 1 : 0));
+      return { name: d2[0], sum: fmt(this.agg(r2[0], r2[1]).total * 1000), on: shortI === i ? 'true' : 'false',
+        bg: mix('#ffffff', '#1b1b1f', fx), fg: mix('#1b1b1f', '#ffffff', fx), fg2: mix('#5c5d68', '#e3e2ea', fx), pick: () => pickSel(d2[1], i) };
+    });
+    const customFx = cl(this.val('osf6', 0));
+    return Object.assign(ring, tabsFx, pkHome, {
+      hFilters: [['all', 'Все'], ['out', 'Расходы'], ['in', 'Доходы']].map((p, pi) => ({
+        name: p[1], on: s.hf === p[0] ? 'true' : 'false',
+        fg: mix('#1b1b1f', '#ffffff', 1 - Math.abs(this.val('per', 4) - (4 + pi * 107.33)) / 54),
+        pick: () => { this.setState({ hf: p[0], hMore: 40 }); this.go('per', 4 + pi * 107.33, 'fast', 4); }
+      })),
+      perX: px(this.val('per', 4) - Math.min(14, Math.abs(this.get('per', 4).v) / 70) / 2), perW: px(103.33 + Math.min(14, Math.abs(this.get('per', 4).v) / 70)),
+      /* фильтр по дате и категории */
+      hcToggle: (e) => {
+        try { const sc = e.currentTarget.parentElement.parentElement; if (sc && sc.scrollTop) sc.scrollTop = 0; } catch (err) {}
+        this.setHPanel('cat');
+      },
+      hcClose: () => this.setHPanel(null), hcScrim: (0.4 * cl(this.val('hpf', 0))).toFixed(3), hcPE: s.hPanel ? 'auto' : 'none',
+      hdOpen: s.hPanel && s.hKind === 'date' ? 'true' : 'false', hcOpen: s.hPanel && s.hKind === 'cat' ? 'true' : 'false',
+      hdRot: s.hPanel && s.hKind === 'date' ? '180deg' : '0deg', hcRot: s.hPanel && s.hKind === 'cat' ? '180deg' : '0deg',
+      hdBg: !hs ? '#e3e2ea' : '#1b1b1f', hdFg: !hs ? '#1b1b1f' : '#ffffff',
+      hcBg: s.hCats.length === 0 ? '#e3e2ea' : '#1b1b1f', hcFg: s.hCats.length === 0 ? '#1b1b1f' : '#ffffff',
+      hdLabel: this.selLabel(hs, 'Все время'),
+      hcLabel: s.hCats.length === 0 ? 'Все категории' : s.hCats.length === 1 ? this.cats[s.hCats[0]].name : 'Категорий: ' + s.hCats.length,
+      hcDone: s.hCats.length === 0 ? 'Готово' : 'Готово · выбрано ' + s.hCats.length,
+      hpH: px(Math.max(0, this.val('hp', 0))), hpOp: cl(this.val('hpf', 0)),
+      hpCat: true,
+      /* категории: можно отметить несколько */
+      hCats: [null].concat(this.txCats()).map((k) => {
+        const on = k === null ? s.hCats.length === 0 : s.hCats.indexOf(k) >= 0, id = k === null ? 'all' : k;
+        const sp = this.val('hk_' + id, on ? 1 : 0), fx = cl(this.val('hkf_' + id, on ? 1 : 0));
+        return { name: k === null ? 'Все' : this.cats[k].name, d: k === null ? 'M4 6h16M4 12h16M4 18h16' : this.cats[k].d, on: on ? 'true' : 'false',
+          bg: mix('#e3e2ea', '#1b1b1f', fx), fg: mix('#1b1b1f', '#ffffff', fx), r: px(Math.max(10, L(20, 32, sp))),
+          pick: () => {
+            const cur = this.state.hCats, next = k === null ? [] : cur.indexOf(k) >= 0 ? cur.filter((x) => x !== k) : cur.concat([k]);
+            this.setState({ hCats: next });
+            /* форма плитки — на spatial-пружине, цвет — на effects-пружине */
+            [null].concat(this.txCats()).forEach((c2) => {
+              const id2 = c2 === null ? 'all' : c2, on2 = c2 === null ? next.length === 0 : next.indexOf(c2) >= 0, was = c2 === null ? cur.length === 0 : cur.indexOf(c2) >= 0;
+              this.go('hk_' + id2, on2 ? 1 : 0, 'fast', was ? 1 : 0); this.go('hkf_' + id2, on2 ? 1 : 0, 'fx', was ? 1 : 0);
+            });
+          } };
+      }),
+      /* одна кнопка фильтров: счётчик активных и строка с их перечнем */
+      hfN: (s.hf !== 'all' ? 1 : 0) + s.hCats.length, hfHas: s.hf !== 'all' || s.hCats.length > 0,
+      hfBg: s.hf !== 'all' || s.hCats.length > 0 ? '#1b1b1f' : '#e3e2ea', hfFg: s.hf !== 'all' || s.hCats.length > 0 ? '#ffffff' : '#1b1b1f',
+      hfAria: 'Фильтры' + (s.hf !== 'all' || s.hCats.length > 0 ? ', активно: ' + ((s.hf !== 'all' ? 1 : 0) + s.hCats.length) : ''),
+      hfSummary: [s.hf === 'out' ? 'Расходы' : s.hf === 'in' ? 'Доходы' : ''].concat([s.hCats.map((k) => this.cats[k].name).join(', ')]).filter((x) => x).join(' · '),
+      hfClear: () => {
+        const cur = this.state.hCats;
+        this.setState({ hf: 'all', hCats: [], hMore: 40 }); this.go('per', 4, 'fast', 4);
+        [null].concat(this.txCats()).forEach((c2) => { const id2 = c2 === null ? 'all' : c2; this.go('hk_' + id2, c2 === null ? 1 : 0, 'fast', c2 === null ? (cur.length === 0 ? 1 : 0) : (cur.indexOf(c2) >= 0 ? 1 : 0)); this.go('hkf_' + id2, c2 === null ? 1 : 0, 'fx', 0); });
+      },
+      hItems: hItems, hEmpty: hItems.length === 0, hq: s.hq, onHq: (e) => this.setState({ hq: e.target.value, hMore: 40 }),
+      hHasMore: shown.list.length > hLim, hMoreText: 'Показать ещё · осталось ' + fmt(shown.list.length - hLim), hShowMore: () => this.setState({ hMore: this.state.hMore + 40 }),
+      bgRows: bgRows, setBudget: fmt(limSum * 1000),
+      goSettings: () => this.setMenu(true),
+      gearRot: (60 * this.val('gear', 0)).toFixed(1) + 'deg',
+      menuClose: () => this.setMenu(false), menuOpen: s.menu ? 'true' : 'false',
+      setX: px(72 * (1 - this.val('setP', 0))), setOp: cl(this.val('setF', 0) * 1.6).toFixed(3), setVis: this.val('setF', 0) < 0.01 ? 'hidden' : 'visible',
+      pillOp2: L(s.tabFrom < 2 ? 1 : 0, s.tab < 2 ? 1 : 0, tfade).toFixed(3), pillPE2: s.tab < 2 ? 'auto' : 'none',
+      /* подписки: регулярные списания; выключенная — на паузе */
+      subRows: s.subsList.map((d2) => {
+        const on = d2.on, p2 = this.val('sg_' + d2.id, on ? 1 : 0), v2 = Math.min(10, Math.abs(this.get('sg_' + d2.id, on ? 1 : 0).v) * 3);
+        return { name: d2.name, d: this.cats[d2.cat].d, on: on ? 'true' : 'false', aria: d2.name + (on ? ': активна' : ': на паузе'), editAria: 'Изменить: ' + d2.name, dim: on ? 1 : 0.45,
+          meta: fmt(d2.amt * 1000) + ' · ' + (on ? 'след. ' + subNext(d2.day) : 'на паузе'),
+          bg: mix('#d2d1da', '#1b1b1f', this.val('sgf_' + d2.id, on ? 1 : 0)), x: px(L(6, 30, p2) - v2 / 2), w: px(24 + v2),
+          edit: (e) => this.openForm('sub', d2, e && e.currentTarget ? this.rectOf(e.currentTarget.parentElement) : null),
+          flip: () => { this.setState({ subsList: this.state.subsList.map((x) => (x.id === d2.id ? Object.assign({}, x, { on: !x.on }) : x)) }); this.go('sg_' + d2.id, on ? 0 : 1, 'fast', on ? 1 : 0); this.go('sgf_' + d2.id, on ? 0 : 1, 'fx', on ? 1 : 0); } };
+      }),
+      subsEmpty: s.subsList.length === 0,
+      /* форма в режиме подписки */
+      /* в режиме подписки сверху встаёт заголовок, остальное сдвигается на 48 px; клавиши чуть ниже, чтобы всё поместилось */
+      fmTitle: s.editId !== null ? 'Изменить подписку' : 'Новая подписка',
+      fy50: s.fm === 'sub' ? '98px' : '50px', fy100: s.fm === 'sub' ? '148px' : '100px', fy192: s.fm === 'sub' ? '234px' : '192px',
+      fy220: s.fm === 'sub' ? '262px' : '220px', fy410: s.fm === 'sub' ? '446px' : '410px', keyH: s.fm === 'sub' ? '62px' : '70px',
+      fmTx: s.fm === 'tx', fmSub: s.fm === 'sub', fmDel: s.fm === 'sub' && s.editId !== null,
+      subName: s.subName, onSubName: (e) => this.setState({ subName: e.target.value.slice(0, 28) }),
+      /* удаление — через подтверждение: диалог чуть вырастает на пружине, фон затемняется */
+      delSub: () => this.setConfirm(true),
+      cfNo: () => this.setConfirm(false),
+      cfYes: () => { const id = this.state.editId; this.setConfirm(false); this.setAdd(false); this.setState({ subsList: this.state.subsList.filter((x) => x.id !== id), editId: null }); },
+      cfTitle: 'Удалить «' + ((s.subsList.filter((x) => x.id === s.editId)[0] || {}).name || 'подписку') + '»?', cfText: 'Это действие нельзя отменить.',
+      cfScrim: (0.5 * cl(this.val('cff', 0))).toFixed(3), cfOp: cl(this.val('cff', 0) * 1.5).toFixed(3), cfScale: (0.9 + 0.1 * this.val('cfp', 0)).toFixed(4),
+      cfVis: this.val('cff', 0) < 0.01 ? 'hidden' : 'visible', cfPE: s.confirm ? 'auto' : 'none',
+      subsTotal: fmt(subSum * 1000), subsLine: subActive + ' ' + (subActive === 1 ? 'активная' : subActive >= 2 && subActive <= 4 ? 'активные' : 'активных') + ' · ' + fmt(subSum * 1000) + ' в месяц',
+      subsNext: subSoon ? 'Ближайшее: ' + subSoon.name + ', ' + subNext(subSoon.day) : 'Активных подписок нет',
+      limOpen: () => this.setLim(true), limClose: () => this.setLim(false),
+      limX: px(72 * (1 - this.val('lim', 0))), limOp: cl(this.val('limf', 0) * 1.6).toFixed(3), limVis: this.val('limf', 0) < 0.01 ? 'hidden' : 'visible',
+      /* переключатели: бегунок на spatial-пружине (растягивается на ходу), цвет дорожки на effects */
+      tg: ['remind', 'warn'].reduce((acc, k) => {
+        const p2 = this.val('tg_' + k, s[k] ? 1 : 0), v2 = Math.min(10, Math.abs(this.get('tg_' + k, s[k] ? 1 : 0).v) * 3);
+        acc[k] = { on: s[k] ? 'true' : 'false', bg: mix('#d2d1da', '#1b1b1f', this.val('tgf_' + k, s[k] ? 1 : 0)), x: px(L(6, 30, p2) - v2 / 2), w: px(24 + v2),
+          flip: () => { const nv = !this.state[k], st = {}; st[k] = nv; this.setState(st); this.go('tg_' + k, nv ? 1 : 0, 'fast', nv ? 0 : 1); this.go('tgf_' + k, nv ? 1 : 0, 'fx', nv ? 0 : 1); } };
+        return acc;
+      }, {}),
+      bgCaption: left >= 0 ? 'Осталось в декабре' : 'Перерасход в декабре', bgLeft: fmt(Math.abs(Math.round(this.val('bgLeftN', left))) * 1000),
+      bgW: (cl(this.val('bgAll', 0)) * 100).toFixed(1) + '%',
+      bgSpent: fmt(spent * 1000) + ' из ' + fmt(limSum * 1000),
+      bgPerDay: left > 0 ? fmt(Math.round(left / 26) * 1000) + ' в день · 26 дней' : 'лимит исчерпан',
+      bars: bars, tabs: tabs, keys: keys,
+      quick: s.quick.map((k) => tile(k, false)),
+      all: allKeys.map((k) => tile(k, true)),
+      noResults: allKeys.length === 0,
+      moreText: 'Ещё ' + (this.list().length - s.quick.length),
+      dirX: px(this.val('dir', 4) - Math.min(12, Math.abs(this.get('dir', 4).v) / 70) / 2), dirW: px(93 + Math.min(12, Math.abs(this.get('dir', 4).v) / 70)),
+      dirOutFg: mix('#1b1b1f', '#ffffff', 1 - Math.abs(this.val('dir', 4) - 4) / 50), dirInFg: mix('#1b1b1f', '#ffffff', 1 - Math.abs(this.val('dir', 4) - 101) / 50),
+      dirOutOn: s.dir === 'out' ? 'true' : 'false', dirInOn: s.dir === 'in' ? 'true' : 'false',
+      dirOut: () => this.setDir('out'), dirIn: () => this.setDir('in'),
+      dateDays: dateDays,
+      dateLabel: s.fm === 'sub' ? picked.getDate() + '-го числа' : pa === 0 ? 'Сегодня' : pa === 1 ? 'Вчера' : days[(picked.getDay() + 6) % 7] + ', ' + picked.getDate() + ' ' + mon[picked.getMonth()],
+      dateOpen: s.dateOpen ? 'true' : 'false',
+      dateW: px(L(148, 358, dp)), dateH: px(Math.max(44, L(44, this.val('calH', this.calH(0)), dp))), dateR: px(L(22, 28, dp)),
+      dateShadow: (0.18 * dfx2).toFixed(3), dateRot: (180 * dp).toFixed(1) + 'deg',
+      dateOp: dfx2, datePE: s.dateOpen ? 'auto' : 'none',
+      pillOp: cl(1 - dfx2 * 2), pillPE: s.dateOpen ? 'none' : 'auto', calTop: px(L(52, 12, dp)),
+      calTitle: names[first.getMonth()] + (first.getFullYear() === 2026 ? '' : ' ' + first.getFullYear()),
+      nextOp: s.cm === 0 ? 0.3 : 1, nextOff: s.cm === 0 ? 'true' : 'false',
+      mpR: px(Math.max(8, L(24, 14, this.val('k_mp', 0)))), mpBg: mix('#f3f3f9', '#d2d1da', this.val('kf_mp', 0)),
+      mnR: px(Math.max(8, L(24, 14, this.val('k_mn', 0)))), mnBg: mix('#f3f3f9', '#d2d1da', this.val('kf_mn', 0)),
+      mpDown: () => this.press('mp', true), mpUp: () => this.press('mp', false),
+      mnDown: () => { if (this.state.cm > 0) this.press('mn', true); }, mnUp: () => this.press('mn', false),
+      toggleDate: () => this.setDate(!this.state.dateOpen),
+      closeDate: () => this.setDate(false), dateScrim: (0.4 * dfx2).toFixed(3), dateZ: s.dateOpen || dp > 0.01 ? 4 : 'auto',
+      monthPrev: () => this.setMonth(Math.min(11, this.state.cm + 1)),
+      monthNext: () => this.setMonth(Math.max(0, this.state.cm - 1)),
+      q: s.q, onQ: (e) => this.setState({ q: e.target.value }),
+      openAll: () => this.setAll(true),
+      saveOp: cl(1 - cl(1 - this.val('panel', 780) / 780) * 2.5).toFixed(3),
+      saveY: px(cl(1 - this.val('panel', 780) / 780) * 60),
+      savePE: s.all ? 'none' : 'auto',
+      /* лист категорий: тянем вниз за шапку — закрывается; пружина подхватывает скорость пальца */
+      pDown: (e) => {
+        if (!this.state.all) return;
+        this.pd = { y0: e.clientY, ly: 0, lt: performance.now(), v: 0 };
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+      },
+      pMove: (e) => {
+        const g = this.pd; if (!g) return;
+        let y = e.clientY - g.y0; if (y < 0) y = y * 0.2;
+        const now = performance.now();
+        g.v = 0.6 * g.v + 0.4 * ((y - g.ly) / Math.max(0.001, (now - g.lt) / 1000)); g.ly = y; g.lt = now;
+        this.hold('panel', y, g.v);
+      },
+      pUp: () => {
+        const g = this.pd; if (!g) return;
+        this.pd = null;
+        if (g.ly > 120 || g.v > 900) this.setAll(false); else this.go('panel', 0, 'def', 780);
+      },
+      panelY: px(Math.max(-12, this.val('panel', 780))),
+      /* главная: период и сводка */
+      oShort: oShort, oIsList: s.oView === 'list', oIsCustom: s.oView === 'custom',
+      oCustomName: shortI < 0 ? 'Свой период: ' + this.selLabel(s.oSel, '') : 'Свой период…', oCustomOn: shortI < 0 ? 'true' : 'false',
+      oCustomBg: mix('#ffffff', '#1b1b1f', customFx), oCustomFg: mix('#1b1b1f', '#ffffff', customFx),
+      oCustom: () => { this.setState({ oView: 'custom', oR0: null }); this.go('op', this.customH(this.state.ocm), 'def', 0); },
+      oBack: () => { this.setState({ oView: 'list', oR0: null }); this.go('op', 421, 'def', 0); },
+      oLabel: shortI >= 0 ? shortDefs[shortI][0] : this.selLabel(s.oSel, ''), oOpen: s.oPanel ? 'true' : 'false', oRot: (180 * cl(this.val('opf', 0))).toFixed(1) + 'deg',
+      oToggle: () => {
+        /* панель привязана к верху экрана, поэтому перед открытием возвращаем страницу к началу */
+        const sc = this.scEl[this.state.tab]; if (sc && sc.scrollTop) sc.scrollTop = 0;
+        this.setOPanel(!this.state.oPanel);
+      },
+      /* общая шапка лежит поверх страниц и не участвует в их смене; чтобы она прокручивалась вместе со страницей, двигаем её за прокруткой напрямую, без перерисовки */
+      hdrY: px(-L(this.scr[s.tabFrom], this.scr[s.tab], tfade)),
+      hdrOp: '1', hdrPE: 'auto',
+      onScr0: (e) => this.onScr(0, e), onScr1: (e) => this.onScr(1, e), onScr2: (e) => this.onScr(2, e),
+      oClose: () => this.setOPanel(false), oScrim: (0.4 * cl(this.val('opf', 0))).toFixed(3), oPE: s.oPanel ? 'auto' : 'none',
+      opH: px(Math.max(0, this.val('op', 0))), opOp: cl(this.val('opf', 0)),
+      total: bigU ? (total / 1000).toFixed(total >= 100000 ? 1 : 2).replace('.', ',') : String(Math.round(total)), unit: bigU ? 'млн сум' : 'тыс сум',
+      showBar: H.isMonth, pctW: cl(this.val('pct', 0) / 100) * 100 + '%',
+      pctText: H.isMonth ? 'из ' + fmt(limAll * 1000) + ' сум' : H.days + ' дн.',
+      leftText: H.isMonth ? (H.total <= limAll ? 'осталось ' + fmt((limAll - H.total) * 1000) : 'перерасход ' + fmt((H.total - limAll) * 1000)) : 'в среднем ' + fmt(Math.round(H.total / H.days) * 1000) + ' в день',
+      hasSpend: H.total > 0, noSpend: H.total <= 0,
+      hasBars: H.vals.length > 0, barsTitle: H.title, barsGap: many ? '4px' : '8px', barsFont: many ? '11px' : '12px',
+      dayText: H.vals.length ? H.items[selI].full + ' · ' + fmt(H.vals[selI] * 1000) : '',
+      hasLast: !!H.last,
+      lastD: H.last ? this.cats[H.last.cat].d : '', lastTitle: H.last ? H.last.title : '',
+      lastMeta: H.last ? this.cats[H.last.cat].name + ' · ' + H.last.time : '', lastAmount: H.last ? (H.last.dir === 'in' ? '+' : '−') + fmt(H.last.amt * 1000) : '',
+      popS: this.val('pop', 1).toFixed(3),
+      navX: px(navX - stretch / 2), navW: px(64 + stretch),
+      fabL: px(L(O.l, 0, f)), fabT: px(L(O.t, 0, f)), fabW: px(L(O.w, 390, f)), fabH: px(L(O.h, 844, f)),
+      fabR: px(Math.max(0, L(O.r, 40, Math.min(1, f * 2)))), fabBg: mix(O.bg, '#f3f3f9', ff * 1.6),
+      inL: px(-L(O.l, 0, f)), inT: px(-L(O.t, 0, f)),
+      surfOp: O === this.FAB ? 1 : cl(ff * 6).toFixed(3),
+      scrimOp: (0.55 * cl(ff)).toFixed(3),
+      formOp: cl((ff - 0.25) / 0.75), formPE: s.add ? 'auto' : 'none',
+      btnBg: mix('#1b1b1f', '#e3e2ea', ff), btnFg: mix('#ffffff', '#1b1b1f', ff),
+      btnRot: (45 * f).toFixed(1) + 'deg',
+      fabLabel: s.add ? (s.dateOpen ? 'Закрыть календарь' : s.all ? 'Закрыть список категорий' : 'Закрыть') : s.tab === 2 ? 'Добавить подписку' : 'Добавить расход',
+      toggleAdd: () => { if (this.state.add && this.state.dateOpen) this.setDate(false); else if (this.state.add && this.state.all) this.setAll(false); else if (this.state.add) this.setAdd(false); else this.openForm(this.state.tab === 2 ? 'sub' : 'tx', null); },
+      amtText: (s.dir === 'in' ? '+' : '') + (s.amt === '' ? '0' : fmt(parseInt(s.amt, 10))),
+      amtColor: s.amt === '' ? '#a9aab5' : '#1b1b1f',
+      delKey: (e) => { if (e.detail === 0) this.setAmt(this.state.amt.slice(0, -1)); },
+      amtF: px(Math.max(30, Math.min(70, this.val('amtF', 64)))),
+      delR: keyR(this.val('k_del', 0)),
+      delBg: keyBg(this.val('kf_del', 0)),
+      delDown: () => {
+        this.press('del', true);
+        const step = () => { if (this.state.amt !== '') this.setAmt(this.state.amt.slice(0, -1)); };
+        step();
+        clearTimeout(this.delT); clearInterval(this.delI);
+        /* удержание: после паузы стирает по цифре, пока палец не отпущен */
+        this.delT = setTimeout(() => { this.delI = setInterval(step, 90); }, 400);
+      },
+      delUp: () => { clearTimeout(this.delT); clearInterval(this.delI); this.press('del', false); },
+      save: () => {
+        const sum = parseInt(this.state.amt, 10) || 0;
+        this.setAdd(false);
+        if (sum <= 0) return;
+        if (this.state.fm === 'sub') {
+          /* подписка: название (или имя категории), сумма, день месяца из календаря */
+          const st = this.state, item = { name: st.subName.trim() || this.cats[st.cat].name, amt: sum / 1000, day: new Date(st.date).getDate(), cat: st.cat };
+          if (st.editId !== null) this.setState({ subsList: st.subsList.map((x) => (x.id === st.editId ? Object.assign({}, x, item) : x)), editId: null });
+          else this.setState({ subsList: st.subsList.concat([Object.assign({ id: 's' + (st.subSeq + 1), on: true }, item)]), subSeq: st.subSeq + 1 });
+          this.go('amtF', 64, 'fast', 64);
+          return;
+        }
+        const k = sum / 1000, c = this.cats[this.state.cat], when = this.state.date, income = this.state.dir === 'in';
+        /* операция встаёт в историю по дате; все экраны пересчитываются из истории */
+        let pos = 0; while (pos < this.tx.length && this.tx[pos].date > when) pos++;
+        this.tx.splice(pos, 0, { date: when, time: 'только что', title: c.name, cat: this.state.cat, amt: k, dir: income ? 'in' : 'out' });
+        this.ver++; this.memo = {};
+        this.go('amtF', 64, 'fast', 64);
+        this.setState({ amt: '', cm: 0, date: today.getTime() });
+        this.timers.push(setTimeout(() => {
+          this.retarget(false); this.bgRetarget(false);
+          this.get('pop', 1).x = 0.9; this.go('pop', 1, 'fast', 1);
+        }, 350));
+      }
+    });
+  }
+}
+</script>
+</body>
+</html>
