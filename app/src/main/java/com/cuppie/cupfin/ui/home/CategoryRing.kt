@@ -205,9 +205,16 @@ fun CategoryRing(
                 val c1 = pt(capAt, R)
                 val c0 = pt(last.start - DG, R)
                 for ((r, color) in listOf(CAP_RIM to CupFinColors.OnAccent, CAP to colors[last.slot])) {
+                    // The rim only on the cap's front half, as everywhere else: a full one is drawn over
+                    // this segment's own body and cuts its cap off into a loose circle.
+                    val shape = if (r == CAP_RIM) Path().apply {
+                        moveTo(c1.x, c1.y)
+                        arcTo(Rect(c1, r * k), capAt, 180f, false)
+                        close()
+                    } else Path().apply { addOval(Rect(c1, r * k)) }
                     val crescent = Path().apply {
                         op(
-                            Path().apply { addOval(Rect(c1, r * k)) },
+                            shape,
                             Path().apply { addOval(Rect(c0, CAP_RIM * k)) },
                             PathOperation.Difference,
                         )
