@@ -36,7 +36,14 @@ Gradle needs a JDK: on Windows use Android Studio's, e.g.
   in `app/src/test`.
 - `ui/`: `shell/` (tab bar, shared header, tab transitions), `home/`, `history/`, `subscriptions/`, `add/`
   (container-transform form, keypad, calendar), `settings/` (settings and monthly limits pages),
-  `common/`, `theme/`.
+  `theme/` (colours, type, `Springs`, `Glyphs`), plus two shared packages:
+  - `layer/`: everything that opens over a screen. `Layer.kt` has the building blocks (`Reveal` springs,
+    `Scrim`, `consumeTaps`, `backShrink`); then `BackGesture`, `BottomSheet`, `ConfirmDialog`,
+    `DropdownOverlay`, `SlidePage`. Every layer registers `BackGesture` only while open, so the one
+    opened last takes back first. New sheets go on `BottomSheet`, new floating layers on `Reveal` + `Scrim`.
+  - `components/`: reusable controls (`PillButton`, `CircleButton`, `RoundIconButton`, `TextInput`,
+    `SegmentedSwitch`, `Toggle`, `CategoryToggleTile`, `TransactionRow`, `Calendar` pager and grid).
+    Use these before hand-building a button or field.
 - `CupFinApp` owns the store and starts loading in `onCreate`; `MainActivity` holds the first frame until
   data is loaded.
 - Demo data: `BuildConfig.DEMO_DATA`, true for every build type except `release` (release starts empty;
