@@ -25,6 +25,7 @@ class CupFinApp : Application() {
 
     /** Google Drive backup (HANDOFF §14.12); touches nothing until the user connects. */
     val drive: DriveBackup by lazy { DriveBackup(this) }
+    val files: com.cuppie.cupfin.backup.FileBackup by lazy { com.cuppie.cupfin.backup.FileBackup(this) }
 
     /** Вход по биометрии; reads one small preferences file. */
     val lock: AppLock by lazy { AppLock(this) }

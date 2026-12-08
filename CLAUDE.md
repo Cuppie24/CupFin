@@ -76,7 +76,7 @@ full-width settings pages with swipe back and the gear morph; calendar pager; do
 (icon, main switch, balance fix), transfers, delete or merge an account, the account picker in both forms;
 Главная shows the total balance and the selected period's money in and out; monthly limits for any expense category.
 Subscriptions record their charges on the charge date and notify (`notify/`, AlarmManager, no WorkManager).
-Шаблоны (`ui/templates/`): hold "+" for the last three, the "Все шаблоны" sheet, Настройки → Шаблоны with the
+Export and import of all data to a file (`backup/FileBackup.kt`). Шаблоны (`ui/templates/`): hold "+" for the last three, the "Все шаблоны" sheet, Настройки → Шаблоны with the
 template form; Настройки has Категории and Шаблоны tiles; "Изменить категории ›" / "Изменить шаблоны ›" shortcuts
 whose Back returns to the source (the `ReturnTo` rule in `AppShell`).
 

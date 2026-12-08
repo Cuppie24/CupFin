@@ -280,7 +280,7 @@ fun AppShell(vm: AppViewModel) {
             open = settingsOpen,
             onClose = { settingsOpen = false },
             motion = settingsMotion,
-            swipeEnabled = !limitsOpen && !subsOpen && !categoriesOpen && !templatesOpen && !choice.open && !vm.confirmWipe && !driveOpen && !confirmRestore,
+            swipeEnabled = !limitsOpen && !subsOpen && !categoriesOpen && !templatesOpen && !choice.open && !vm.confirmWipe && !driveOpen && !confirmRestore && vm.files.pending == null,
             onCovering = { settingsCover = it },
         ) {
             SettingsScreen(
@@ -424,6 +424,18 @@ fun AppShell(vm: AppViewModel) {
                 confirmRestore = false
                 activity?.let { a -> scope.launch { vm.drive.restore(a) } }
             },
+            modifier = Modifier.zIndex(4f),
+        )
+        // Импорт из файла (HANDOFF §12): the picked file is checked first; this asks before it replaces anything.
+        ConfirmDialog(
+            open = vm.files.pending != null,
+            title = "Загрузить данные из файла?",
+            pane = "Импорт из файла",
+            message = "Данные на телефоне заменятся данными из «${vm.files.pendingName}». Приложение перезапустится.",
+            confirm = "Загрузить",
+            confirmColor = CupFinColors.Accent,
+            onCancel = vm.files::cancelImport,
+            onConfirm = { activity?.let { a -> scope.launch { vm.files.confirmImport(a) } } },
             modifier = Modifier.zIndex(4f),
         )
         ConfirmDialog(

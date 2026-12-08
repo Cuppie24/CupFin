@@ -64,6 +64,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val lock = (app as CupFinApp).lock
     val settings = (app as CupFinApp).settings
     val drive = (app as CupFinApp).drive
+    val files = (app as CupFinApp).files
 
     private val _tab = MutableStateFlow(Tab.Home)
     val tab: StateFlow<Tab> = _tab.asStateFlow()

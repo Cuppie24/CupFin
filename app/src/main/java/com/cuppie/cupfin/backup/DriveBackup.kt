@@ -9,7 +9,6 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
-import androidx.sqlite.db.SimpleSQLiteQuery
 import com.cuppie.cupfin.CupFinApp
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
@@ -22,7 +21,6 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
-import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -30,7 +28,6 @@ import java.security.MessageDigest
 import java.time.Instant
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
-import kotlin.system.exitProcess
 
 /**
  * HANDOFF §14.12: a copy of the database in Google Drive's hidden app folder (appDataFolder: invisible
@@ -146,7 +143,7 @@ class DriveBackup(private val app: CupFinApp) {
 
     private suspend fun upload(force: Boolean) {
         val token = token() ?: throw IllegalStateException("Войдите в Google Drive ещё раз")
-        val bytes = snapshot()
+        val bytes = DatabaseFile.snapshot(app)
         val hash = sha256(bytes)
         if (!force && hash == prefs.getString(KEY_HASH, null)) return
         withContext(Dispatchers.IO) {
@@ -187,39 +184,16 @@ class DriveBackup(private val app: CupFinApp) {
             val token = token() ?: throw IllegalStateException("Войдите в Google Drive ещё раз")
             val file = withContext(Dispatchers.IO) { find(token) } ?: throw IllegalStateException("Копия на Диске не найдена")
             val bytes = withContext(Dispatchers.IO) { http("GET", "$FILES/${file.id}?alt=media", token) }
-            check(bytes.size > 100 && String(bytes, 0, 15) == "SQLite format 3") { "Копия повреждена" }
-            val version = ((bytes[60].toInt() and 0xff) shl 24) or ((bytes[61].toInt() and 0xff) shl 16) or
-                ((bytes[62].toInt() and 0xff) shl 8) or (bytes[63].toInt() and 0xff)
-            val current = withContext(Dispatchers.IO) { app.database.openHelper.readableDatabase.version }
-            check(version <= current) { "Копия сделана более новой версией CupFin" }
-            app.store.exclusive {
-                withContext(Dispatchers.IO) {
-                    app.database.close()
-                    val path = app.getDatabasePath(DB_NAME)
-                    File(path.path + "-wal").delete()
-                    File(path.path + "-shm").delete()
-                    path.writeBytes(bytes)
-                }
-            }
+            DatabaseFile.verify(app, bytes)
             // The restored data counts as backed up: the next daily run uploads only after a change.
             prefs.edit {
                 putString(KEY_HASH, sha256(bytes))
                 putLong(KEY_LAST, file.modified)
             }
-            val restart = Intent.makeRestartActivityTask(activity.componentName)
-            activity.startActivity(restart)
-            exitProcess(0)
+            DatabaseFile.replace(app, activity, bytes)
         } catch (e: Exception) {
             fail(e)
             busy = null
-        }
-    }
-
-    /** The database as one consistent file: the log folded in, with no write in flight. */
-    private suspend fun snapshot(): ByteArray = app.store.exclusive {
-        withContext(Dispatchers.IO) {
-            app.database.openHelper.writableDatabase.query(SimpleSQLiteQuery("PRAGMA wal_checkpoint(FULL)")).close()
-            app.getDatabasePath(DB_NAME).readBytes()
         }
     }
 
@@ -292,7 +266,6 @@ class DriveBackup(private val app: CupFinApp) {
     companion object {
         const val SCOPE = "https://www.googleapis.com/auth/drive.appdata"
         private const val FILE = "cupfin.db"
-        private const val DB_NAME = "cupfin.db"
         private const val FILES = "https://www.googleapis.com/drive/v3/files"
         private const val UPLOAD = "https://www.googleapis.com/upload/drive/v3/files"
         private const val HOUR = 3_600_000L

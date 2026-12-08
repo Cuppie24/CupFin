@@ -36,6 +36,9 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import com.cuppie.cupfin.backup.FileBackup
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -134,7 +137,31 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
             }
         }
         item { Section("Данные") }
-        item { DriveRow(driveStatus(vm.drive, vm.today), onDrive) }
+        item { DataRow(Glyphs.Cloud, "Google Drive", driveStatus(vm.drive, vm.today), onDrive) }
+        item {
+            val files = vm.files
+            val scope = rememberCoroutineScope()
+            val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(FileBackup.MIME)) { uri ->
+                if (uri != null) scope.launch { files.export(uri) }
+            }
+            val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                if (uri != null) scope.launch { files.open(uri) }
+            }
+            Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                DataRow(
+                    Glyphs.Export, "Экспорт в файл",
+                    files.exportError ?: if (files.lastExport > 0) "Последний: ${driveTime(files.lastExport, vm.today)}" else "Все данные одним файлом",
+                    { if (!files.busy) save.launch(files.suggestedName(vm.today)) },
+                    statusColor = if (files.exportError != null) CupFinColors.Destructive else CupFinColors.TextSecondary,
+                )
+                DataRow(
+                    Glyphs.Import, "Импорт из файла",
+                    files.importError ?: "Заменит данные на телефоне",
+                    { if (!files.busy) pick.launch(arrayOf("*/*")) },
+                    statusColor = if (files.importError != null) CupFinColors.Destructive else CupFinColors.TextSecondary,
+                )
+            }
+        }
         item {
             Box(
                 Modifier
@@ -230,26 +257,26 @@ private fun ValueRow(title: String, value: String, onClick: (() -> Unit)? = null
     }
 }
 
-/** Google Drive backup: shown, not connected yet; a tap does nothing (HANDOFF §12). */
+/** A Данные row: icon in a grey square, title, a grey (or red) status line and a chevron. */
 @Composable
-private fun DriveRow(status: String, onClick: () -> Unit) {
+private fun DataRow(icon: String, title: String, status: String, onClick: () -> Unit, statusColor: Color = CupFinColors.TextSecondary) {
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 68.dp)
             .clip(RoundedCornerShape(28.dp))
             .background(CupFinColors.Card)
-            .clickable(role = Role.Button, onClickLabel = "Google Drive", onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = title, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Box(Modifier.size(40.dp).background(CupFinColors.Tonal, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-            PathIcon(Glyphs.Cloud, size = 20.dp)
+            PathIcon(icon, size = 20.dp)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Google Drive", style = cupText(16, 700))
-            Text(status, style = cupText(13, 600), color = CupFinColors.TextSecondary)
+            Text(title, style = cupText(16, 700))
+            Text(status, style = cupText(13, 600), color = statusColor)
         }
         PathIcon(Glyphs.ChevronRight, size = 18.dp, strokeWidth = 2.6f, tint = CupFinColors.TextSecondary)
     }
