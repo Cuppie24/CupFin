@@ -92,6 +92,9 @@ import com.cuppie.cupfin.ui.history.HistoryScreen
 import com.cuppie.cupfin.ui.home.HomeScreen
 import com.cuppie.cupfin.ui.subscriptions.SubscriptionsScreen
 import com.cuppie.cupfin.ui.templates.FanPick
+import com.cuppie.cupfin.ui.settings.DriveSheet
+import com.cuppie.cupfin.ui.settings.driveTime
+import androidx.activity.compose.LocalActivity
 import com.cuppie.cupfin.ui.templates.TemplateFan
 import com.cuppie.cupfin.ui.templates.TemplatesScreen
 import com.cuppie.cupfin.ui.templates.TemplatesSheet
@@ -167,6 +170,9 @@ fun AppShell(vm: AppViewModel) {
     val templatesMotion = remember { PageMotion() }
     // HANDOFF §11a: the hold-"+" fan and the "Все шаблоны" sheet.
     var fanOpen by remember { mutableStateOf(false) }
+    var driveOpen by remember { mutableStateOf(false) }
+    var confirmRestore by remember { mutableStateOf(false) }
+    val activity = LocalActivity.current
     var allTemplatesOpen by remember { mutableStateOf(false) }
     val fanTurn = animateFloatAsState(if (fanOpen) 1f else 0f, Springs.spatialFast(), label = "fanTurn")
     // HANDOFF §12: a page opened by a shortcut goes back to where it came from, not to Настройки.
@@ -274,7 +280,7 @@ fun AppShell(vm: AppViewModel) {
             open = settingsOpen,
             onClose = { settingsOpen = false },
             motion = settingsMotion,
-            swipeEnabled = !limitsOpen && !subsOpen && !categoriesOpen && !templatesOpen && !choice.open && !vm.confirmWipe,
+            swipeEnabled = !limitsOpen && !subsOpen && !categoriesOpen && !templatesOpen && !choice.open && !vm.confirmWipe && !driveOpen && !confirmRestore,
             onCovering = { settingsCover = it },
         ) {
             SettingsScreen(
@@ -289,6 +295,7 @@ fun AppShell(vm: AppViewModel) {
                     returnTo = null
                     templatesOpen = true
                 },
+                onDrive = { driveOpen = true },
                 onChoice = choice::show,
             )
         }
@@ -403,6 +410,21 @@ fun AppShell(vm: AppViewModel) {
                 if (paletteDark(mode, systemDark) != CupFinColors.palette.isDark) reveal.tapOrigin = at
                 vm.settings.changeTheme(mode)
             },
+        )
+        DriveSheet(driveOpen, vm.drive, vm.today, onDismiss = { driveOpen = false }, onRestore = { confirmRestore = true })
+        ConfirmDialog(
+            open = confirmRestore,
+            title = "Восстановить из копии?",
+            pane = "Восстановление из копии",
+            message = "Данные на телефоне заменятся копией от ${if (vm.drive.remoteTime > 0) driveTime(vm.drive.remoteTime, vm.today) else "—"}. Приложение перезапустится.",
+            confirm = "Восстановить",
+            confirmColor = CupFinColors.Accent,
+            onCancel = { confirmRestore = false },
+            onConfirm = {
+                confirmRestore = false
+                activity?.let { a -> scope.launch { vm.drive.restore(a) } }
+            },
+            modifier = Modifier.zIndex(4f),
         )
         ConfirmDialog(
             open = vm.confirmWipe,

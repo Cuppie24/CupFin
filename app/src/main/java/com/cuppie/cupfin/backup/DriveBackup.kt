@@ -1,0 +1,301 @@
+package com.cuppie.cupfin.backup
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.content.edit
+import androidx.sqlite.db.SimpleSQLiteQuery
+import com.cuppie.cupfin.CupFinApp
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.AuthorizationResult
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
+import com.google.android.gms.tasks.Task
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.security.MessageDigest
+import java.time.Instant
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlin.system.exitProcess
+
+/**
+ * HANDOFF §14.12: a copy of the database in Google Drive's hidden app folder (appDataFolder: invisible
+ * in Drive, only this app can read it). One file, replaced on each backup; daily if the data changed,
+ * or on demand. Restoring replaces the phone's data and restarts the app.
+ *
+ * Sign-in is Google's AuthorizationClient (play-services-auth) for the drive.appdata scope only; the
+ * Drive REST calls are plain HTTPS with the access token, no Google API client library.
+ */
+@Stable
+class DriveBackup(private val app: CupFinApp) {
+    private val prefs = app.getSharedPreferences("drive", Context.MODE_PRIVATE)
+
+    var connected by mutableStateOf(prefs.getBoolean(KEY_CONNECTED, false))
+        private set
+
+    /** When this phone last uploaded a copy (epoch ms; 0 = never). */
+    var lastBackup by mutableLongStateOf(prefs.getLong(KEY_LAST, 0L))
+        private set
+
+    /** The copy in Drive, as last seen (epoch ms; 0 = none or not looked yet). */
+    var remoteTime by mutableLongStateOf(0L)
+        private set
+
+    var busy by mutableStateOf<Busy?>(null)
+        private set
+
+    var error by mutableStateOf<String?>(null)
+        private set
+
+    enum class Busy { Connecting, Saving, Restoring }
+
+    private val request = AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(SCOPE))).build()
+
+    /** Step 1 of connecting, from the screen: a consent screen to show, or null when already granted. */
+    suspend fun startConnect(activity: Activity): android.app.PendingIntent? {
+        error = null
+        busy = Busy.Connecting
+        return try {
+            val r = Identity.getAuthorizationClient(activity).authorize(request).await()
+            if (r.hasResolution()) r.pendingIntent else {
+                finishConnect(r)
+                null
+            }
+        } catch (e: Exception) {
+            fail(e)
+            null
+        }
+    }
+
+    /** Step 2: the consent screen's answer (null data = the user backed out). */
+    suspend fun onConsent(activity: Activity, data: Intent?) {
+        if (data == null) {
+            busy = null
+            return
+        }
+        try {
+            finishConnect(Identity.getAuthorizationClient(activity).getAuthorizationResultFromIntent(data))
+        } catch (e: Exception) {
+            fail(e)
+        }
+    }
+
+    private suspend fun finishConnect(r: AuthorizationResult) {
+        val token = r.accessToken ?: return fail(IllegalStateException("нет доступа"))
+        connected = true
+        prefs.edit { putBoolean(KEY_CONNECTED, true) }
+        remoteTime = withContext(Dispatchers.IO) { find(token) }?.modified ?: 0L
+        busy = null
+    }
+
+    fun disconnect() {
+        connected = false
+        remoteTime = 0L
+        error = null
+        prefs.edit { clear() }
+        lastBackup = 0L
+    }
+
+    /** Looks up the copy in Drive for the sheet; quietly does nothing without a token. */
+    suspend fun refresh() {
+        if (!connected || busy != null) return
+        val token = token() ?: return
+        runCatching { withContext(Dispatchers.IO) { find(token) } }.onSuccess { remoteTime = it?.modified ?: 0L }
+    }
+
+    /** "Создать копию сейчас". */
+    suspend fun backupNow() {
+        if (busy != null) return
+        error = null
+        busy = Busy.Saving
+        try {
+            upload(force = true)
+        } catch (e: Exception) {
+            fail(e)
+        } finally {
+            busy = null
+        }
+    }
+
+    /** The daily run (09:00 alarm): uploads only if a day has passed and the data changed. */
+    suspend fun daily() {
+        if (!connected || busy != null) return
+        if (System.currentTimeMillis() - lastBackup < 20 * HOUR) return
+        runCatching { upload(force = false) }
+    }
+
+    private suspend fun upload(force: Boolean) {
+        val token = token() ?: throw IllegalStateException("Войдите в Google Drive ещё раз")
+        val bytes = snapshot()
+        val hash = sha256(bytes)
+        if (!force && hash == prefs.getString(KEY_HASH, null)) return
+        withContext(Dispatchers.IO) {
+            val existing = find(token)
+            if (existing != null) {
+                // HttpURLConnection has no PATCH; Google APIs accept the override header.
+                http("POST", "$UPLOAD/${existing.id}?uploadType=media", token, bytes, "application/octet-stream", patch = true)
+            } else {
+                val boundary = "cupfin${System.nanoTime()}"
+                val meta = JSONObject().put("name", FILE).put("parents", org.json.JSONArray().put("appDataFolder")).toString()
+                val body = ByteArrayOutputStream().apply {
+                    write("--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$meta\r\n".toByteArray())
+                    write("--$boundary\r\nContent-Type: application/octet-stream\r\n\r\n".toByteArray())
+                    write(bytes)
+                    write("\r\n--$boundary--\r\n".toByteArray())
+                }.toByteArray()
+                http("POST", "$UPLOAD?uploadType=multipart", token, body, "multipart/related; boundary=$boundary")
+            }
+        }
+        val now = System.currentTimeMillis()
+        lastBackup = now
+        remoteTime = now
+        prefs.edit {
+            putLong(KEY_LAST, now)
+            putString(KEY_HASH, hash)
+        }
+    }
+
+    /**
+     * "Восстановить из копии": downloads the copy, checks it is a CupFin database this version can open,
+     * swaps the file in with no write in flight, and restarts the app on it.
+     */
+    suspend fun restore(activity: Activity) {
+        if (busy != null) return
+        error = null
+        busy = Busy.Restoring
+        try {
+            val token = token() ?: throw IllegalStateException("Войдите в Google Drive ещё раз")
+            val file = withContext(Dispatchers.IO) { find(token) } ?: throw IllegalStateException("Копия на Диске не найдена")
+            val bytes = withContext(Dispatchers.IO) { http("GET", "$FILES/${file.id}?alt=media", token) }
+            check(bytes.size > 100 && String(bytes, 0, 15) == "SQLite format 3") { "Копия повреждена" }
+            val version = ((bytes[60].toInt() and 0xff) shl 24) or ((bytes[61].toInt() and 0xff) shl 16) or
+                ((bytes[62].toInt() and 0xff) shl 8) or (bytes[63].toInt() and 0xff)
+            val current = withContext(Dispatchers.IO) { app.database.openHelper.readableDatabase.version }
+            check(version <= current) { "Копия сделана более новой версией CupFin" }
+            app.store.exclusive {
+                withContext(Dispatchers.IO) {
+                    app.database.close()
+                    val path = app.getDatabasePath(DB_NAME)
+                    File(path.path + "-wal").delete()
+                    File(path.path + "-shm").delete()
+                    path.writeBytes(bytes)
+                }
+            }
+            // The restored data counts as backed up: the next daily run uploads only after a change.
+            prefs.edit {
+                putString(KEY_HASH, sha256(bytes))
+                putLong(KEY_LAST, file.modified)
+            }
+            val restart = Intent.makeRestartActivityTask(activity.componentName)
+            activity.startActivity(restart)
+            exitProcess(0)
+        } catch (e: Exception) {
+            fail(e)
+            busy = null
+        }
+    }
+
+    /** The database as one consistent file: the log folded in, with no write in flight. */
+    private suspend fun snapshot(): ByteArray = app.store.exclusive {
+        withContext(Dispatchers.IO) {
+            app.database.openHelper.writableDatabase.query(SimpleSQLiteQuery("PRAGMA wal_checkpoint(FULL)")).close()
+            app.getDatabasePath(DB_NAME).readBytes()
+        }
+    }
+
+    /** A token without any screen; null when Google wants the user to confirm again. */
+    private suspend fun token(): String? = runCatching {
+        val r = Identity.getAuthorizationClient(app).authorize(request).await()
+        if (r.hasResolution()) null else r.accessToken
+    }.getOrNull()
+
+    private class RemoteFile(val id: String, val modified: Long)
+
+    private fun find(token: String): RemoteFile? {
+        val q = URLEncoder.encode("name = '$FILE'", "UTF-8")
+        val json = JSONObject(String(http("GET", "$FILES?spaces=appDataFolder&q=$q&fields=files(id,modifiedTime)&orderBy=modifiedTime desc", token)))
+        val files = json.optJSONArray("files") ?: return null
+        if (files.length() == 0) return null
+        val f = files.getJSONObject(0)
+        return RemoteFile(f.getString("id"), runCatching { Instant.parse(f.getString("modifiedTime")).toEpochMilli() }.getOrDefault(0L))
+    }
+
+    private fun http(
+        method: String,
+        url: String,
+        token: String,
+        body: ByteArray? = null,
+        type: String? = null,
+        patch: Boolean = false,
+    ): ByteArray {
+        val c = URL(url.replace(" ", "%20")).openConnection() as HttpURLConnection
+        try {
+            c.requestMethod = method
+            c.connectTimeout = 15_000
+            c.readTimeout = 30_000
+            c.setRequestProperty("Authorization", "Bearer $token")
+            if (patch) c.setRequestProperty("X-HTTP-Method-Override", "PATCH")
+            if (body != null) {
+                c.doOutput = true
+                c.setRequestProperty("Content-Type", type)
+                c.setFixedLengthStreamingMode(body.size)
+                c.outputStream.use { it.write(body) }
+            }
+            val code = c.responseCode
+            if (code !in 200..299) {
+                val msg = c.errorStream?.use { String(it.readBytes()) }.orEmpty()
+                throw DriveError(code, msg)
+            }
+            return c.inputStream.use { it.readBytes() }
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    private class DriveError(val code: Int, message: String) : Exception("Drive $code: ${message.take(200)}")
+
+    private fun fail(e: Exception) {
+        busy = null
+        error = when {
+            e is DriveError && (e.code == 401 || e.code == 403) -> "Google Drive не дал доступ. Подключите его ещё раз."
+            e is DriveError -> "Google Drive ответил ошибкой ${e.code}. Попробуйте позже."
+            e is java.io.IOException -> "Нет связи с Google Drive. Проверьте интернет."
+            e is com.google.android.gms.common.api.ApiException -> "Не удалось войти в Google (код ${e.statusCode})."
+            else -> e.message ?: "Что-то пошло не так"
+        }
+    }
+
+    private fun sha256(b: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
+
+    companion object {
+        const val SCOPE = "https://www.googleapis.com/auth/drive.appdata"
+        private const val FILE = "cupfin.db"
+        private const val DB_NAME = "cupfin.db"
+        private const val FILES = "https://www.googleapis.com/drive/v3/files"
+        private const val UPLOAD = "https://www.googleapis.com/upload/drive/v3/files"
+        private const val HOUR = 3_600_000L
+        private const val KEY_CONNECTED = "connected"
+        private const val KEY_LAST = "last_backup"
+        private const val KEY_HASH = "last_hash"
+    }
+}
+
+/** A Play services Task as a suspend call, without the extra coroutines-play-services library. */
+private suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { cont ->
+    addOnSuccessListener { cont.resume(it) }
+    addOnFailureListener { cont.resumeWithException(it) }
+    addOnCanceledListener { cont.cancel() }
+}

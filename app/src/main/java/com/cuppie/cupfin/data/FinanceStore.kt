@@ -112,6 +112,13 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
         writes.trySend(block)
     }
 
+    /** Runs [block] in the write queue, with no other write in flight (the Drive backup copies the file). */
+    suspend fun <T> exclusive(block: suspend () -> T): T {
+        val done = CompletableDeferred<T>()
+        write { done.complete(block()) }
+        return done.await()
+    }
+
     /** The main account: new operations go to it, and so does anything whose account is gone. */
     val mainAccount: Account? get() = _accounts.value.let { list -> list.firstOrNull { it.main } ?: list.firstOrNull() }
 

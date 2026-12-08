@@ -60,7 +60,7 @@ import com.cuppie.cupfin.ui.theme.cupText
  * Вход по биометрии, Общие (currency, week start, theme: each opens the choice sheet), Данные and the version.
  */
 @Composable
-fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, onSubscriptions: () -> Unit, onCategories: () -> Unit, onTemplates: () -> Unit, onChoice: (ChoiceKind) -> Unit) {
+fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, onSubscriptions: () -> Unit, onCategories: () -> Unit, onTemplates: () -> Unit, onDrive: () -> Unit, onChoice: (ChoiceKind) -> Unit) {
     val limits by vm.store.limits.collectAsStateWithLifecycle()
     val subs by vm.store.subscriptions.collectAsStateWithLifecycle()
     val templates by vm.store.templates.collectAsStateWithLifecycle()
@@ -134,7 +134,7 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
             }
         }
         item { Section("Данные") }
-        item { DriveRow() }
+        item { DriveRow(driveStatus(vm.drive, vm.today), onDrive) }
         item {
             Box(
                 Modifier
@@ -232,13 +232,14 @@ private fun ValueRow(title: String, value: String, onClick: (() -> Unit)? = null
 
 /** Google Drive backup: shown, not connected yet; a tap does nothing (HANDOFF §12). */
 @Composable
-private fun DriveRow() {
+private fun DriveRow(status: String, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 68.dp)
-            .background(CupFinColors.Card, RoundedCornerShape(28.dp))
-            .semantics(mergeDescendants = true) { contentDescription = "Google Drive: резервная копия, не подключено" }
+            .clip(RoundedCornerShape(28.dp))
+            .background(CupFinColors.Card)
+            .clickable(role = Role.Button, onClickLabel = "Google Drive", onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -248,7 +249,7 @@ private fun DriveRow() {
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("Google Drive", style = cupText(16, 700))
-            Text("Резервная копия · не подключено", style = cupText(13, 600), color = CupFinColors.TextSecondary)
+            Text(status, style = cupText(13, 600), color = CupFinColors.TextSecondary)
         }
         PathIcon(Glyphs.ChevronRight, size = 18.dp, strokeWidth = 2.6f, tint = CupFinColors.TextSecondary)
     }

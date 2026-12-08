@@ -109,6 +109,8 @@ class ChargeReceiver : BroadcastReceiver() {
         app.scope.launch {
             try {
                 SubscriptionCharges.run(app)
+                // HANDOFF §14.12: the daily Drive backup rides on the same alarm.
+                app.drive.daily()
             } finally {
                 pending.finish()
             }

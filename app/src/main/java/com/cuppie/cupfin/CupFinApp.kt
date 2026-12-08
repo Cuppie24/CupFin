@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import com.cuppie.cupfin.notify.SubscriptionCharges
+import com.cuppie.cupfin.backup.DriveBackup
 import com.cuppie.cupfin.notify.EveningReminder
 import java.time.LocalDate
 
@@ -18,7 +19,12 @@ class CupFinApp : Application() {
     /** Outlives every screen: database writes and the subscription check run here. */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    val store: FinanceStore by lazy { FinanceStore(CupFinDatabase.create(this).dao(), scope, LocalDate.now()) }
+    val database: CupFinDatabase by lazy { CupFinDatabase.create(this) }
+
+    val store: FinanceStore by lazy { FinanceStore(database.dao(), scope, LocalDate.now()) }
+
+    /** Google Drive backup (HANDOFF §14.12); touches nothing until the user connects. */
+    val drive: DriveBackup by lazy { DriveBackup(this) }
 
     /** Вход по биометрии; reads one small preferences file. */
     val lock: AppLock by lazy { AppLock(this) }

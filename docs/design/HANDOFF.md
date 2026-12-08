@@ -436,7 +436,7 @@ A template is a ready-made operation: **name, type (расход/доход), ca
 9. Show current balance instead of expenses — **done** (§8.2).
 10. Payment templates: opened by press-and-hold on the "+" FAB; managed next to subscriptions and monthly limits — **done** (§11a).
 11. Fast navigation in Settings to categories and templates — **done** (§12: tiles at the top of Настройки) **[ASSISTANT interpretation — the user did not describe it; confirm]**.
-12. Google Drive support — **menu item only [USER: "you don't have to implement anything"]**: Настройки → Данные, above "Удалить все данные": a row with a cloud-upload icon, "Google Drive" / "Резервная копия · не подключено" and a chevron. Tapping does nothing yet; what it opens (sign-in, backup/restore, schedule) is undecided — ask.
+12. Google Drive — **done**: Настройки → Данные, above "Удалить все данные": a row with a cloud-upload icon, "Google Drive" / "Резервная копия · не подключено" and a chevron. Decided [USER, 2026-12-08]: **backup & restore** (not two-way sync), **daily if the data changed + "Создать копию сейчас"**, one file in Drive's **hidden app folder** (drive.appdata scope). The row opens a sheet: "Подключить Google Drive"; once connected, the last copy's time, "Создать копию сейчас", "Восстановить из копии" (confirm; replaces the phone's data and restarts the app), "Отключить". Needs an Android OAuth client in Google Cloud (package com.cuppie.cupfin + the signing SHA-1).
 Work through these one at a time; items 1–11 are done; only Google Drive (12) remains, so ask about the others before building.
 
 ## 14a. Still open, unchanged by the app

@@ -76,6 +76,8 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
     baselineProfile(project(":baselineprofile"))
     implementation(libs.androidx.room.runtime)
+    // Google Drive backup: sign-in and the Drive permission only; the Drive API itself is plain HTTPS.
+    implementation(libs.play.services.auth)
     ksp(libs.androidx.room.compiler)
 
     implementation(platform(libs.androidx.compose.bom))
