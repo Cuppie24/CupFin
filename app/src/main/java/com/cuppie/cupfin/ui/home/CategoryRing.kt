@@ -64,6 +64,9 @@ private val HG = (2.5f / R * 180f / PI).toFloat()
 private val ICON_MIN_DEG = ((BADGE + CAP_RIM + 1.5f) / R * 180f / PI).toFloat()
 private const val LABEL_MIN_DEG = 14f
 
+/** Below this span a segment's own cap reaches the previous cap's rim: no body shows between them. */
+private val SMALL_DEG = ((CAP + CAP_RIM) / R * 180f / PI).toFloat()
+
 /** [share] follows the animation; [target] is the final share, which decides whether a badge or label fits. */
 private class Seg(val slot: Int, val start: Float, val end: Float, val share: Float, val target: Float)
 
@@ -104,9 +107,15 @@ fun CategoryRing(
         }
         sweep.animateTo(1f, reveal)
     }
+    // A period change replays the sweep: the values jump to the new period, so the sweep alone moves the
+    // ring. Springing them too let the old period's categories (not drawn, but still in the sum) shrink
+    // under the sweep: a single category then crept in slowly and shot round at the end.
+    val replaying = replay
     LaunchedEffect(slots, total) {
         coroutineScope {
-            slots.forEachIndexed { i, v -> launch { values[i].animateTo(v.toFloat(), valueSpec) } }
+            slots.forEachIndexed { i, v ->
+                launch { if (replaying) values[i].snapTo(v.toFloat()) else values[i].animateTo(v.toFloat(), valueSpec) }
+            }
             launch { center.animateTo(total.toFloat(), countSpec) }
         }
     }
@@ -153,8 +162,8 @@ fun CategoryRing(
         )
         val ringBox = Size(2 * R * k, 2 * R * k)
         val ringTopLeft = Offset((C - R) * k, (C - R) * k)
-        fun arc(color: Color, from: Float, to: Float) {
-            if (to > from) drawArc(color, from, to - from, useCenter = false, topLeft = ringTopLeft, size = ringBox, style = Stroke(STROKE * k))
+        fun arc(color: Color, from: Float, to: Float, width: Float = 1f) {
+            if (to > from) drawArc(color, from, to - from, useCenter = false, topLeft = ringTopLeft, size = ringBox, style = Stroke(STROKE * k * width))
         }
         fun frontHalf(color: Color, at: Float, r: Float) {
             val c = pt(at, R)
@@ -176,7 +185,11 @@ fun CategoryRing(
             // Piece 3: the first segment's rim is only the front half; a full one would cut the underlay.
             if (s === first) frontHalf(CupFinColors.OnAccent, capAt, CAP_RIM) else drawCircle(CupFinColors.OnAccent, CAP_RIM * k, cap)
             // The first body starts at the top (just past the rim gap); the others start under the previous cap.
-            arc(color, if (s === first) s.start + HG else s.start - DG, capAt)
+            // A segment shorter than a cap and rim together shows only two thin corners of its body
+            // around the previous rim, which read as an outline: its body narrows to nothing below that
+            // size (it is just its cap), over the next 8°, so it never pops in.
+            val width = if (s === first) 1f else ((s.end - s.start - SMALL_DEG) / 8f).coerceIn(0f, 1f)
+            if (width > 0f) arc(color, if (s === first) s.start + HG else s.start - DG, capAt, width)
             drawCircle(color, CAP * k, cap)
         }
 
