@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +30,10 @@ import com.cuppie.cupfin.domain.REST_KEY
 import com.cuppie.cupfin.domain.categoryShares
 import com.cuppie.cupfin.domain.ringParts
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.cuppie.cupfin.ui.components.CategoryTile
 import androidx.compose.ui.graphics.Color
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.domain.groupDigits
@@ -43,7 +46,7 @@ import kotlin.math.roundToInt
 /**
  * The ring card (HANDOFF §8.3): a Расходы / Доходы switch, the ring of that direction and its
  * single-column legend. The ring has a segment per category, except that several small ones share
- * the grey "Остальное"; the legend lists every category, the grouped ones with the grey dot.
+ * the grey "Остальное"; the legend lists every category, the grouped ones with a grey icon.
  */
 @Composable
 fun CategoryCard(
@@ -80,23 +83,27 @@ fun CategoryCard(
         }
         val items = remember(parts, catalog) {
             parts.map { p ->
-                if (p.key == REST_KEY) RingItem(REST_KEY, p.amount, REST_COLOR, REST_ICON)
-                else Categories[p.key].let { RingItem(p.key, p.amount, it.tint, it.icon) }
+                if (p.key == REST_KEY) RingItem(REST_KEY, "Остальное", p.amount, REST_COLOR, REST_ICON)
+                else Categories[p.key].let { RingItem(p.key, it.name, p.amount, it.tint, it.icon) }
             }
         }
+        // The tapped segment; a new period or direction starts with none.
+        var selected by remember(replayKey, dir) { mutableStateOf<String?>(null) }
         val grouped = parts.lastOrNull()?.takeIf { it.key == REST_KEY }?.ids.orEmpty().toSet()
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             // A new direction draws the ring in again, like a new period.
             CategoryRing(
                 items, total, "$replayKey/$dir",
                 description = if (dir == Direction.Out) "Доли категорий в расходах" else "Доли категорий в доходах",
+                selected = selected,
+                onSelect = { selected = it },
             )
         }
         Column {
             // Every category, largest first, in the ring's order.
             shares.forEach { (id, amount) ->
                 val c = Categories[id]
-                LegendRow(c.name, amount, (amount * 100.0 / total).roundToInt(), if (id in grouped) REST_COLOR else c.tint) { onOpen(id) }
+                LegendRow(c.name, c.icon, amount, (amount * 100.0 / total).roundToInt(), if (id in grouped) REST_COLOR else c.tint) { onOpen(id) }
             }
         }
     }
@@ -107,18 +114,19 @@ private val REST_COLOR = Color(0xFFB4B5C0)
 private const val REST_ICON = "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"
 
 @Composable
-private fun LegendRow(name: String, amount: Long, percent: Int, dot: Color, onClick: () -> Unit) {
+private fun LegendRow(name: String, icon: String, amount: Long, percent: Int, color: Color, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .height(44.dp)
+            .height(48.dp)
             .clip(RoundedCornerShape(12.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = "$name: ${groupDigits(amount)} $currencySign, $percent%, открыть в истории" },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.size(12.dp).clip(CircleShape).background(dot))
+        // The category's icon in its ring colour (grey when it is grouped into Остальное).
+        CategoryTile(icon, 32.dp, 18.dp, color)
         Text(name, style = cupText(14, 700), modifier = Modifier.weight(1f))
         Text(groupDigits(amount), style = cupText(14, 700, tabular = true), color = CupFinColors.TextSecondary, maxLines = 1)
         // HANDOFF §8.3: the share, right-aligned in a fixed column so the percents line up.

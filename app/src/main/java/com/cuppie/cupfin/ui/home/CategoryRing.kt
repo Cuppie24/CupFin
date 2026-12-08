@@ -27,6 +27,14 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.runtime.rememberUpdatedState
+import kotlin.math.atan2
+import kotlin.math.sqrt
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.domain.headline
@@ -51,6 +59,8 @@ private const val CAP_RIM = 16.5f
 private const val BADGE = 10.5f
 private const val ICON = 14f
 private const val LABEL_R = R + 32f
+/** The widest a chosen category's name may be in the ring's hole. */
+private const val NAME_W = 104f
 
 /** The cap's angular radius: each body starts this much before its start angle, hidden under the previous cap. */
 private val DG = (CAP / R * 180f / PI).toFloat()
@@ -72,7 +82,7 @@ private const val BODY_MIN_DEG = 9f
 private const val BODY_FULL_DEG = 15f
 
 /** One ring segment: a category, or several small ones together (HANDOFF §8.3). */
-data class RingItem(val key: String, val amount: Long, val color: Color, val icon: String)
+data class RingItem(val key: String, val name: String, val amount: Long, val color: Color, val icon: String)
 
 /** [share] follows the animation; [target] is the final share, which decides whether a badge or label fits. */
 private class Seg(val slot: Int, val start: Float, val end: Float, val share: Float, val target: Float)
@@ -94,6 +104,8 @@ fun CategoryRing(
     total: Long,
     replayKey: String,
     description: String,
+    selected: String?,
+    onSelect: (String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // Replay the reveal on first show and on a period change, not on a tab switch.
@@ -129,14 +141,26 @@ fun CategoryRing(
                 val v = targets[key] ?: 0f
                 launch { if (replaying) a.snapTo(v) else a.animateTo(v, valueSpec) }
             }
-            launch { center.animateTo(total.toFloat(), countSpec) }
         }
     }
+
+    // A tapped segment (HANDOFF §8.3): the others fade towards the card, the centre shows its name and
+    // amount. The fade is a colour blend, not alpha, so overlapping caps stay solid.
+    val chosen = items.firstOrNull { it.key == selected }
+    val fades = remember { HashMap<String, Animatable<Float, AnimationVector1D>>() }
+    for (it in items) fades.getOrPut(it.key) { Animatable(0f) }
+    val fadeSpec = Springs.effects<Float>()
+    LaunchedEffect(chosen?.key, items) {
+        for ((key, a) in fades.entries.toList()) launch { a.animateTo(if (chosen == null || key == chosen.key) 0f else 1f, fadeSpec) }
+    }
+    val centreTarget = chosen?.amount ?: total
+    LaunchedEffect(centreTarget) { center.animateTo(centreTarget.toFloat(), countSpec) }
 
     val measurer = rememberTextMeasurer(cacheSize = 24)
     val pctStyle = cupText(13, 700, lineHeight = 18, tabular = true).copy(color = CupFinColors.TextSecondary)
     val totalStyle = cupText(26, 800, lineHeight = 30, letterSpacingPx = -0.8f, tabular = true).copy(color = CupFinColors.Accent)
     val unitStyle = cupText(12, 700).copy(color = CupFinColors.TextSecondary)
+    val nameStyle = cupText(13, 700, lineHeight = 18).copy(color = CupFinColors.Accent)
     val icons = items.map { key(it.key) { rememberVectorPainter(PathIcons.vector(it.icon, 2.5f)) } }
     val colors = items.map { it.color }
 
@@ -161,9 +185,17 @@ fun CategoryRing(
         }
     }
 
+    // A tap on a segment, its cap or its percentage selects it; on the selected one, in the middle or
+    // outside the ring clears the choice.
+    val onTap by rememberUpdatedState { at: Offset, widthPx: Int ->
+        val key = hitSegment(at, widthPx, segments())?.let { items[it.slot].key }
+        onSelect(if (key == selected) null else key)
+    }
+
     Canvas(
         modifier
             .size(BOX.dp)
+            .pointerInput(Unit) { detectTapGestures { onTap(it, size.width) } }
             .semantics { contentDescription = description },
     ) {
         val k = size.width / BOX
@@ -182,17 +214,21 @@ fun CategoryRing(
             val c = pt(at, R)
             drawArc(color, at, 180f, useCenter = true, topLeft = c - Offset(r * k, r * k), size = Size(2 * r * k, 2 * r * k))
         }
+        // The others fade towards the card while one is chosen.
+        val card = CupFinColors.Card
+        fun fade(s: Seg) = fades[items[s.slot].key]?.value ?: 0f
+        fun colorOf(s: Seg) = fade(s).let { f -> if (f <= 0f) colors[s.slot] else lerp(colors[s.slot], card, 0.7f * f) }
         val first = segs.first()
         val last = segs.last()
 
         // HANDOFF §8.3, the closing joint, piece 1: an underlay in the first segment's colour beneath
         // everything in the zone of the last cap, so the corners around that cap are filled while small
         // segments near the joint stay on top.
-        arc(colors[first.slot], -90f - DG - 3f, -90f + HG + 0.6f)
+        arc(colorOf(first), -90f - DG - 3f, -90f + HG + 0.6f)
 
         // Back to front: each cap lies over the start of the next segment.
         for (s in segs.asReversed()) {
-            val color = colors[s.slot]
+            val color = colorOf(s)
             val capAt = s.end - DG
             val cap = pt(capAt, R)
             // Piece 3: the first segment's rim is only the front half; a full one would cut the underlay.
@@ -213,7 +249,7 @@ fun CategoryRing(
             if (arcLen < CAP + CAP_RIM) {
                 val c1 = pt(capAt, R)
                 val c0 = pt(last.start - DG, R)
-                for ((r, color) in listOf(CAP_RIM to CupFinColors.OnAccent, CAP to colors[last.slot])) {
+                for ((r, color) in listOf(CAP_RIM to CupFinColors.OnAccent, CAP to colorOf(last))) {
                     // The rim only on the cap's front half, as everywhere else: a full one is drawn over
                     // this segment's own body and cuts its cap off into a loose circle.
                     val shape = if (r == CAP_RIM) Path().apply {
@@ -232,7 +268,7 @@ fun CategoryRing(
                 }
             } else {
                 frontHalf(CupFinColors.OnAccent, capAt, CAP_RIM)
-                frontHalf(colors[last.slot], capAt, CAP)
+                frontHalf(colorOf(last), capAt, CAP)
             }
         }
 
@@ -248,13 +284,33 @@ fun CategoryRing(
             if (sweepDeg >= LABEL_MIN_DEG) {
                 val label = measurer.measure("${(s.share * 100).roundToInt()}%", pctStyle)
                 val at = pt((s.start + s.end) / 2f, LABEL_R)
-                drawText(label, topLeft = Offset(at.x - label.size.width / 2f, at.y - label.size.height / 2f))
+                drawText(label, topLeft = Offset(at.x - label.size.width / 2f, at.y - label.size.height / 2f), alpha = 1f - 0.6f * fade(s))
             }
         }
 
-        drawCentre(measurer.measure(headline(center.value.toDouble(), total).number, totalStyle), 106f, k)
-        drawCentre(measurer.measure(headline(center.value.toDouble(), total).unit, unitStyle), 136f, k)
+        val sum = headline(center.value.toDouble(), centreTarget)
+        if (chosen != null) {
+            val name = measurer.measure(
+                chosen.name, nameStyle, overflow = TextOverflow.Ellipsis, maxLines = 1,
+                constraints = Constraints(maxWidth = (NAME_W * k).roundToInt()),
+            )
+            drawCentre(name, 86f, k)
+        }
+        drawCentre(measurer.measure(sum.number, totalStyle), 106f, k)
+        drawCentre(measurer.measure(sum.unit, unitStyle), 136f, k)
     }
+}
+
+/** The segment under [at] (pixels in a ring [widthPx] wide): by angle, from the ring's hole out to its labels. */
+private fun hitSegment(at: Offset, widthPx: Int, segs: List<Seg>): Seg? {
+    val k = widthPx / BOX
+    val dx = at.x / k - C
+    val dy = at.y / k - C
+    val r = sqrt(dx * dx + dy * dy)
+    if (r < R - CAP_RIM || r > LABEL_R + 14f) return null
+    var a = atan2(dy, dx) * 180f / PI.toFloat()
+    if (a < -90f) a += 360f
+    return segs.lastOrNull { a >= it.start && it.end > it.start } ?: segs.firstOrNull()
 }
 
 private fun Float.rad() = this * PI.toFloat() / 180f

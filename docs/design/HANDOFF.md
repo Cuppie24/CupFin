@@ -204,11 +204,11 @@ Layout order **[USER]**: big total and budget line → category ring → bar cha
 | 6 | Другое | `#008a17` |
 | 7 | Досуг | `#6a4ce2` |
 
-- Legend under the ring: one row per category (dot, name, amount, small arrow), single column — two columns wrapped the amounts **[USER bug report]**.
+- Legend under the ring: one row per category (**the category icon on a grey tile, in its ring colour [USER, 2026-12-08]** — it replaced the colour dot; name, amount, small arrow), single column — two columns wrapped the amounts **[USER bug report]**.
 - **[USER]** Bars for the **current month show the current week and the four previous weeks, never future weeks** — a rolling five weeks ending with this one, even when earlier weeks belong to the previous month (labels "23–29", "30–6"). Their values are whole-week totals, so they do not add up to the month total shown above. Past months keep their own calendar weeks. **[OPEN]** the same "no future buckets" rule for the current week (future days) and current year (future months) was not requested.
 - **[USER]** Ring icons: a segment shows its icon badge **only if the segment is big enough to hold it** (≥ ~21° of arc, see above); smaller segments keep their colour and percentage but no icon, so badges never overlap. A category with 0 in the period draws nothing on the ring: no end cap, no icon, no "0%" label.
 - **[USER]** The legend lists **only categories with spending in the selected period**; a category with 0 is hidden (and returns when the period changes). Legend names and colours come from the category, so renaming or recolouring it in Settings updates the legend.
-- **[USER]** Tapping a **legend row** opens История filtered to that category, keeping the period. **[USER, later decision]** The **ring itself is not interactive** — segments, caps and badges do nothing on tap; only the list rows are tappable. **[REJECTED]** tapping the ring (the earlier rule "the whole coloured segment, its cap, the badge or the legend row").
+- **[USER]** Tapping a **legend row** opens История filtered to that category, keeping the period. **Tapping the ring [USER, 2026-12-08: "при нажатии на категорию в диаграмме выделять её и показывать название"]** — replaces the earlier "the ring itself is not interactive": a tap on a segment, its cap or its percentage selects it; the other segments fade towards the card (a colour blend on the effects spring, so overlapping caps stay solid) and their percentages dim; the centre shows the category's name above its amount, counting from the total. Tapping it again, the hole or outside the ring clears the choice; a new period or direction starts with none. The ring does not open История; the list rows do.
 - Empty period: "За этот период расходов нет" instead of the ring.
 - Animation: ring draws in clockwise; values re-spring on period change and save.
 
@@ -395,7 +395,7 @@ A template is a ready-made operation: **name, type (расход/доход), ca
 
 ## 12c. Clear all data **[USER]** (roadmap item 3)
 - Настройки → new section **"Данные"** at the bottom (above О приложении) → **"Удалить все данные"** in red text.
-- Confirm: "Удалить все данные?" / "Все операции и подписки удалятся, категории и лимиты вернутся к исходным. Отменить нельзя." / Отмена · **Удалить всё** (red).
+- Confirm: "Удалить все данные?" / "Все операции, подписки, шаблоны и лимиты удалятся, категории вернутся к исходным. Отменить нельзя." **[USER, 2026-12-08]** monthly limits are deleted too, not reset to the defaults (they were a bug report: "не удалил месячные лимиты"). / Отмена · **Удалить всё** (red).
 - Effect **[ASSISTANT — confirm]**: all operations and subscriptions are removed; categories, monthly limits and quick tiles go back to the fresh-install defaults; filters reset. The app stays open in Settings. Empty states then show (История: nothing found; Подписки: "Пока нет").
 
 ## 13. Data
