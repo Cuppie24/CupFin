@@ -63,8 +63,10 @@ private val DG = (CAP / R * 180f / PI).toFloat()
 /** The gap left for the white rim where the first segment starts at the top. */
 private val HG = (2.5f / R * 180f / PI).toFloat()
 
-// HANDOFF §8.3: badges and percentages only on segments large enough to hold them.
-private const val ICON_MIN_DEG = 16f
+// HANDOFF §8.3: badges and percentages only on segments large enough to hold them. A badge sits on
+// the segment's own cap; it fits when it clears the previous segment's cap and rim, which reach
+// CAP_RIM past that segment's end: badge + rim + 1.5 dp of air, as an angle (about 21°).
+private val ICON_MIN_DEG = ((BADGE + CAP_RIM + 1.5f) / R * 180f / PI).toFloat()
 private const val LABEL_MIN_DEG = 14f
 
 /** [share] follows the animation; [target] is the final share, which decides whether a badge or label fits. */
@@ -125,7 +127,11 @@ fun CategoryRing(
         val sw = sweep.value.coerceIn(0f, 1f)
         val targetSum = slots.sum().toFloat().takeIf { it > 0f } ?: 1f
         var ang = -90f
-        return v.mapIndexedNotNull { i, x ->
+        // Largest first, clockwise from the top. Sorted by the animated values, so two segments swap
+        // places only when they are the same size and the swap cannot be seen.
+        val order = v.indices.sortedWith(compareByDescending<Int> { v[it] }.thenBy { it })
+        return order.mapNotNull { i ->
+            val x = v[i]
             val st = ang
             val en = ang + x / sum * 360f * sw
             ang = en

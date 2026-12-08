@@ -56,8 +56,9 @@ fun CategoryCard(slots: List<Long>, total: Long, replayKey: String, onOpen: (Int
             CategoryRing(slots, total, replayKey, onOpen)
         }
         Column {
-            Categories.ringSlots.forEachIndexed { i, id ->
-                if (slots[i] > 0) LegendRow(Categories[id].name, slots[i], i) { onOpen(i) }
+            // Largest first, in the ring's order.
+            slots.indices.filter { slots[it] > 0 }.sortedWith(compareByDescending<Int> { slots[it] }.thenBy { it }).forEach { i ->
+                LegendRow(Categories[Categories.ringSlots[i]].name, slots[i], i) { onOpen(i) }
             }
         }
     }
