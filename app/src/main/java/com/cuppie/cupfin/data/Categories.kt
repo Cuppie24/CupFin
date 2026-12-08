@@ -19,8 +19,14 @@ enum class Direction { Out, In }
  * Order is the order of the "Ещё" grid and the Категории page.
  */
 object Categories {
-    /** HANDOFF §4.2: the seven category colours (also the ring's). */
-    val palette: List<Int> = listOf(0xFF257DE0, 0xFFF47230, 0xFF00B894, 0xFFF2A600, 0xFFEE7FAC, 0xFF008A17, 0xFF6A4CE2).map { it.toInt() }
+    /**
+     * HANDOFF §4.2: the category colours (also the ring's), two rows of seven in the editor. The first
+     * seven are the original ones that a fresh install's categories use; the second row came later.
+     */
+    val palette: List<Int> = listOf(
+        0xFF257DE0, 0xFFF47230, 0xFF00B894, 0xFFF2A600, 0xFFEE7FAC, 0xFF008A17, 0xFF6A4CE2,
+        0xFFE53935, 0xFF00A5C8, 0xFF8D6E63, 0xFF7CB342, 0xFFC2185B, 0xFF3949AB, 0xFF9E9D24,
+    ).map { it.toInt() }
 
     /** The catalogue on a fresh install. Ring categories get their ring colour, the rest go round the palette. */
     val defaults: List<Category> = run {

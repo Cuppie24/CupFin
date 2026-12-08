@@ -154,21 +154,23 @@ fun CategoryEditorSheet(editor: CategoryEditor, onSave: (Category) -> Unit, onDe
                 }
             }
             EditorLabel("Цвет")
-            Row(Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Categories.palette.forEachIndexed { i, c ->
-                    val on = c == editor.color
-                    Box(
-                        Modifier
-                            .size(40.dp)
-                            .then(if (on) Modifier.border(3.dp, CupFinColors.Accent, CircleShape).padding(5.dp) else Modifier)
-                            .clip(CircleShape)
-                            .background(Color(c))
-                            .clickable(role = Role.RadioButton) { editor.color = c }
-                            .semantics {
-                                contentDescription = "Цвет ${i + 1}"
-                                selected = on
-                            },
-                    )
+            Categories.palette.withIndex().chunked(7).forEach { row ->
+                Row(Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    row.forEach { (i, c) ->
+                        val on = c == editor.color
+                        Box(
+                            Modifier
+                                .size(40.dp)
+                                .then(if (on) Modifier.border(3.dp, CupFinColors.Accent, CircleShape).padding(5.dp) else Modifier)
+                                .clip(CircleShape)
+                                .background(Color(c))
+                                .clickable(role = Role.RadioButton) { editor.color = c }
+                                .semantics {
+                                    contentDescription = "Цвет ${i + 1}"
+                                    selected = on
+                                },
+                        )
+                    }
                 }
             }
             PillButton(
