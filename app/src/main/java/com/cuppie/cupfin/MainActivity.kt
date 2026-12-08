@@ -1,5 +1,6 @@
 package com.cuppie.cupfin
 
+import androidx.compose.runtime.getValue
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
@@ -10,7 +11,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.ui.shell.AppShell

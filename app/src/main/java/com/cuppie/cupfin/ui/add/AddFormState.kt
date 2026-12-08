@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.add
 
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -8,7 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Category
@@ -186,9 +186,6 @@ class AddFormState(private val today: LocalDate, private val saveQuick: (Directi
             else -> close()
         }
     }
-
-    /** Some layer above the form itself is open. */
-    val layered: Boolean get() = dateOpen || sheetOpen || noteOpen || editTiles || confirmDelete
 
     fun setDirection(d: Direction) {
         dir = d

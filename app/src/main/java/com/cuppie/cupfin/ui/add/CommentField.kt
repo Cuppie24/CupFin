@@ -1,9 +1,8 @@
 package com.cuppie.cupfin.ui.add
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -21,20 +20,16 @@ import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -45,13 +40,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.data.COMMENT_MAX
+import com.cuppie.cupfin.ui.components.CircleButton
+import com.cuppie.cupfin.ui.layer.BackGesture
+import com.cuppie.cupfin.ui.layer.Scrim
+import com.cuppie.cupfin.ui.layer.consumeTaps
+import com.cuppie.cupfin.ui.layer.rememberReveal
+import com.cuppie.cupfin.ui.layer.shown
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 
 private const val NOTE_ICON = "M4 5h16v11H9l-5 4z"
 private const val CHECK_ICON = "M5 12l5 5 9-10"
@@ -86,48 +85,34 @@ fun CommentRow(form: AddFormState, modifier: Modifier = Modifier) {
 /**
  * The comment's floating field: a white pill over the form darkened to 70 %, with a round black ✓.
  * It grows from 92 % on the fast spatial spring and fades in on effects; the keyboard opens with it.
+ * Back (after the keyboard) shrinks it with the edge swipe and closes it.
  */
 @Composable
 fun NoteOverlay(form: AddFormState, top: Dp) {
-    val pop = remember { Animatable(0f) }
-    val fade = remember { Animatable(0f) }
-    val fast = Springs.spatialFast<Float>()
-    val effects = Springs.effects<Float>()
+    val reveal = rememberReveal(form.noteOpen, Springs.spatialFast())
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
-    LaunchedEffect(form.noteOpen) {
-        val target = if (form.noteOpen) 1f else 0f
-        if (!form.noteOpen) focusManager.clearFocus()
-        coroutineScope {
-            launch { pop.animateTo(target, fast) }
-            fade.animateTo(target, effects)
-        }
-    }
-    val active by remember { derivedStateOf { fade.value > 0.01f } }
-    if (!form.noteOpen && !active) return
+    LaunchedEffect(form.noteOpen) { if (!form.noteOpen) focusManager.clearFocus() }
+    BackGesture(form.noteOpen, reveal.back, form::closeNote)
+    if (!reveal.shown(form.noteOpen)) return
     LaunchedEffect(form.noteOpen) { if (form.noteOpen) focus.requestFocus() }
 
     Box(Modifier.fillMaxSize()) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .drawBehind { drawRect(CupFinColors.Accent, alpha = 0.7f * fade.value.coerceIn(0f, 1f)) }
-                .then(if (form.noteOpen) Modifier.pointerInput(Unit) { detectTapGestures { form.closeNote() } } else Modifier),
-        )
+        Scrim({ 0.7f * reveal.fade.value.coerceIn(0f, 1f) }, if (form.noteOpen) form::closeNote else null)
         Row(
             Modifier
                 .padding(start = 16.dp, end = 16.dp, top = top)
                 .fillMaxWidth()
                 .height(60.dp)
                 .graphicsLayer {
-                    alpha = fade.value.coerceIn(0f, 1f)
-                    val s = 0.92f + 0.08f * pop.value
+                    alpha = reveal.fade.value.coerceIn(0f, 1f)
+                    val s = (0.92f + 0.08f * reveal.move.value) * (1f - 0.05f * reveal.back.value.coerceIn(0f, 1f))
                     scaleX = s
                     scaleY = s
                 }
                 .shadow(16.dp, RoundedCornerShape(30.dp), ambientColor = CupFinColors.Accent, spotColor = CupFinColors.Accent)
                 .background(Color.White, RoundedCornerShape(30.dp))
-                .pointerInput(Unit) { detectTapGestures { } }
+                .consumeTaps()
                 .padding(start = 20.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -148,15 +133,10 @@ fun NoteOverlay(form: AddFormState, top: Dp) {
                     }
                 },
             )
-            Box(
-                Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(CupFinColors.Accent)
-                    .clickable(role = Role.Button, onClick = form::closeNote)
-                    .semantics { contentDescription = "Готово" },
-                contentAlignment = Alignment.Center,
-            ) { PathIcon(CHECK_ICON, size = 20.dp, strokeWidth = 2.8f, tint = Color.White) }
+            CircleButton(
+                CHECK_ICON, "Готово", form::closeNote,
+                container = CupFinColors.Accent, tint = Color.White, iconSize = 20.dp, strokeWidth = 2.8f,
+            )
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.cuppie.cupfin.ui.shell
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,7 +27,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.fillMaxWidth
 import com.cuppie.cupfin.ui.layer.DropdownOverlay
 import com.cuppie.cupfin.ui.layer.SheetMotion
@@ -46,7 +47,6 @@ import com.cuppie.cupfin.ui.add.DeleteConfirm
 import com.cuppie.cupfin.ui.add.FormMotion
 import com.cuppie.cupfin.ui.add.rememberFormMotion
 import com.cuppie.cupfin.ui.theme.PathIcons
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -59,7 +59,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuppie.cupfin.domain.periodLabel

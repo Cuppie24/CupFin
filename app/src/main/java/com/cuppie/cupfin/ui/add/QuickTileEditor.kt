@@ -1,5 +1,7 @@
 package com.cuppie.cupfin.ui.add
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector2D
 import androidx.compose.animation.core.VectorConverter
@@ -20,17 +22,14 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,6 +71,10 @@ import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Category
 import com.cuppie.cupfin.data.QuickTiles
 import com.cuppie.cupfin.ui.components.tint
+import com.cuppie.cupfin.ui.components.PillButton
+import com.cuppie.cupfin.ui.layer.BackGesture
+import com.cuppie.cupfin.ui.layer.Scrim
+import com.cuppie.cupfin.ui.layer.backShrink
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
@@ -93,6 +96,9 @@ private const val DOTS_ICON = "M6 12h.01M12 12h.01M18 12h.01"
 class TileEditMotion {
     val open = Animatable(0f)
     val fade = Animatable(0f)
+
+    /** Predictive-back progress (0…1). */
+    val back = Animatable(0f)
     val visible: Boolean get() = abs(open.value) > 0.004f || fade.value > 0.004f
     var root: LayoutCoordinates? = null
     var grid: LayoutCoordinates? = null
@@ -160,6 +166,7 @@ fun QuickTileEditor(form: AddFormState, motion: TileEditMotion, top: Dp, modifie
 
     LaunchedEffect(form.editTiles) {
         if (form.editTiles) {
+            motion.back.snapTo(0f)
             val root = motion.root ?: return@LaunchedEffect
             val grid = motion.grid ?: return@LaunchedEffect
             if (!root.isAttached || !grid.isAttached) return@LaunchedEffect
@@ -185,11 +192,13 @@ fun QuickTileEditor(form: AddFormState, motion: TileEditMotion, top: Dp, modifie
             coroutineScope {
                 g.layout(false, form.quick, all).forEach { (k, o) -> launch { anim(k).animateTo(o, glide) } }
                 launch { motion.open.animateTo(0f, spatial) }
+                launch { motion.back.animateTo(0f, spatial) }
                 motion.fade.animateTo(0f, effects)
             }
         }
     }
 
+    BackGesture(form.editTiles, motion.back, form::closeTileEditor)
     val shown by remember { derivedStateOf { form.editTiles || motion.visible } }
     val g = geo
     if (!shown || g == null) return
@@ -201,14 +210,15 @@ fun QuickTileEditor(form: AddFormState, motion: TileEditMotion, top: Dp, modifie
     val measurer = rememberTextMeasurer()
 
     Box(modifier.fillMaxSize()) {
-        // Scrim and the dashed outlines of free places in the pinned group (and of the one being dragged).
+        Scrim({ 0.7f * fade() }, if (form.editTiles) form::closeTileEditor else null)
+        // The tiles, Готово and the dashed outlines of free places in the pinned group (and of the one
+        // being dragged); the back gesture shrinks them over the scrim.
         Box(
             Modifier
                 .fillMaxSize()
-                .then(if (form.editTiles) Modifier.pointerInput(Unit) { detectTapGestures { form.closeTileEditor() } } else Modifier)
+                .graphicsLayer { backShrink(motion.back.value) }
                 .drawBehind {
                     val f = fade()
-                    drawRect(CupFinColors.Accent, alpha = 0.7f * f)
                     if (f <= 0f) return@drawBehind
                     val firstSlots = if (q.lastOn) 1 else 0
                     val cur = preview ?: q.pins
@@ -228,8 +238,7 @@ fun QuickTileEditor(form: AddFormState, motion: TileEditMotion, top: Dp, modifie
                         )
                     }
                 },
-        )
-
+        ) {
         MoreGhost(form.moreCount, tileW, fade, { anim(MORE).value })
 
         (listOf(LAST) + all).forEach { k ->
@@ -308,19 +317,18 @@ fun QuickTileEditor(form: AddFormState, motion: TileEditMotion, top: Dp, modifie
             }
         }
 
-        Box(
+        PillButton(
+            "Готово", form::closeTileEditor,
             Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
                 .padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
                 .fillMaxWidth()
-                .height(56.dp)
-                .graphicsLayer { alpha = fade() }
-                .clip(RoundedCornerShape(28.dp))
-                .background(Color.White)
-                .then(if (form.editTiles) Modifier.clickable(role = Role.Button, onClick = form::closeTileEditor) else Modifier),
-            contentAlignment = Alignment.Center,
-        ) { Text("Готово", style = cupText(16, 800)) }
+                .graphicsLayer { alpha = fade() },
+            height = 56.dp, container = Color.White, contentColor = CupFinColors.Accent,
+            style = cupText(16, 800), enabled = form.editTiles,
+        )
+        }
     }
 }
 

@@ -1,8 +1,8 @@
 package com.cuppie.cupfin.data
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 
 /**
  * A spending or income category. [icon] is SVG path data on a 24×24 grid, drawn as a 2.2 px stroke;

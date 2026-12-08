@@ -1,9 +1,9 @@
 package com.cuppie.cupfin.ui.add
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,37 +16,33 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.domain.Ru
-import com.cuppie.cupfin.domain.monthLabel
 import com.cuppie.cupfin.ui.home.DayCell
 import com.cuppie.cupfin.ui.home.MonthGrid
 import com.cuppie.cupfin.ui.components.MonthPager
+import com.cuppie.cupfin.ui.layer.BackGesture
+import com.cuppie.cupfin.ui.layer.Scrim
+import com.cuppie.cupfin.ui.layer.backShrink
+import com.cuppie.cupfin.ui.layer.rememberReveal
+import com.cuppie.cupfin.ui.layer.shown
+import androidx.compose.ui.graphics.TransformOrigin
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
-import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -75,33 +71,20 @@ fun subDayLabel(day: Int, today: LocalDate): String = when (day) {
  */
 @Composable
 fun DateField(form: AddFormState, today: LocalDate, label: String, top: Dp, modifier: Modifier = Modifier) {
-    val grow = remember { Animatable(0f) }
-    val fade = remember { Animatable(0f) }
-    val spatial = Springs.spatial<Float>()
-    val effects = Springs.effects<Float>()
+    val reveal = rememberReveal(form.dateOpen)
+    val grow = reveal.move
+    val fade = reveal.fade
     var monthsBack by remember { mutableIntStateOf(0) }
-
     LaunchedEffect(form.dateOpen) {
         if (form.dateOpen) {
             monthsBack = ChronoUnit.MONTHS.between(YearMonth.from(form.date), YearMonth.from(today)).toInt().coerceIn(0, FORM_MONTHS_BACK)
         }
-        val target = if (form.dateOpen) 1f else 0f
-        coroutineScope {
-            launch { grow.animateTo(target, spatial) }
-            fade.animateTo(target, effects)
-        }
     }
-    val active by remember { derivedStateOf { grow.value > 0.001f || fade.value > 0.001f } }
+    BackGesture(form.dateOpen, reveal.back, form::closeDate)
+    val active = reveal.shown(form.dateOpen)
 
     Box(modifier.fillMaxSize()) {
-        if (form.dateOpen || active) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .drawBehind { drawRect(CupFinColors.Accent, alpha = 0.4f * fade.value.coerceIn(0f, 1f)) }
-                    .then(if (form.dateOpen) Modifier.pointerInput(Unit) { detectTapGestures { form.closeDate() } } else Modifier),
-            )
-        }
+        if (active) Scrim({ 0.4f * fade.value.coerceIn(0f, 1f) }, if (form.dateOpen) form::closeDate else null)
         Layout(
             contents = listOf(
                 {
@@ -121,7 +104,7 @@ fun DateField(form: AddFormState, today: LocalDate, label: String, top: Dp, modi
                 },
                 {
                     Box(Modifier.graphicsLayer { alpha = fade.value.coerceIn(0f, 1f) }) {
-                        if (form.dateOpen || active) {
+                        if (active) {
                             if (form.mode == FormMode.Subscription) DayOfMonthGrid(form)
                             else FormCalendar(form, today, monthsBack, onMonth = { monthsBack = it })
                         }
@@ -136,6 +119,7 @@ fun DateField(form: AddFormState, today: LocalDate, label: String, top: Dp, modi
                     shape = RoundedCornerShape((22f + 6f * p.coerceIn(0f, 1f)).dp)
                     clip = true
                     shadowElevation = 16.dp.toPx() * fade.value.coerceIn(0f, 1f)
+                    backShrink(reveal.back.value, origin = TransformOrigin(1f, 0f))
                 }
                 .background(CupFinColors.Tonal),
         ) { (pillM, calM), c ->

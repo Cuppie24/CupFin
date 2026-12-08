@@ -1,11 +1,10 @@
 package com.cuppie.cupfin.ui.layer
 
-import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.getValue
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import com.cuppie.cupfin.ui.theme.Springs
@@ -36,10 +35,4 @@ fun BackGesture(enabled: Boolean, progress: Animatable<Float, AnimationVector1D>
             throw e
         }
     }
-}
-
-/** Back on release only, registered while [enabled] so the layer opened last takes it first. */
-@Composable
-fun LayerBackHandler(enabled: Boolean, onBack: () -> Unit) {
-    if (enabled) BackHandler(true, onBack)
 }

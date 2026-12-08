@@ -1,6 +1,6 @@
 package com.cuppie.cupfin.ui.add
 
-import com.cuppie.cupfin.ui.layer.LayerBackHandler
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,7 +37,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -140,10 +139,9 @@ fun AddFormHost(form: AddFormState, motion: FormMotion, today: LocalDate, onSave
     val spatial = Springs.spatial<Float>()
     LaunchedEffect(form.open) { if (form.open) back.snapTo(0f) else back.animateTo(0f, spatial) }
     if (!form.open && !active) return
-    val layered = form.dateOpen || form.sheetOpen || form.noteOpen || form.editTiles
-    BackGesture(enabled = form.open && !layered, progress = back, onBack = form::back)
-    // The calendar or the category sheet closes on release, without a gesture preview.
-    LayerBackHandler(enabled = form.open && layered, onBack = form::back)
+    // Each layer inside the form (calendar, category sheet, comment, tile editor, delete dialog)
+    // registers its own back while open, after this one, so it takes back first.
+    BackGesture(enabled = form.open, progress = back, onBack = form::back)
     val navBottom = WindowInsets.navigationBars.getBottom(LocalDensity.current).toFloat()
 
     Box(modifier.fillMaxSize()) {
@@ -257,7 +255,7 @@ private fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Unit
         }
         // Above the date pill, which is composed last so its calendar can darken the whole form; the two
         // are never open together.
-        CategorySheet(form, sheet, Modifier.zIndex(1f).padding(top = top + 40.dp))
+        CategorySheet(form, sheet, top = top + 40.dp, modifier = Modifier.zIndex(1f))
         SaveButton(
             onSave, sheet, enabled = !form.sheetOpen,
             modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 16.dp, bottom = 24.dp),

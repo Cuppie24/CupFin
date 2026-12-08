@@ -1,9 +1,10 @@
 package com.cuppie.cupfin.ui.layer
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
@@ -18,16 +19,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.TransformOrigin
@@ -35,7 +33,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -125,14 +122,19 @@ fun Modifier.sheetDrag(motion: SheetMotion, enabled: Boolean, onDismiss: () -> U
  * The bottom sheet ("mini app", HANDOFF §5.2, §10, §12a): slides up over a 40 % scrim on the default
  * spatial spring; a tap outside closes it without reaching what is underneath; a swipe down anywhere
  * on it closes it; the back gesture shrinks it a little and closes it on release.
+ *
+ * [modifier] goes on the full-screen container (zIndex and the like), [sheetModifier] on the sheet.
+ * [keepComposed] keeps a heavy sheet composed off screen while closed, so opening it composes nothing.
  */
 @Composable
 fun BottomSheet(
     open: Boolean,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    sheetModifier: Modifier = Modifier,
     motion: SheetMotion = remember { SheetMotion() },
     scrimAlpha: Float = 0.4f,
+    keepComposed: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val density = LocalDensity.current
@@ -154,31 +156,22 @@ fun BottomSheet(
     BackGesture(open, back, onDismiss)
 
     val visible by remember { derivedStateOf { motion.progress > 0.001f } }
-    if (!open && !visible) return
+    if (!open && !visible && !keepComposed) return
 
-    Box(Modifier.fillMaxSize()) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .drawBehind { drawRect(CupFinColors.Accent, alpha = scrimAlpha * motion.progress) }
-                .then(if (open) Modifier.pointerInput(Unit) { detectTapGestures { onDismiss() } } else Modifier),
-        )
+    Box(modifier.fillMaxSize()) {
+        Scrim({ scrimAlpha * motion.progress }, if (open) onDismiss else null)
         Column(
-            modifier
+            sheetModifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .onSizeChanged { heightPx = it.height }
                 .graphicsLayer {
                     translationY = motion.offset.value
-                    val b = back.value.coerceIn(0f, 1f)
-                    scaleX = 1f - 0.05f * b
-                    scaleY = 1f - 0.05f * b
-                    transformOrigin = TransformOrigin(0.5f, 1f)
+                    backShrink(back.value, origin = TransformOrigin(0.5f, 1f))
                 }
                 .shadow(24.dp, SheetShape, ambientColor = CupFinColors.Accent, spotColor = CupFinColors.Accent)
                 .background(CupFinColors.Card, SheetShape)
-                // Swallow taps on the sheet itself so they never reach the scrim.
-                .pointerInput(Unit) { detectTapGestures { } }
+                .consumeTaps()
                 .sheetDrag(motion, open, onDismiss),
         ) {
             SheetHandle()
