@@ -25,6 +25,7 @@ import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import com.cuppie.cupfin.notify.SubscriptionCharges
+import com.cuppie.cupfin.notify.Notices
 import android.view.View
 import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
@@ -70,6 +71,11 @@ class MainActivity : ComponentActivity() {
 
     /** A tap on a subscription notification (HANDOFF §11.2). */
     private fun openFrom(intent: Intent?) {
+        if (intent?.getBooleanExtra(Notices.EXTRA_ADD, false) == true) {
+            intent.removeExtra(Notices.EXTRA_ADD)
+            vm.form.showTransaction()
+            return
+        }
         val id = intent?.getLongExtra(SubscriptionCharges.EXTRA_TRANSACTION, 0L) ?: 0L
         if (id == 0L) return
         intent?.removeExtra(SubscriptionCharges.EXTRA_TRANSACTION)
@@ -124,8 +130,7 @@ class MainActivity : ComponentActivity() {
 }
 
 /**
- * Android 13+: the notification permission is asked for once, when there is an active subscription to
- * notify about and the app is not locked (so it never lands on top of the biometric prompt).
+ * Android 13+: the notification permission is asked for once, when one of the notification switches is on and the app is not locked (so it never lands on top of the biometric prompt).
  */
 @RequiresApi(33)
 @Composable
@@ -133,7 +138,8 @@ private fun AskNotifications(vm: AppViewModel) {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     val subs by vm.store.subscriptions.collectAsStateWithLifecycle()
-    val want = !vm.lock.locked && vm.settings.subscriptionCharges && subs.any { it.active }
+    val s = vm.settings
+    val want = !vm.lock.locked && (s.remindEvening || s.warnLimit || s.subscriptionCharges && subs.any { it.active })
     LaunchedEffect(want) {
         if (!want || vm.settings.notificationsAsked) return@LaunchedEffect
         if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return@LaunchedEffect

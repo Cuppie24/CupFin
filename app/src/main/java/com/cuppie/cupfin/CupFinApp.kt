@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import com.cuppie.cupfin.notify.SubscriptionCharges
+import com.cuppie.cupfin.notify.EveningReminder
 import java.time.LocalDate
 
 /** Owns the database and the store for the whole process, so writes finish even if a screen goes away. */
@@ -32,6 +33,7 @@ class CupFinApp : Application() {
         // HANDOFF §11.2: record subscription charges that came due, and keep the daily check set.
         scope.launch {
             SubscriptionCharges.schedule(this@CupFinApp)
+            EveningReminder.schedule(this@CupFinApp)
             SubscriptionCharges.run(this@CupFinApp)
         }
     }

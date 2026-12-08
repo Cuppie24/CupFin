@@ -99,16 +99,24 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
         item { Section("Уведомления") }
         item {
             val s = vm.settings
+            // Android 13+: turning a switch on is the moment to ask for the permission it needs.
+            fun askIfOn(on: Boolean) {
+                if (on && Build.VERSION.SDK_INT >= 33 &&
+                    context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                ) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
             Card {
-                SwitchRow("Напоминание вечером", "Если за день нет ни одной записи", s.remindEvening) { s.changeRemindEvening(!s.remindEvening) }
-                SwitchRow("Превышение лимита", "Когда категория выходит за лимит", s.warnLimit) { s.changeWarnLimit(!s.warnLimit) }
+                SwitchRow("Напоминание вечером", "Если за день нет ни одной записи", s.remindEvening) {
+                    s.changeRemindEvening(!s.remindEvening)
+                    askIfOn(s.remindEvening)
+                }
+                SwitchRow("Превышение лимита", "Когда категория выходит за лимит", s.warnLimit) {
+                    s.changeWarnLimit(!s.warnLimit)
+                    askIfOn(s.warnLimit)
+                }
                 SwitchRow("Подписки в расходах", "Когда наступает день оплаты подписки", s.subscriptionCharges) {
-                    val on = !s.subscriptionCharges
-                    s.changeSubscriptionCharges(on)
-                    // Android 13+: turning it on is the moment to ask for the permission it needs.
-                    if (on && Build.VERSION.SDK_INT >= 33 &&
-                        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-                    ) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    s.changeSubscriptionCharges(!s.subscriptionCharges)
+                    askIfOn(s.subscriptionCharges)
                 }
             }
         }

@@ -36,6 +36,7 @@ import com.cuppie.cupfin.ui.add.AddFormState
 import com.cuppie.cupfin.ui.add.FormMode
 import com.cuppie.cupfin.data.Subscription
 import com.cuppie.cupfin.data.Template
+import com.cuppie.cupfin.notify.LimitWarnings
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -330,7 +331,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 date = f.date, categoryId = f.category, amount = sum, direction = f.dir, comment = note, accountId = account,
                 lostId = if (moved) null else edited.lostId, lostName = if (moved) null else edited.lostName,
             )
+            val before = store.transactionsNow
             store.update(t)
+            LimitWarnings.check(getApplication(), before, before.map { if (it.id == t.id) t else it })
             if (detailsId == t.id) detailsShown = t
             f.reset()
             return
@@ -352,7 +355,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         val now = LocalTime.now().withSecond(0).withNano(0)
         val t = Transaction(0, f.date, now, f.category, sum, f.dir, note, accountId = account)
+        val before = store.transactionsNow
         viewModelScope.launch { justSaved = store.add(t) }
+        LimitWarnings.check(getApplication(), before, before + t)
         f.reset()
     }
 

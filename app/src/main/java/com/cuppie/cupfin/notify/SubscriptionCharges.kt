@@ -20,6 +20,7 @@ import com.cuppie.cupfin.domain.chargeName
 import com.cuppie.cupfin.domain.currencySign
 import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.domain.shortDate
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -51,7 +52,9 @@ object SubscriptionCharges {
     /** Records what is due and posts one notification about it (if the switch and permission allow). */
     suspend fun run(app: CupFinApp) {
         val today = LocalDate.now()
+        val before = app.store.transactions.first()
         val charged = app.store.chargeSubscriptions(today)
+        if (charged.isNotEmpty()) LimitWarnings.check(app, before, before + charged)
         if (charged.isNotEmpty() && app.settings.subscriptionCharges) notify(app, charged, app.store.accounts.value, today)
     }
 
@@ -98,7 +101,10 @@ object SubscriptionCharges {
 class ChargeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as CupFinApp
-        if (intent.action != null) SubscriptionCharges.schedule(context)
+        if (intent.action != null) {
+            SubscriptionCharges.schedule(context)
+            EveningReminder.schedule(context)
+        }
         val pending = goAsync()
         app.scope.launch {
             try {
