@@ -59,7 +59,13 @@ Gradle needs a JDK: on Windows use Android Studio's, e.g.
 transaction); История with filters; add form; Подписки with add/edit/delete; Настройки and Месячные лимиты;
 Room persistence; baseline and startup profiles (emulator: cold start 628 → 539 ms); tab pages kept alive
 (`ui/shell/TabPages.kt`); back through layers and a loop-free tab history, with predictive back everywhere
-(`ui/common/BackGesture.kt`).
+(`ui/common/BackGesture.kt`); swipe between tabs; category colours and an editable catalogue (Категории,
+Room v2); filter bottom sheet with chips; transaction details sheet with edit, delete and comment;
+quick-category edit mode (`ui/add/QuickTileEditor.kt`); swipe-anywhere sheets (`ui/common/BottomSheet.kt`);
+full-width settings pages with swipe back and the gear morph; calendar pager; dollar app icon.
+
+The overdraw and off-screen-layer fixes (phone trace): over-budget frames 19 % → 11 %, layer flushes
+685 ms → 45 ms over the same journey.
 
 **Measured on the user's phone** (Redmi Note 12, Snapdragon 685, 120 Hz, HyperOS / Android 15), benchmark
 build: cold start ≈ 530 ms (debug: 2.7 s); about 3 % janky frames in everyday use, mostly "slow issue draw
@@ -67,5 +73,5 @@ commands". The phone is reached over wireless debugging; it blocks `adb shell in
 "USB debugging (Security settings)" is turned on.
 
 **Not done:** finding the remaining hitches; regenerating the baseline profile for the new shell code;
-persisting the two notification switches; reduced motion (system animation scale); app icon; plus the
-`[OPEN]` items in HANDOFF §14.
+persisting the two notification switches; reduced motion (system animation scale); checking the new
+gestures (tile drag, tab swipe) on the phone; plus the `[OPEN]` items in HANDOFF §14.
