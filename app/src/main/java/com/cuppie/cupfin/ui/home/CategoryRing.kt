@@ -121,15 +121,17 @@ fun CategoryRing(
     val unitStyle = cupText(12, 700).copy(color = CupFinColors.TextSecondary)
     val icons = Categories.ringSlots.map { rememberVectorPainter(PathIcons.vector(Categories[it].icon, 2.5f)) }
 
+    // Largest first, clockwise from the top, like the legend. Sorted by the final values, so the
+    // order holds for the whole animation: sorting by the animated values swapped two arcs (and their
+    // colours) the moment one grew past the other.
+    val order = remember(slots) { slots.indices.sortedWith(compareByDescending<Int> { slots[it] }.thenBy { it }) }
+
     fun segments(): List<Seg> {
         val v = values.map { it.value.coerceAtLeast(0f) }
         val sum = v.sum().takeIf { it > 0f } ?: 1f
         val sw = sweep.value.coerceIn(0f, 1f)
         val targetSum = slots.sum().toFloat().takeIf { it > 0f } ?: 1f
         var ang = -90f
-        // Largest first, clockwise from the top. Sorted by the animated values, so two segments swap
-        // places only when they are the same size and the swap cannot be seen.
-        val order = v.indices.sortedWith(compareByDescending<Int> { v[it] }.thenBy { it })
         return order.mapNotNull { i ->
             val x = v[i]
             val st = ang

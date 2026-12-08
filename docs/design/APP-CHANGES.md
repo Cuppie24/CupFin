@@ -22,8 +22,9 @@ a call made while building. Internal work (refactors, crash fixes, performance) 
 - Replaces "seven fixed segments, in this order". The ring starts at the top and runs clockwise from the
   **largest category to the smallest**; the legend below lists them in the same order. Ties keep the
   catalogue order. Colours stay with their category.
-- The order follows the animated values, so when the period changes, two segments swap places at the
-  moment they are equal in size: nothing jumps.
+- The order is the final one from the first frame of an animation and holds while the segments
+  spring to their new sizes. (Following the animated values swapped two segments' colours mid-animation
+  whenever one grew past the other; the user saw it as colours changing on the ring.)
 
 ## 3. Ring icon badges need more room **[USER bug report]** (§8.3)
 
