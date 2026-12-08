@@ -27,8 +27,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.domain.Ru
-import com.cuppie.cupfin.ui.home.DayCell
-import com.cuppie.cupfin.ui.home.MonthGrid
+import com.cuppie.cupfin.ui.components.DayCell
+import com.cuppie.cupfin.ui.components.MonthGrid
 import com.cuppie.cupfin.ui.components.MonthPager
 import com.cuppie.cupfin.ui.layer.BackGesture
 import com.cuppie.cupfin.ui.layer.Scrim

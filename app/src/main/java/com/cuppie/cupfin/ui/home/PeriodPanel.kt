@@ -4,13 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -24,12 +22,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.domain.Period
@@ -38,6 +33,8 @@ import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.domain.periodLabel
 import com.cuppie.cupfin.domain.periodShortcuts
 import com.cuppie.cupfin.ui.components.PillButton
+import com.cuppie.cupfin.ui.components.DayCell
+import com.cuppie.cupfin.ui.components.MonthGrid
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
@@ -165,71 +162,4 @@ private fun RangeCalendar(current: Period, today: LocalDate, onPick: (Period) ->
             height = 44.dp, container = CupFinColors.Tonal, contentColor = CupFinColors.Accent,
         )
     }
-}
-
-/** Monday-first month grid; [cell] gets the date and its column (0 = Monday). */
-@Composable
-fun MonthGrid(month: YearMonth, cell: @Composable (LocalDate, Int) -> Unit) {
-    val lead = month.atDay(1).dayOfWeek.value - 1
-    val days = month.lengthOfMonth()
-    val weeks = (lead + days + 6) / 7
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        for (w in 0 until weeks) {
-            Row(Modifier.fillMaxWidth()) {
-                for (c in 0 until 7) {
-                    val n = w * 7 + c - lead + 1
-                    Box(Modifier.weight(1f).height(44.dp)) {
-                        if (n in 1..days) cell(month.atDay(n), c)
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** Selected = black; today = black outline; future days dimmed and disabled. */
-@Composable
-fun DayCell(
-    day: Int,
-    label: String,
-    selected: Boolean,
-    today: Boolean,
-    enabled: Boolean,
-    weekend: Boolean = false,
-    shape: RoundedCornerShape = RoundedCornerShape(14.dp),
-    onClick: () -> Unit,
-) {
-    val s = if (selected) shape else RoundedCornerShape(22.dp)
-    Box(
-        Modifier
-            .fillMaxSize()
-            .alpha(if (enabled) 1f else 0.3f)
-            .clip(s)
-            .background(if (selected) CupFinColors.Accent else Color.Transparent)
-            .then(if (today && !selected) Modifier.border(2.dp, CupFinColors.Accent, s) else Modifier)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(day.toString(), style = cupText(16, 700, tabular = true), color = when {
-            selected -> Color.White
-            weekend -> CupFinColors.Weekend
-            else -> CupFinColors.Accent
-        })
-    }
-}
-
-/** 72×48 month-navigation pill on the page colour; dimmed when there is nowhere to go. */
-@Composable
-fun NavButton(path: String, label: String, enabled: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .size(72.dp, 48.dp)
-            .alpha(if (enabled) 1f else 0.3f)
-            .clip(RoundedCornerShape(24.dp))
-            .background(CupFinColors.Page)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
-    ) { PathIcon(path, size = 24.dp, strokeWidth = 2.6f) }
 }
