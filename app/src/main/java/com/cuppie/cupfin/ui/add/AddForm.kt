@@ -75,6 +75,7 @@ import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.data.QuickTiles as QuickTilesModel
 import com.cuppie.cupfin.ui.common.tint
+import com.cuppie.cupfin.ui.common.SheetMotion
 import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.ui.common.BackGesture
 import com.cuppie.cupfin.ui.common.CategoryToggleTile

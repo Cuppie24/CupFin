@@ -1,0 +1,195 @@
+package com.cuppie.cupfin.ui.common
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.dp
+import com.cuppie.cupfin.ui.theme.CupFinColors
+import com.cuppie.cupfin.ui.theme.Springs
+import kotlinx.coroutines.launch
+
+/** Position of a bottom sheet: 0 = fully open, [closed] = off screen below. */
+@Stable
+class SheetMotion {
+    val offset = Animatable(100_000f)
+    var closed by mutableFloatStateOf(100_000f)
+
+    /** Finger speed handed from a drag release to the spring that follows it. */
+    var flingVelocity = 0f
+
+    /** 0 = closed, 1 = open. */
+    val progress: Float get() = if (closed <= 0f) 0f else (1f - offset.value / closed).coerceIn(0f, 1f)
+}
+
+val SheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+
+/**
+ * HANDOFF §5.2, swipe-to-dismiss: the sheet follows a downward drag that starts anywhere on it. A touch
+ * that moves less than the touch slop stays a tap for the control under it; past it the sheet takes
+ * the gesture and that control does not fire. A scrolled list inside scrolls back to its top first
+ * and only then moves the sheet (nested scroll). Release past 120 dp or faster than 900 dp/s closes,
+ * otherwise the sheet springs back with the finger's speed. Pulling up meets 5× resistance.
+ */
+@Composable
+fun Modifier.sheetDrag(motion: SheetMotion, enabled: Boolean, onDismiss: () -> Unit): Modifier {
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    val spatial = Springs.spatial<Float>()
+    val dismiss by rememberUpdatedState(onDismiss)
+    val on by rememberUpdatedState(enabled)
+
+    fun moveBy(delta: Float): Float {
+        val cur = motion.offset.value
+        val minY = -with(density) { 12.dp.toPx() }
+        val next = (cur + if (cur + delta < 0f) delta * 0.2f else delta).coerceAtLeast(minY)
+        scope.launch { motion.offset.snapTo(next) }
+        return next - cur
+    }
+
+    suspend fun settle(velocity: Float) {
+        val dpPerSec = velocity / density.density
+        val travelled = motion.offset.value / density.density
+        if (travelled > 120f || dpPerSec > 900f) {
+            motion.flingVelocity = velocity
+            dismiss()
+        } else {
+            motion.offset.animateTo(0f, spatial, initialVelocity = velocity)
+        }
+    }
+
+    val nested = remember {
+        object : NestedScrollConnection {
+            // Finger up while the sheet is pulled down: bring the sheet back before the list scrolls.
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (!on || source != NestedScrollSource.UserInput) return Offset.Zero
+                return if (available.y < 0f && motion.offset.value > 0f) Offset(0f, moveBy(available.y.coerceAtLeast(-motion.offset.value))) else Offset.Zero
+            }
+
+            // Finger down with the list already at its top: the rest moves the sheet.
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (!on || source != NestedScrollSource.UserInput || available.y <= 0f) return Offset.Zero
+                return Offset(0f, moveBy(available.y))
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (!on || motion.offset.value <= 0.5f) return Velocity.Zero
+                settle(available.y)
+                return available
+            }
+        }
+    }
+    val drag = rememberDraggableState { moveBy(it) }
+    return this
+        .nestedScroll(nested)
+        .draggable(drag, Orientation.Vertical, enabled = enabled, onDragStopped = { settle(it) })
+}
+
+/**
+ * The bottom sheet ("mini app", HANDOFF §5.2, §10, §12a): slides up over a 40 % scrim on the default
+ * spatial spring; a tap outside closes it without reaching what is underneath; a swipe down anywhere
+ * on it closes it; the back gesture shrinks it a little and closes it on release.
+ */
+@Composable
+fun BottomSheet(
+    open: Boolean,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    motion: SheetMotion = remember { SheetMotion() },
+    scrimAlpha: Float = 0.4f,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val density = LocalDensity.current
+    val spatial = Springs.spatial<Float>()
+    var heightPx by remember { mutableIntStateOf(0) }
+    val back = remember { Animatable(0f) }
+    val focus = LocalFocusManager.current
+
+    LaunchedEffect(open, heightPx) {
+        if (!open) focus.clearFocus()
+        if (heightPx == 0) return@LaunchedEffect
+        motion.closed = heightPx + with(density) { 40.dp.toPx() } // past the edge, shadow included
+        if (motion.offset.value > motion.closed) motion.offset.snapTo(motion.closed)
+        if (open) back.snapTo(0f)
+        val v = motion.flingVelocity
+        motion.flingVelocity = 0f
+        motion.offset.animateTo(if (open) 0f else motion.closed, spatial, initialVelocity = v)
+    }
+    BackGesture(open, back, onDismiss)
+
+    val visible by remember { derivedStateOf { motion.progress > 0.001f } }
+    if (!open && !visible) return
+
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .drawBehind { drawRect(CupFinColors.Accent, alpha = scrimAlpha * motion.progress) }
+                .then(if (open) Modifier.pointerInput(Unit) { detectTapGestures { onDismiss() } } else Modifier),
+        )
+        Column(
+            modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .onSizeChanged { heightPx = it.height }
+                .graphicsLayer {
+                    translationY = motion.offset.value
+                    val b = back.value.coerceIn(0f, 1f)
+                    scaleX = 1f - 0.05f * b
+                    scaleY = 1f - 0.05f * b
+                    transformOrigin = TransformOrigin(0.5f, 1f)
+                }
+                .shadow(24.dp, SheetShape, ambientColor = CupFinColors.Accent, spotColor = CupFinColors.Accent)
+                .background(CupFinColors.Card, SheetShape)
+                // Swallow taps on the sheet itself so they never reach the scrim.
+                .pointerInput(Unit) { detectTapGestures { } }
+                .sheetDrag(motion, open, onDismiss),
+        ) {
+            SheetHandle()
+            content()
+        }
+    }
+}
+
+@Composable
+fun SheetHandle() {
+    Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 12.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(48.dp, 5.dp).background(CupFinColors.Disabled, RoundedCornerShape(3.dp)))
+    }
+}

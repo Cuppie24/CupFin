@@ -46,6 +46,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.ui.common.CategoryToggleTile
+import com.cuppie.cupfin.ui.common.SheetMotion
+import com.cuppie.cupfin.ui.common.SheetShape
+import com.cuppie.cupfin.ui.common.sheetDrag
 import com.cuppie.cupfin.ui.common.tint
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Springs
@@ -53,30 +56,13 @@ import com.cuppie.cupfin.ui.theme.cupText
 import kotlinx.coroutines.launch
 
 /**
- * Position of the "Ещё" sheet: 0 = fully open, [closed] = off screen below. Shared with Сохранить,
- * which fades and drops while the sheet is up (HANDOFF §9).
- */
-@Stable
-class SheetMotion {
-    val offset = Animatable(100_000f)
-    var closed by mutableFloatStateOf(100_000f)
-    /** Finger speed handed from a drag release to the spring that follows it. */
-    var flingVelocity = 0f
-
-    /** 0 = closed, 1 = open. */
-    val progress: Float get() = if (closed <= 0f) 0f else (1f - offset.value / closed).coerceIn(0f, 1f)
-}
-
-/**
- * "Все категории": search and a grid of every category of the current direction. Closes by
- * dragging its header down (over 120 dp or faster than 900 dp/s), and the spring picks up the
- * finger's speed. Pulling up meets 5× resistance.
+ * "Все категории": search and a grid of every category of the current direction. Swiping down anywhere
+ * on it closes it (HANDOFF §5.2, §9); the grid scrolls back to its top first.
  */
 @Composable
 fun CategorySheet(form: AddFormState, motion: SheetMotion, modifier: Modifier = Modifier) {
     val spatial = Springs.spatial<Float>()
     val density = LocalDensity.current
-    val scope = rememberCoroutineScope()
     var heightPx by remember { mutableIntStateOf(0) }
 
     val focus = LocalFocusManager.current
@@ -90,40 +76,19 @@ fun CategorySheet(form: AddFormState, motion: SheetMotion, modifier: Modifier = 
         motion.offset.animateTo(if (form.sheetOpen) 0f else motion.closed, spatial, initialVelocity = v)
     }
 
-    val drag = rememberDraggableState { delta ->
-        val cur = motion.offset.value
-        val minY = -with(density) { 12.dp.toPx() }
-        val next = (cur + if (cur + delta < 0f) delta * 0.2f else delta).coerceAtLeast(minY)
-        scope.launch { motion.offset.snapTo(next) }
-    }
-
     Column(
         modifier
             .fillMaxSize()
             .onSizeChanged { heightPx = it.height }
             .graphicsLayer { translationY = motion.offset.value }
-            .shadow(24.dp, RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp), ambientColor = CupFinColors.Accent, spotColor = CupFinColors.Accent)
-            .background(CupFinColors.Card, RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+            .shadow(24.dp, SheetShape, ambientColor = CupFinColors.Accent, spotColor = CupFinColors.Accent)
+            .background(CupFinColors.Card, SheetShape)
+            .sheetDrag(motion, form.sheetOpen, form::closeSheet)
             .padding(horizontal = 16.dp),
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .draggable(
-                    drag,
-                    Orientation.Vertical,
-                    enabled = form.sheetOpen,
-                    onDragStopped = { velocity ->
-                        val dpPerSec = velocity / density.density
-                        val travelled = motion.offset.value / density.density
-                        if (travelled > 120f || dpPerSec > 900f) {
-                            motion.flingVelocity = velocity
-                            form.closeSheet()
-                        } else {
-                            motion.offset.animateTo(0f, spatial, initialVelocity = velocity)
-                        }
-                    },
-                )
                 .padding(top = 10.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
