@@ -84,7 +84,7 @@ a call made while building. Internal work (refactors, crash fixes, performance) 
 - Turning it on shows the system prompt first; the switch turns on only after a successful check.
   Turning it off needs no check.
 - When it is on, the app is covered on launch and after being away **for a minute or more**
-  **[ASSISTANT]**: page-coloured screen, a black 72 dp circle with a white lock icon, "CupFin" (22/800)
+  **[USER: keep one minute]**: page-coloured screen, a black 72 dp circle with a white lock icon, "CupFin" (22/800)
   in the centre, and a full-width 56 dp **"Разблокировать"** pill at the bottom. The system prompt
   (fingerprint, face, or the phone's PIN as a fallback) opens by itself once; if dismissed, the pill
   opens it again. Success fades the cover out on the effects spring. Back on the cover leaves the app.
