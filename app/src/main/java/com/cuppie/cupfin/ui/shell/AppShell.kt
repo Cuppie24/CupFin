@@ -1,11 +1,5 @@
 package com.cuppie.cupfin.ui.shell
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -98,12 +92,6 @@ fun AppShell(vm: AppViewModel) {
     val period by vm.period.collectAsStateWithLifecycle()
     val lists = Tab.entries.map { rememberLazyListState() }
 
-    // HANDOFF §5.2 shared axis X: travel 72 dp with a cross-fade; direction follows the tab order.
-    val travel = with(LocalDensity.current) { 72.dp.roundToPx() }
-    val slide = Springs.spatial<IntOffset>()
-    val fadeInSpec = Springs.effectsSlow<Float>()
-    val fadeOutSpec = Springs.effects<Float>()
-
     // The header follows the active page's scroll; on a tab switch it glides to the new page's offset.
     val headerY = remember { Animatable(lists[tab.ordinal].headerScroll()) }
     val glide = Springs.effectsSlow<Float>()
@@ -126,14 +114,12 @@ fun AppShell(vm: AppViewModel) {
 
     CompositionLocalProvider(LocalContentColor provides CupFinColors.Accent) {
     Box(Modifier.fillMaxSize().background(CupFinColors.Page)) {
-        AnimatedContent(
-            targetState = tab,
-            transitionSpec = {
-                val dir = if (targetState.ordinal > initialState.ordinal) 1 else -1
-                (slideInHorizontally(slide) { dir * travel } + fadeIn(fadeInSpec)) togetherWith
-                    (slideOutHorizontally(slide) { -dir * travel } + fadeOut(fadeOutSpec))
-            },
-            label = "tabs",
+        // Composed first, so every layer above (pages, panels, the form) takes back before the tabs do.
+        TabPages(
+            tab = tab,
+            backTarget = vm.backTab(),
+            onBack = vm::goBackTab,
+            busy = { lists.any { it.isScrollInProgress } },
         ) { t ->
             val list = lists[t.ordinal]
             pages.SaveableStateProvider(t.name) {

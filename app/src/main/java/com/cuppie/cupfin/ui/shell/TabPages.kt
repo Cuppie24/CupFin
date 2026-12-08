@@ -1,0 +1,209 @@
+package com.cuppie.cupfin.ui.shell
+
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import com.cuppie.cupfin.ui.Tab
+import com.cuppie.cupfin.ui.theme.CupFinColors
+import com.cuppie.cupfin.ui.theme.Springs
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlin.math.sign
+
+/** Share of the 72 dp travel the back gesture moves the current page aside before release. */
+private const val PEEK = 0.5f
+
+/** Where the previous tab waits under the current one at the start of the back gesture (share of travel). */
+private const val BEHIND = 0.25f
+
+/** Material predictive back: the page being left shrinks to 90 % with rounded corners. */
+const val BACK_SHRINK = 0.1f
+val BackCorner = RoundedCornerShape(32.dp)
+
+/** Per-page motion: slide in units of the 72 dp travel (−1…1) on spatial springs, alpha on effects springs. */
+@Stable
+private class TabMotion(initial: Tab) {
+    val slide = Tab.entries.map { Animatable(0f) }
+    val alpha = Tab.entries.map { Animatable(if (it == initial) 1f else 0f) }
+
+    /** Back-gesture progress (0…1), applied to [leaving] only. */
+    val back = Animatable(0f)
+    var leaving by mutableStateOf<Tab?>(null)
+
+    suspend fun resetBack() {
+        back.snapTo(0f)
+        leaving = null
+    }
+}
+
+/**
+ * The three tab pages, kept composed once built, so a switch only moves layers and never builds a
+ * page from scratch (История's first frame used to eat most of the slide). Shared axis X
+ * (HANDOFF §5.2): the new page enters from the side it lies on, the old one leaves the other way,
+ * 72 dp with a cross-fade. Every page has its own springs, so a switch made mid-animation continues
+ * from where each page is. A page that has faded out is measured but not placed: not drawn, not
+ * touchable.
+ *
+ * Predictive back to [backTarget] (Material style): the previous tab is shown underneath, and the
+ * current page shrinks and moves [PEEK] of the travel aside with the swipe; releasing carries that
+ * motion on out, cancelling springs everything back.
+ *
+ * Pages not opened yet are built one at a time once the app has been idle for a moment, so even the
+ * first visit to a tab is a pure animation.
+ */
+@Composable
+fun TabPages(
+    tab: Tab,
+    backTarget: Tab?,
+    onBack: () -> Unit,
+    busy: () -> Boolean,
+    page: @Composable (Tab) -> Unit,
+) {
+    val motion = remember { TabMotion(tab) }
+    val travel = with(LocalDensity.current) { 72.dp.toPx() }
+    val slideSpec = Springs.spatial<Float>()
+    val fadeInSpec = Springs.effectsSlow<Float>()
+    val fadeOutSpec = Springs.effects<Float>()
+    val scope = rememberCoroutineScope()
+
+    val built = remember { mutableStateListOf(*Array(Tab.entries.size) { it == tab.ordinal }) }
+    LaunchedEffect(Unit) {
+        delay(1_000)
+        for (t in Tab.entries) {
+            if (built[t.ordinal]) continue
+            snapshotFlow { busy() }.first { !it }
+            built[t.ordinal] = true
+            withFrameNanos { }
+            delay(250)
+        }
+    }
+
+    var shown by remember { mutableStateOf(tab) }
+    LaunchedEffect(tab) {
+        built[tab.ordinal] = true
+        val from = shown
+        shown = tab
+        if (from == tab) return@LaunchedEffect
+        if (motion.leaving == tab) motion.resetBack()
+        // Released back gesture: the shrunk page keeps going the way it was moving and fades on the
+        // slow effects spring, so the release reads as one continuous motion.
+        val released = motion.leaving == from
+        val dir = sign((tab.ordinal - from.ordinal).toFloat())
+        val i = tab.ordinal
+        coroutineScope {
+            if (motion.alpha[i].value < 0.01f) motion.slide[i].snapTo(dir)
+            launch { motion.slide[i].animateTo(0f, slideSpec) }
+            launch { motion.alpha[i].animateTo(1f, fadeInSpec) }
+            for (t in Tab.entries) {
+                if (t == tab || motion.alpha[t.ordinal].value <= 0f) continue
+                launch { motion.slide[t.ordinal].animateTo(-dir, slideSpec) }
+                launch { motion.alpha[t.ordinal].animateTo(0f, if (released && t == from) fadeInSpec else fadeOutSpec) }
+            }
+        }
+        motion.resetBack()
+    }
+
+    val target by rememberUpdatedState(backTarget)
+    val back by rememberUpdatedState(onBack)
+    PredictiveBackHandler(enabled = backTarget != null) { events ->
+        val to = target
+        if (to == null) {
+            events.collect { }
+            return@PredictiveBackHandler
+        }
+        val c = shown.ordinal
+        val p = to.ordinal
+        val dir = sign((p - c).toFloat())
+        try {
+            // The previous tab is already fully there underneath (hidden by the current page until it
+            // shrinks), just offset a little; release then only has to settle it, not slide it in.
+            motion.leaving = shown
+            motion.alpha[p].snapTo(1f)
+            events.collect { e ->
+                val f = e.progress
+                motion.back.snapTo(f)
+                motion.slide[c].snapTo(-dir * PEEK * f)
+                motion.slide[p].snapTo(dir * BEHIND * (1f - f))
+            }
+            back()
+        } catch (e: CancellationException) {
+            scope.launch {
+                coroutineScope {
+                    launch { motion.back.animateTo(0f, slideSpec) }
+                    launch { motion.slide[c].animateTo(0f, slideSpec) }
+                    launch { motion.slide[p].animateTo(dir, slideSpec) }
+                    launch { motion.alpha[p].animateTo(0f, fadeOutSpec) }
+                }
+                motion.leaving = null
+            }
+            throw e
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        for (t in Tab.entries) if (built[t.ordinal]) key(t) {
+            val i = t.ordinal
+            val visible by remember { derivedStateOf { motion.alpha[i].value > 0.001f } }
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .zIndex(
+                        when (t) {
+                            motion.leaving -> 2f
+                            tab -> 1f
+                            else -> 0f
+                        },
+                    )
+                    .then(
+                        if (visible) {
+                            Modifier
+                                .graphicsLayer {
+                                    translationX = motion.slide[i].value * travel
+                                    alpha = motion.alpha[i].value.coerceIn(0f, 1f)
+                                    val b = if (motion.leaving == t) motion.back.value.coerceIn(0f, 1f) else 0f
+                                    scaleX = 1f - BACK_SHRINK * b
+                                    scaleY = 1f - BACK_SHRINK * b
+                                    shape = BackCorner
+                                    clip = b > 0f
+                                }
+                                .background(CupFinColors.Page)
+                        } else {
+                            Modifier.notPlaced()
+                        },
+                    ),
+            ) { page(t) }
+        }
+    }
+}
+
+/** Measured (so a lazy list keeps its items composed and warm) but never placed: not drawn, not touchable. */
+private fun Modifier.notPlaced() = layout { measurable, constraints ->
+    val p = measurable.measure(constraints)
+    layout(p.width, p.height) { }
+}

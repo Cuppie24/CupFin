@@ -26,6 +26,7 @@ import com.cuppie.cupfin.ui.add.AddFormState
 import com.cuppie.cupfin.ui.add.FormMode
 import com.cuppie.cupfin.data.Subscription
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.time.LocalTime
@@ -50,6 +51,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _tab = MutableStateFlow(Tab.Home)
     val tab: StateFlow<Tab> = _tab.asStateFlow()
+
+    /** Tabs visited before the current one, oldest first; each at most once, so back never loops. */
+    private val tabHistory = mutableStateListOf<Tab>()
+
+    /** Where back goes from the tabs: the last visited tab, else Главная; null = leave the app. */
+    fun backTab(): Tab? = tabHistory.lastOrNull() ?: Tab.Home.takeIf { _tab.value != Tab.Home }
+
+    fun goBackTab() {
+        val t = backTab() ?: return
+        tabHistory.remove(t)
+        _tab.value = t
+    }
 
     /** Shared by Главная and История (HANDOFF §8.1). */
     private val _period = MutableStateFlow(defaultPeriod(today))
@@ -148,7 +161,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun toggleSubscription(s: Subscription) = store.upsertSubscription(s.copy(active = !s.active))
 
-    fun selectTab(t: Tab) { _tab.value = t }
+    fun selectTab(t: Tab) {
+        val cur = _tab.value
+        if (t == cur) return
+        tabHistory.remove(t)
+        tabHistory.remove(cur)
+        tabHistory.add(cur)
+        _tab.value = t
+    }
     fun selectPeriod(p: Period) { _period.value = p }
     fun setHistoryDir(d: DirFilter) { _historyDir.value = d }
 
@@ -182,6 +202,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         _historyDir.value = DirFilter.All
         historyQuery.clearText()
-        _tab.value = Tab.History
+        selectTab(Tab.History)
     }
 }
