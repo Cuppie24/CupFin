@@ -14,7 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.data.Transaction
-import com.cuppie.cupfin.ui.common.TransactionContent
+import com.cuppie.cupfin.ui.components.TransactionContent
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Springs
 

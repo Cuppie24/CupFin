@@ -22,7 +22,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.cuppie.cupfin.ui.common.ringColor
+import com.cuppie.cupfin.ui.components.ringColor
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.ui.theme.CupFinColors

@@ -1,4 +1,4 @@
-package com.cuppie.cupfin.ui.common
+package com.cuppie.cupfin.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

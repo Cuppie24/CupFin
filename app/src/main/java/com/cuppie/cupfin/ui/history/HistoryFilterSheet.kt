@@ -49,9 +49,9 @@ import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.domain.DirFilter
 import com.cuppie.cupfin.domain.effectiveCategories
-import com.cuppie.cupfin.ui.common.BottomSheet
-import com.cuppie.cupfin.ui.common.SegmentedSwitch
-import com.cuppie.cupfin.ui.common.tint
+import com.cuppie.cupfin.ui.layer.BottomSheet
+import com.cuppie.cupfin.ui.components.SegmentedSwitch
+import com.cuppie.cupfin.ui.components.tint
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcons

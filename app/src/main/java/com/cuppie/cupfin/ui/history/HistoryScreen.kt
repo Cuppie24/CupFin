@@ -65,7 +65,7 @@ import androidx.compose.foundation.layout.FlowRow
 import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.domain.netLabel
 import com.cuppie.cupfin.ui.AppViewModel
-import com.cuppie.cupfin.ui.common.TransactionContent
+import com.cuppie.cupfin.ui.components.TransactionContent
 import com.cuppie.cupfin.ui.shell.pagePadding
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs

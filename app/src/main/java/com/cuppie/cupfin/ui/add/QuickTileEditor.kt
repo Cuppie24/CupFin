@@ -71,7 +71,7 @@ import androidx.compose.ui.zIndex
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Category
 import com.cuppie.cupfin.data.QuickTiles
-import com.cuppie.cupfin.ui.common.tint
+import com.cuppie.cupfin.ui.components.tint
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon

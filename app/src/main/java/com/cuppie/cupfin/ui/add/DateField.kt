@@ -36,7 +36,7 @@ import com.cuppie.cupfin.domain.Ru
 import com.cuppie.cupfin.domain.monthLabel
 import com.cuppie.cupfin.ui.home.DayCell
 import com.cuppie.cupfin.ui.home.MonthGrid
-import com.cuppie.cupfin.ui.common.MonthPager
+import com.cuppie.cupfin.ui.components.MonthPager
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon

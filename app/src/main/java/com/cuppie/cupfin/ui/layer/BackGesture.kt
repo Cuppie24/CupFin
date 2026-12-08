@@ -1,4 +1,4 @@
-package com.cuppie.cupfin.ui.common
+package com.cuppie.cupfin.ui.layer
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler

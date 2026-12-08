@@ -42,7 +42,7 @@ import com.cuppie.cupfin.domain.periodShortcuts
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
-import com.cuppie.cupfin.ui.common.MonthPager
+import com.cuppie.cupfin.ui.components.MonthPager
 import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
 import java.time.LocalDate

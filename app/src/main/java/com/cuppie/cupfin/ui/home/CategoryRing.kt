@@ -30,7 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import com.cuppie.cupfin.ui.common.ringColor
+import com.cuppie.cupfin.ui.components.ringColor
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.domain.headline
 import com.cuppie.cupfin.ui.theme.CupFinColors

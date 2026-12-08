@@ -27,8 +27,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.fillMaxWidth
-import com.cuppie.cupfin.ui.common.DropdownOverlay
-import com.cuppie.cupfin.ui.common.SheetMotion
+import com.cuppie.cupfin.ui.layer.DropdownOverlay
+import com.cuppie.cupfin.ui.layer.SheetMotion
 import com.cuppie.cupfin.ui.home.PeriodPanel
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.derivedStateOf
@@ -74,8 +74,8 @@ import com.cuppie.cupfin.ui.home.HomeScreen
 import com.cuppie.cupfin.ui.subscriptions.SubscriptionsScreen
 import com.cuppie.cupfin.ui.settings.LimitsScreen
 import com.cuppie.cupfin.ui.settings.SettingsScreen
-import com.cuppie.cupfin.ui.settings.SlidePage
-import com.cuppie.cupfin.ui.settings.PageMotion
+import com.cuppie.cupfin.ui.layer.SlidePage
+import com.cuppie.cupfin.ui.layer.PageMotion
 import com.cuppie.cupfin.ui.settings.CategoriesScreen
 import com.cuppie.cupfin.ui.settings.CategoryEditor
 import com.cuppie.cupfin.ui.settings.CategoryEditorSheet

@@ -1,4 +1,4 @@
-package com.cuppie.cupfin.ui.settings
+package com.cuppie.cupfin.ui.layer
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
@@ -38,7 +38,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.cuppie.cupfin.ui.common.BackGesture
 import com.cuppie.cupfin.ui.shell.BACK_SHRINK
 import com.cuppie.cupfin.ui.shell.BackCorner
 import com.cuppie.cupfin.ui.theme.CupFinColors

@@ -1,4 +1,4 @@
-package com.cuppie.cupfin.ui.common
+package com.cuppie.cupfin.ui.components
 
 import androidx.compose.ui.graphics.Color
 import com.cuppie.cupfin.data.Categories

@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui.settings
 
+import com.cuppie.cupfin.ui.layer.PageTitle
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,8 +47,8 @@ import com.cuppie.cupfin.domain.Ru
 import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.ui.LIMIT_STEP
-import com.cuppie.cupfin.ui.common.CategoryTile
-import com.cuppie.cupfin.ui.common.tint
+import com.cuppie.cupfin.ui.components.CategoryTile
+import com.cuppie.cupfin.ui.components.tint
 import com.cuppie.cupfin.ui.shell.pagePadding
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs

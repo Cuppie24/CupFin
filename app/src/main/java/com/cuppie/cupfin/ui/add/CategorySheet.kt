@@ -45,11 +45,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.cuppie.cupfin.ui.common.CategoryToggleTile
-import com.cuppie.cupfin.ui.common.SheetMotion
-import com.cuppie.cupfin.ui.common.SheetShape
-import com.cuppie.cupfin.ui.common.sheetDrag
-import com.cuppie.cupfin.ui.common.tint
+import com.cuppie.cupfin.ui.components.CategoryToggleTile
+import com.cuppie.cupfin.ui.layer.SheetMotion
+import com.cuppie.cupfin.ui.layer.SheetShape
+import com.cuppie.cupfin.ui.layer.sheetDrag
+import com.cuppie.cupfin.ui.components.tint
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText

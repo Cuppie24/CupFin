@@ -1,5 +1,7 @@
 package com.cuppie.cupfin.ui.settings
 
+import com.cuppie.cupfin.ui.layer.PageTitle
+import com.cuppie.cupfin.ui.layer.RoundIconButton
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,9 +49,9 @@ import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Category
 import com.cuppie.cupfin.data.Direction
-import com.cuppie.cupfin.ui.common.BottomSheet
-import com.cuppie.cupfin.ui.common.SegmentedSwitch
-import com.cuppie.cupfin.ui.common.tint
+import com.cuppie.cupfin.ui.layer.BottomSheet
+import com.cuppie.cupfin.ui.components.SegmentedSwitch
+import com.cuppie.cupfin.ui.components.tint
 import com.cuppie.cupfin.ui.shell.pagePadding
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs

@@ -43,9 +43,9 @@ import com.cuppie.cupfin.domain.nextCharge
 import com.cuppie.cupfin.domain.shortDate
 import com.cuppie.cupfin.domain.subscriptionsSummary
 import com.cuppie.cupfin.ui.AppViewModel
-import com.cuppie.cupfin.ui.common.CategoryTile
-import com.cuppie.cupfin.ui.common.tint
-import com.cuppie.cupfin.ui.common.Toggle
+import com.cuppie.cupfin.ui.components.CategoryTile
+import com.cuppie.cupfin.ui.components.tint
+import com.cuppie.cupfin.ui.components.Toggle
 import com.cuppie.cupfin.ui.shell.pagePadding
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Springs

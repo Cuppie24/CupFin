@@ -1,6 +1,6 @@
 package com.cuppie.cupfin.ui.add
 
-import com.cuppie.cupfin.ui.common.LayerBackHandler
+import com.cuppie.cupfin.ui.layer.LayerBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -76,13 +76,13 @@ import androidx.compose.ui.zIndex
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.data.QuickTiles as QuickTilesModel
-import com.cuppie.cupfin.ui.common.tint
-import com.cuppie.cupfin.ui.common.SheetMotion
+import com.cuppie.cupfin.ui.components.tint
+import com.cuppie.cupfin.ui.layer.SheetMotion
 import com.cuppie.cupfin.domain.groupDigits
-import com.cuppie.cupfin.ui.common.BackGesture
-import com.cuppie.cupfin.ui.common.CategoryToggleTile
+import com.cuppie.cupfin.ui.layer.BackGesture
+import com.cuppie.cupfin.ui.components.CategoryToggleTile
 import com.cuppie.cupfin.ui.shell.BACK_SHRINK
-import com.cuppie.cupfin.ui.common.SegmentedSwitch
+import com.cuppie.cupfin.ui.components.SegmentedSwitch
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.Springs
