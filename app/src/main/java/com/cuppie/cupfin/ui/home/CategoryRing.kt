@@ -93,7 +93,7 @@ private class Seg(val slot: Int, val start: Float, val end: Float, val share: Fl
 /**
  * Thick ring of one direction's categories, [items] largest first (the small ones grouped, see
  * [com.cuppie.cupfin.domain.ringParts]). Each segment ends in a rounded cap that overlaps the start of
- * the next one, with a thin white rim on the overlapping side only and a white badge with the
+ * the next one, with a thin rim in the card's colour (so it reads as a gap) on the overlapping side only and a white badge with the
  * category icon. The geometry took the prototype five attempts; it is kept exactly: a body runs from
  * (start − DG) to (end − DG), so its cap ends exactly at its end angle, and the closing joint at the top
  * needs three pieces (see below).
@@ -247,13 +247,13 @@ fun CategoryRing(
                 // Too small for a round end and badge (it would be all cap, a bead): a straight piece of
                 // the ring, with a thin separator in the rim colour over the next segment's start.
                 arc(color, from, s.end)
-                arc(CupFinColors.OnAccent, s.end - SEP_DEG / 2f, s.end + SEP_DEG / 2f)
+                arc(card, s.end - SEP_DEG / 2f, s.end + SEP_DEG / 2f)
                 continue
             }
             val capAt = s.end - DG
             val cap = pt(capAt, R)
             // Piece 3: the first segment's rim is only the front half; a full one would cut the underlay.
-            if (s === first) frontHalf(CupFinColors.OnAccent, capAt, CAP_RIM) else drawCircle(CupFinColors.OnAccent, CAP_RIM * k, cap)
+            if (s === first) frontHalf(card, capAt, CAP_RIM) else drawCircle(card, CAP_RIM * k, cap)
             // A body whose start hides under the previous cap narrows away while it is tiny (see
             // BODY_MIN_DEG); after a straight piece nothing covers it, so it stays full width.
             val width = if (s === first || prevFlat) 1f else ((s.end - s.start - BODY_MIN_DEG) / (BODY_FULL_DEG - BODY_MIN_DEG)).coerceIn(0f, 1f)
@@ -271,7 +271,7 @@ fun CategoryRing(
             if (arcLen < CAP + CAP_RIM && !flat(segs[segs.size - 2])) {
                 val c1 = pt(capAt, R)
                 val c0 = pt(last.start - DG, R)
-                for ((r, color) in listOf(CAP_RIM to CupFinColors.OnAccent, CAP to colorOf(last))) {
+                for ((r, color) in listOf(CAP_RIM to card, CAP to colorOf(last))) {
                     // The rim only on the cap's front half, as everywhere else: a full one is drawn over
                     // this segment's own body and cuts its cap off into a loose circle.
                     val shape = if (r == CAP_RIM) Path().apply {
@@ -289,7 +289,7 @@ fun CategoryRing(
                     drawPath(crescent, color)
                 }
             } else {
-                frontHalf(CupFinColors.OnAccent, capAt, CAP_RIM)
+                frontHalf(card, capAt, CAP_RIM)
                 frontHalf(colorOf(last), capAt, CAP)
             }
         }
