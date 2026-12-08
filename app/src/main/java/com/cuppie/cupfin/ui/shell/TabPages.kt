@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.foundation.layout.Box
@@ -38,6 +39,8 @@ import com.cuppie.cupfin.ui.Tab
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Springs
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -56,7 +59,7 @@ val BackCorner = RoundedCornerShape(32.dp)
 
 /** Per-page motion: slide in units of the 72 dp travel (−1…1) on spatial springs, alpha on effects springs. */
 @Stable
-private class TabMotion(initial: Tab) {
+private class TabMotion(initial: Tab, private val scope: CoroutineScope) {
     val slide = Tab.entries.map { Animatable(0f) }
     val alpha = Tab.entries.map { Animatable(if (it == initial) 1f else 0f) }
 
@@ -64,8 +67,26 @@ private class TabMotion(initial: Tab) {
     val back = Animatable(0f)
     var leaving by mutableStateOf<Tab?>(null)
 
-    /** A tab reached by a swipe: the swipe animates it, the tab-change effect leaves it alone. */
-    var swiped: Tab? = null
+    private var job: Job? = null
+
+    /**
+     * Runs [block] as the only transition. The one before is cancelled first, so its closing steps
+     * (hiding the old page, ending the back state) can never land in the middle of the new one.
+     * Every transition sets every page it needs, starting from wherever the pages are.
+     */
+    fun transition(block: suspend CoroutineScope.() -> Unit) {
+        job?.cancel()
+        job = scope.launch(block = block)
+    }
+
+    fun stop() {
+        job?.cancel()
+        job = null
+    }
+
+    suspend fun hideAllBut(a: Int, b: Int = a) {
+        for (t in Tab.entries) if (t.ordinal != a && t.ordinal != b) alpha[t.ordinal].snapTo(0f)
+    }
 
     suspend fun resetBack() {
         back.snapTo(0f)
@@ -97,12 +118,12 @@ fun TabPages(
     onSwipe: (Tab) -> Unit,
     page: @Composable (Tab) -> Unit,
 ) {
-    val motion = remember { TabMotion(tab) }
+    val scope = rememberCoroutineScope()
+    val motion = remember { TabMotion(tab, scope) }
     val travel = with(LocalDensity.current) { 72.dp.toPx() }
     val slideSpec = Springs.spatial<Float>()
     val fadeInSpec = Springs.effectsSlow<Float>()
     val fadeOutSpec = Springs.effects<Float>()
-    val scope = rememberCoroutineScope()
 
     val built = remember { mutableStateListOf(*Array(Tab.entries.size) { it == tab.ordinal }) }
     LaunchedEffect(Unit) {
@@ -121,25 +142,28 @@ fun TabPages(
         built[tab.ordinal] = true
         val from = shown
         shown = tab
+        // A swipe sets [shown] itself, so a tab reached by swiping is already in place here.
         if (from == tab) return@LaunchedEffect
-        if (motion.swiped == tab) return@LaunchedEffect
-        if (motion.leaving == tab) motion.resetBack()
         // Released back gesture: the shrunk page keeps going the way it was moving and fades on the
         // slow effects spring, so the release reads as one continuous motion.
         val released = motion.leaving == from
         val dir = sign((tab.ordinal - from.ordinal).toFloat())
         val i = tab.ordinal
-        coroutineScope {
-            if (motion.alpha[i].value < 0.01f) motion.slide[i].snapTo(dir)
-            launch { motion.slide[i].animateTo(0f, slideSpec) }
-            launch { motion.alpha[i].animateTo(1f, fadeInSpec) }
-            for (t in Tab.entries) {
-                if (t == tab || motion.alpha[t.ordinal].value <= 0f) continue
-                launch { motion.slide[t.ordinal].animateTo(-dir, slideSpec) }
-                launch { motion.alpha[t.ordinal].animateTo(0f, if (released && t == from) fadeInSpec else fadeOutSpec) }
+        motion.transition {
+            coroutineScope {
+                if (motion.alpha[i].value < 0.01f) motion.slide[i].snapTo(dir)
+                launch { motion.slide[i].animateTo(0f, slideSpec) }
+                launch { motion.alpha[i].animateTo(1f, fadeInSpec) }
+                // Back on the page that was shrinking out: it grows back instead of popping.
+                if (motion.leaving == tab) launch { motion.back.animateTo(0f, slideSpec) }
+                for (t in Tab.entries) {
+                    if (t == tab || motion.alpha[t.ordinal].value <= 0f) continue
+                    launch { motion.slide[t.ordinal].animateTo(-dir, slideSpec) }
+                    launch { motion.alpha[t.ordinal].animateTo(0f, if (released && t == from) fadeInSpec else fadeOutSpec) }
+                }
             }
+            motion.resetBack()
         }
-        motion.resetBack()
     }
 
     val target by rememberUpdatedState(backTarget)
@@ -155,9 +179,15 @@ fun TabPages(
         val p = to.ordinal
         val dir = sign((p - c).toFloat())
         try {
+            // Whatever was still animating stops here, so its ending can't clear the back state
+            // mid-gesture (the page would lose its shrink and background, and the one behind would
+            // show through it).
+            motion.stop()
+            motion.hideAllBut(c, p)
             // The previous tab is already fully there underneath (hidden by the current page until it
             // shrinks), just offset a little; release then only has to settle it, not slide it in.
             motion.leaving = shown
+            motion.alpha[c].snapTo(1f)
             motion.alpha[p].snapTo(1f)
             events.collect { e ->
                 val f = e.progress
@@ -167,7 +197,7 @@ fun TabPages(
             }
             back()
         } catch (e: CancellationException) {
-            scope.launch {
+            motion.transition {
                 coroutineScope {
                     launch { motion.back.animateTo(0f, slideSpec) }
                     launch { motion.slide[c].animateTo(0f, slideSpec) }
@@ -180,7 +210,11 @@ fun TabPages(
         }
     }
 
-    Box(Modifier.fillMaxSize().tabSwipe(motion, { shown }, built, travel, scope, slideSpec) { swipeTo(it) }) {
+    val onCommit: (Tab) -> Unit = {
+        shown = it
+        swipeTo(it)
+    }
+    Box(Modifier.fillMaxSize().tabSwipe(motion, { shown }, built, travel, slideSpec, onCommit)) {
         for (t in Tab.entries) if (built[t.ordinal]) key(t) {
             val i = t.ordinal
             val visible by remember { derivedStateOf { motion.alpha[i].value > 0.001f } }
@@ -239,9 +273,8 @@ private fun Modifier.tabSwipe(
     current: () -> Tab,
     built: MutableList<Boolean>,
     travel: Float,
-    scope: kotlinx.coroutines.CoroutineScope,
-    slideSpec: androidx.compose.animation.core.FiniteAnimationSpec<Float>,
-    onSwipe: (Tab) -> Unit,
+    slideSpec: FiniteAnimationSpec<Float>,
+    onCommit: (Tab) -> Unit,
 ) = pointerInput(Unit) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
@@ -259,22 +292,21 @@ private fun Modifier.tabSwipe(
         tracker.addPosition(slop.uptimeMillis, slop.position)
 
         // Slide values are in units of the 72 dp travel: a page's offset in px is slide × travel.
-        fun apply() {
+        suspend fun place() {
             val dir = if (dx < 0f) 1 else -1
             val n = c + dir
-            scope.launch {
-                for (o in listOf(c - 1, c + 1)) if (o in 0..last && o != n) motion.alpha[o].snapTo(0f)
-                motion.alpha[c].snapTo(1f)
-                if (n !in 0..last) {
-                    // Nothing on that side: the page gives a little and comes back.
-                    motion.slide[c].snapTo(dx * 0.2f / travel)
-                    return@launch
-                }
-                motion.slide[c].snapTo(dx / travel)
-                motion.slide[n].snapTo((dx + dir * width) / travel)
-                motion.alpha[n].snapTo(1f)
+            motion.hideAllBut(c, n)
+            motion.alpha[c].snapTo(1f)
+            if (n !in 0..last) {
+                // Nothing on that side: the page gives a little and comes back.
+                motion.slide[c].snapTo(dx * 0.2f / travel)
+                return
             }
+            motion.slide[c].snapTo(dx / travel)
+            motion.slide[n].snapTo((dx + dir * width) / travel)
+            motion.alpha[n].snapTo(1f)
         }
+        fun apply() = motion.transition { place() }
         apply()
         horizontalDrag(slop.id) { change ->
             dx += change.positionChange().x
@@ -286,23 +318,22 @@ private fun Modifier.tabSwipe(
         val dir = if (dx < 0f) 1 else -1
         val n = c + dir
         val commit = n in 0..last && (kotlin.math.abs(dx) / width > 0.22f || v / density * -dir > 500f)
-        scope.launch {
+        if (commit) onCommit(Tab.entries[n])
+        motion.transition {
+            // The last drag step may not have run yet: start from where the finger left the pages.
+            place()
             if (commit) {
-                val to = Tab.entries[n]
-                motion.swiped = to
-                onSwipe(to)
-                kotlinx.coroutines.coroutineScope {
+                coroutineScope {
                     launch { motion.slide[c].animateTo(-dir * width / travel, slideSpec, v / travel) }
-                    motion.slide[n].animateTo(0f, slideSpec, v / travel)
+                    launch { motion.slide[n].animateTo(0f, slideSpec, v / travel) }
                 }
                 // The page left behind waits hidden, ready for the next switch.
                 motion.alpha[c].snapTo(0f)
                 motion.slide[c].snapTo(-dir.toFloat())
-                if (motion.swiped == to) motion.swiped = null
             } else {
-                kotlinx.coroutines.coroutineScope {
+                coroutineScope {
                     launch { motion.slide[c].animateTo(0f, slideSpec, v / travel) }
-                    if (n in 0..last) motion.slide[n].animateTo(dir * width / travel, slideSpec, v / travel)
+                    if (n in 0..last) launch { motion.slide[n].animateTo(dir * width / travel, slideSpec, v / travel) }
                 }
                 if (n in 0..last) {
                     motion.alpha[n].snapTo(0f)
