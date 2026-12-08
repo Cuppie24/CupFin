@@ -30,14 +30,26 @@ class HomeStatsTest {
         assertEquals("t", s.last?.title)
     }
 
-    @Test fun monthSplitsIntoWeeksAtMondays() {
-        val s = homeStats(list, Period.Month(YearMonth.of(2026, 12)), today)
+    @Test fun currentMonthShowsFiveRollingWeeks() {
+        val s = homeStats(list + tx2(28, 11, "food", 50_000), Period.Month(YearMonth.of(2026, 12)), today)
         assertEquals("По неделям", s.barsTitle)
-        // 1 Dec 2026 is a Tuesday: first bucket 1–6, then Monday-based weeks.
-        assertEquals(listOf("1–6", "7–13", "14–20", "21–27", "28–31"), s.buckets.map { it.label })
-        assertEquals(0, s.defaultBar)
+        // This week (Mon 30 Nov) and the four before it; never future weeks.
+        assertEquals(listOf("2–8", "9–15", "16–22", "23–29", "30–6"), s.buckets.map { it.label })
+        assertEquals(4, s.defaultBar)
         assertEquals(5, s.days)
+        // Whole-week totals: 28 Nov counts in its bar although it is outside the month total.
+        assertEquals(50_000, s.bucketTotals[3])
+        assertEquals(449_000, s.total)
     }
+
+    @Test fun pastMonthSplitsIntoWeeksAtMondays() {
+        val s = homeStats(list, Period.Month(YearMonth.of(2026, 9)), today)
+        // 1 Sep 2026 is a Tuesday: first bucket 1–6, then Monday-based weeks.
+        assertEquals(listOf("1–6", "7–13", "14–20", "21–27", "28–30"), s.buckets.map { it.label })
+    }
+
+    private fun tx2(day: Int, month: Int, cat: String, amount: Long) =
+        Transaction(0, LocalDate.of(2026, month, day), LocalTime.NOON, "t", cat, amount, Direction.Out)
 
     @Test fun weekHasSevenDays() {
         val s = homeStats(list, Period.Week(mondayOf(today)), today)

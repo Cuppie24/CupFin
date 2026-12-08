@@ -32,19 +32,26 @@ const val MAX_BARS = 14
  */
 fun homeStats(transactions: List<Transaction>, period: Period, today: LocalDate): HomeStats {
     val range = period.range(today)
-    val (title, buckets) = buckets(period, range)
+    val (title, buckets) = buckets(period, range, today)
+    // Rolling weeks may start in the previous month: bars count by their own dates, not the period's.
+    val barsFrom = buckets.firstOrNull()?.range?.start ?: range.start
+    val barsTo = buckets.lastOrNull()?.range?.endExclusive ?: range.endExclusive
     val slots = LongArray(Categories.ringSlots.size)
     val perBucket = LongArray(buckets.size)
     var total = 0L
     var last: Transaction? = null
     for (t in transactions) {
-        if (t.date !in range) continue
-        if (last == null) last = t
+        val inPeriod = t.date in range
+        if (inPeriod && last == null) last = t
         if (t.direction != Direction.Out) continue
-        total += t.amount
-        slots[Categories.ringSlotOf(t.categoryId)] += t.amount
-        val b = buckets.indexOfFirst { t.date in it.range }
-        if (b >= 0) perBucket[b] += t.amount
+        if (inPeriod) {
+            total += t.amount
+            slots[Categories.ringSlotOf(t.categoryId)] += t.amount
+        }
+        if (t.date >= barsFrom && t.date < barsTo) {
+            val b = buckets.indexOfFirst { t.date in it.range }
+            if (b >= 0) perBucket[b] += t.amount
+        }
     }
     val todayBar = buckets.indexOfFirst { today in it.range }
     val end = minOf(range.endExclusive, today.plusDays(1))
@@ -66,7 +73,7 @@ fun monthSpending(transactions: List<Transaction>, today: LocalDate): HomeStats 
     homeStats(transactions, defaultPeriod(today), today)
 
 /** How the period splits into bars (HANDOFF §8.4). A single day has no chart. */
-private fun buckets(period: Period, r: DateRange): Pair<String, List<Bucket>> {
+private fun buckets(period: Period, r: DateRange, today: LocalDate): Pair<String, List<Bucket>> {
     val items = mutableListOf<Bucket>()
     val sm = Ru.monthShort
     val days = r.days
@@ -97,6 +104,19 @@ private fun buckets(period: Period, r: DateRange): Pair<String, List<Bucket>> {
         }
     }
 
+    fun rollingWeeks() {
+        val m0 = mondayOf(today)
+        for (k in 4 downTo 0) {
+            val d = m0.minusWeeks(k.toLong())
+            val e = d.plusDays(6)
+            items += Bucket(
+                label = "${d.dayOfMonth}–${e.dayOfMonth}",
+                full = "${d.dayOfMonth}" + (if (e.monthValue != d.monthValue) " ${sm[d.monthValue - 1]}" else "") + " – ${e.dayOfMonth} ${sm[e.monthValue - 1]}",
+                range = DateRange(d, d.plusDays(7)),
+            )
+        }
+    }
+
     fun byMonth(letters: Boolean) {
         var cur = r.start
         while (cur < r.endExclusive) {
@@ -122,7 +142,8 @@ private fun buckets(period: Period, r: DateRange): Pair<String, List<Bucket>> {
 
     val title = when (period) {
         is Period.Week -> { byDay(true); "По дням" }
-        is Period.Month -> { byWeek(); "По неделям" }
+        // HANDOFF §8.4: the current month shows this week and the four before it, never future weeks.
+        is Period.Month -> { if (today in r) rollingWeeks() else byWeek(); "По неделям" }
         is Period.Year -> { byMonth(true); "По месяцам" }
         Period.AllTime -> { byYear(); "По годам" }
         is Period.Range -> when {

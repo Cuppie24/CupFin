@@ -57,7 +57,7 @@ fun CategoryCard(slots: List<Long>, total: Long, replayKey: String, onOpen: (Int
         }
         Column {
             Categories.ringSlots.forEachIndexed { i, id ->
-                LegendRow(Categories[id].name, slots[i], i) { onOpen(i) }
+                if (slots[i] > 0) LegendRow(Categories[id].name, slots[i], i) { onOpen(i) }
             }
         }
     }

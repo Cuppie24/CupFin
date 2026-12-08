@@ -264,7 +264,7 @@ private fun FormContent(form: AddFormState, today: LocalDate, onSave: () -> Unit
         }
         DateField(
             form, today,
-            label = if (sub) "${form.subDay}-го числа" else formDateLabel(form.date, today),
+            label = if (sub) subDayLabel(form.subDay, today) else formDateLabel(form.date, today),
             top = top + if (sub) 50.dp else 2.dp,
         )
     }

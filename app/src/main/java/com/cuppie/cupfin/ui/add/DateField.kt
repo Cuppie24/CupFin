@@ -36,7 +36,7 @@ import com.cuppie.cupfin.domain.Ru
 import com.cuppie.cupfin.domain.monthLabel
 import com.cuppie.cupfin.ui.home.DayCell
 import com.cuppie.cupfin.ui.home.MonthGrid
-import com.cuppie.cupfin.ui.home.NavButton
+import com.cuppie.cupfin.ui.common.MonthPager
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
@@ -58,6 +58,14 @@ fun formDateLabel(date: LocalDate, today: LocalDate): String = when (date) {
     today -> "Сегодня"
     today.minusDays(1) -> "Вчера"
     else -> "${Ru.weekdayShort[date.dayOfWeek.value - 1]}, ${date.dayOfMonth} ${Ru.monthShort[date.monthValue - 1]}"
+}
+
+/** HANDOFF §11.3: the charge day; today, yesterday and tomorrow by name, else "10-го числа". */
+fun subDayLabel(day: Int, today: LocalDate): String = when (day) {
+    today.dayOfMonth -> "Сегодня"
+    today.minusDays(1).dayOfMonth -> "Вчера"
+    today.plusDays(1).dayOfMonth -> "Завтра"
+    else -> "$day-го числа"
 }
 
 /**
@@ -152,25 +160,15 @@ fun DateField(form: AddFormState, today: LocalDate, label: String, top: Dp, modi
 
 @Composable
 private fun FormCalendar(form: AddFormState, today: LocalDate, monthsBack: Int, onMonth: (Int) -> Unit) {
-    val month = YearMonth.from(today).minusMonths(monthsBack.toLong())
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NavButton(Glyphs.ChevronLeft, "Предыдущий месяц", enabled = monthsBack < FORM_MONTHS_BACK) { onMonth(monthsBack + 1) }
-            Text(monthLabel(month, today), style = cupText(16, 800), textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.weight(1f))
-            NavButton(Glyphs.ChevronRight, "Следующий месяц", enabled = monthsBack > 0) { onMonth(monthsBack - 1) }
-        }
-        Row(Modifier.fillMaxWidth().height(20.dp)) {
-            Ru.weekdayShort.forEach {
-                Text(it, style = cupText(12, 700), color = CupFinColors.TextTertiary, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-            }
-        }
-        MonthGrid(month) { date, _ ->
+    MonthPager(today, monthsBack, FORM_MONTHS_BACK, onMonth, Modifier.padding(top = 6.dp)) { month ->
+        MonthGrid(month) { date, col ->
             DayCell(
                 day = date.dayOfMonth,
                 label = "${date.dayOfMonth} ${Ru.monthGenitive[date.monthValue - 1]}",
                 selected = date == form.date,
                 today = date == today,
                 enabled = date <= today,
+                weekend = col >= 5,
                 shape = RoundedCornerShape(14.dp),
             ) { form.pickDate(date) }
         }

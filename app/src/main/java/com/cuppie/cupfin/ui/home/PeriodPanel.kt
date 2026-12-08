@@ -42,6 +42,7 @@ import com.cuppie.cupfin.domain.periodShortcuts
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
+import com.cuppie.cupfin.ui.common.MonthPager
 import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
 import java.time.LocalDate
@@ -123,45 +124,41 @@ private fun RangeCalendar(current: Period, today: LocalDate, onPick: (Period) ->
     val selected = current as? Period.Range
 
     Column(Modifier.fillMaxWidth().padding(16.dp)) {
-        Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NavButton(Glyphs.ChevronLeft, "Предыдущий месяц", enabled = monthsBack < MAX_MONTHS_BACK) { monthsBack++ }
-            Text(monthLabel(month, today), style = cupText(16, 800), textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.weight(1f))
-            NavButton(Glyphs.ChevronRight, "Следующий месяц", enabled = monthsBack > 0) { monthsBack-- }
-        }
-        Text(
-            if (first == null) "Выберите первый день" else "Теперь выберите последний день",
-            style = cupText(13, 700),
-            color = CupFinColors.TextSecondary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).height(20.dp),
-        )
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp).height(20.dp)) {
-            Ru.weekdayShort.forEach {
-                Text(it, style = cupText(12, 700), color = CupFinColors.TextTertiary, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-        MonthGrid(month) { date, col ->
-            val future = date > today
-            val inBand = first == null && selected != null && date >= selected.start && date <= selected.end
-            val on = date == first || inBand
-            val dim = month.lengthOfMonth()
-            val leftRound = !inBand || date == selected.start || col == 0 || date.dayOfMonth == 1
-            val rightRound = !inBand || date == selected.end || col == 6 || date.dayOfMonth == dim
-            DayCell(
-                day = date.dayOfMonth,
-                label = "${date.dayOfMonth} ${Ru.monthGenitive[date.monthValue - 1]}",
-                selected = on,
-                today = date == today,
-                enabled = !future,
-                shape = RoundedCornerShape(
-                    topStart = if (leftRound) 14.dp else 0.dp, bottomStart = if (leftRound) 14.dp else 0.dp,
-                    topEnd = if (rightRound) 14.dp else 0.dp, bottomEnd = if (rightRound) 14.dp else 0.dp,
-                ),
-            ) {
-                val a = first
-                if (a == null) first = date
-                else onPick(Period.Range(minOf(a, date), maxOf(a, date)))
+        MonthPager(
+            today, monthsBack, MAX_MONTHS_BACK, { monthsBack = it },
+            subtitle = {
+                Text(
+                    if (first == null) "Выберите первый день" else "Теперь выберите последний день",
+                    style = cupText(13, 700),
+                    color = CupFinColors.TextSecondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp).height(20.dp),
+                )
+            },
+        ) { month ->
+            MonthGrid(month) { date, col ->
+                val future = date > today
+                val inBand = first == null && selected != null && date >= selected.start && date <= selected.end
+                val on = date == first || inBand
+                val dim = month.lengthOfMonth()
+                val leftRound = !inBand || date == selected.start || col == 0 || date.dayOfMonth == 1
+                val rightRound = !inBand || date == selected.end || col == 6 || date.dayOfMonth == dim
+                DayCell(
+                    day = date.dayOfMonth,
+                    label = "${date.dayOfMonth} ${Ru.monthGenitive[date.monthValue - 1]}",
+                    selected = on,
+                    today = date == today,
+                    enabled = !future,
+                    weekend = col >= 5,
+                    shape = RoundedCornerShape(
+                        topStart = if (leftRound) 14.dp else 0.dp, bottomStart = if (leftRound) 14.dp else 0.dp,
+                        topEnd = if (rightRound) 14.dp else 0.dp, bottomEnd = if (rightRound) 14.dp else 0.dp,
+                    ),
+                ) {
+                    val a = first
+                    if (a == null) first = date
+                    else onPick(Period.Range(minOf(a, date), maxOf(a, date)))
+                }
             }
         }
         Box(
@@ -205,6 +202,7 @@ fun DayCell(
     selected: Boolean,
     today: Boolean,
     enabled: Boolean,
+    weekend: Boolean = false,
     shape: RoundedCornerShape = RoundedCornerShape(14.dp),
     onClick: () -> Unit,
 ) {
@@ -220,7 +218,11 @@ fun DayCell(
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Text(day.toString(), style = cupText(16, 700, tabular = true), color = if (selected) Color.White else CupFinColors.Accent)
+        Text(day.toString(), style = cupText(16, 700, tabular = true), color = when {
+            selected -> Color.White
+            weekend -> CupFinColors.Weekend
+            else -> CupFinColors.Accent
+        })
     }
 }
 

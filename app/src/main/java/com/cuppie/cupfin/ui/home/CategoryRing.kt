@@ -15,7 +15,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -57,14 +60,22 @@ private const val LABEL_R = R + 32f
 /** The cap's angular radius: each body starts this much before its start angle, hidden under the previous cap. */
 private val DG = (CAP / R * 180f / PI).toFloat()
 
-private class Seg(val slot: Int, val start: Float, val end: Float, val share: Float)
+/** The gap left for the white rim where the first segment starts at the top. */
+private val HG = (2.5f / R * 180f / PI).toFloat()
+
+// HANDOFF §8.3: badges and percentages only on segments large enough to hold them.
+private const val ICON_MIN_DEG = 16f
+private const val LABEL_MIN_DEG = 14f
+
+/** [share] follows the animation; [target] is the final share, which decides whether a badge or label fits. */
+private class Seg(val slot: Int, val start: Float, val end: Float, val share: Float, val target: Float)
 
 /**
  * Thick ring of the seven ring slots. Each segment ends in a rounded cap that overlaps the start of
  * the next one, with a thin white rim on the overlapping side only and a white badge with the
- * category icon. The geometry took the prototype three attempts; it is kept exactly:
- * a body runs from (start − DG) to (end − DG), so its cap ends exactly at its end angle, and the last
- * segment's cap is redrawn, front half only, over the first segment's start.
+ * category icon. The geometry took the prototype five attempts; it is kept exactly: a body runs from
+ * (start − DG) to (end − DG), so its cap ends exactly at its end angle, and the closing joint at the top
+ * needs three pieces (see below).
  *
  * Animation (HANDOFF §5.3, the heaviest one): the clockwise reveal runs on the default spatial
  * spring, values re-spring on the slow spatial spring. Everything is read in the draw phase.
@@ -112,12 +123,14 @@ fun CategoryRing(
         val v = values.map { it.value.coerceAtLeast(0f) }
         val sum = v.sum().takeIf { it > 0f } ?: 1f
         val sw = sweep.value.coerceIn(0f, 1f)
+        val targetSum = slots.sum().toFloat().takeIf { it > 0f } ?: 1f
         var ang = -90f
         return v.mapIndexedNotNull { i, x ->
             val st = ang
             val en = ang + x / sum * 360f * sw
             ang = en
-            if (x <= 0f) null else Seg(i, st, en, x / sum)
+            // A category with nothing in the period draws nothing, even while its value springs to 0.
+            if (slots[i] <= 0L) null else Seg(i, st, en, x / sum, slots[i] / targetSum)
         }
     }
 
@@ -139,45 +152,74 @@ fun CategoryRing(
             (C + r * cos(angle.rad())) * k,
             (C + r * sin(angle.rad())) * k,
         )
+        val ringBox = Size(2 * R * k, 2 * R * k)
+        val ringTopLeft = Offset((C - R) * k, (C - R) * k)
+        fun arc(color: Color, from: Float, to: Float) {
+            if (to > from) drawArc(color, from, to - from, useCenter = false, topLeft = ringTopLeft, size = ringBox, style = Stroke(STROKE * k))
+        }
+        fun frontHalf(color: Color, at: Float, r: Float) {
+            val c = pt(at, R)
+            drawArc(color, at, 180f, useCenter = true, topLeft = c - Offset(r * k, r * k), size = Size(2 * r * k, 2 * r * k))
+        }
+        val first = segs.first()
+        val last = segs.last()
 
-        // Back to front: the first segment's cap must lie on top of the second's body, and so on.
+        // HANDOFF §8.3, the closing joint, piece 1: an underlay in the first segment's colour beneath
+        // everything in the zone of the last cap, so the corners around that cap are filled while small
+        // segments near the joint stay on top.
+        arc(ringColor(first.slot), -90f - DG - 3f, -90f + HG + 0.6f)
+
+        // Back to front: each cap lies over the start of the next segment.
         for (s in segs.asReversed()) {
             val color = ringColor(s.slot)
-            val cap = pt(s.end - DG, R)
-            drawCircle(Color.White, CAP_RIM * k, cap)
-            if (s.end - s.start > 0f) {
-                drawArc(
-                    color = color,
-                    startAngle = s.start - DG,
-                    sweepAngle = s.end - s.start,
-                    useCenter = false,
-                    topLeft = Offset((C - R) * k, (C - R) * k),
-                    size = Size(2 * R * k, 2 * R * k),
-                    style = Stroke(STROKE * k),
-                )
-            }
+            val capAt = s.end - DG
+            val cap = pt(capAt, R)
+            // Piece 3: the first segment's rim is only the front half; a full one would cut the underlay.
+            if (s === first) frontHalf(Color.White, capAt, CAP_RIM) else drawCircle(Color.White, CAP_RIM * k, cap)
+            // The first body starts at the top (just past the rim gap); the others start under the previous cap.
+            arc(color, if (s === first) s.start + HG else s.start - DG, capAt)
             drawCircle(color, CAP * k, cap)
         }
 
-        // Close the ring: the front half of the last cap over the first segment's start.
-        if (sweep.value > 0.985f) {
-            val last = segs.last()
-            val a = last.end - DG
-            val cap = pt(a, R)
-            for ((r, c) in listOf(CAP_RIM to Color.White, CAP to ringColor(last.slot))) {
-                drawArc(c, a, 180f, useCenter = true, topLeft = cap - Offset(r * k, r * k), size = Size(2 * r * k, 2 * r * k))
+        // Piece 2: the last cap redrawn over everything, since a small first segment's cap reaches back
+        // past the top. If the last segment is shorter than a cap, only the part its neighbour's cap
+        // does not cover (a crescent), or it would hide its small neighbours.
+        if (sweep.value > 0.985f && last !== first) {
+            val capAt = last.end - DG
+            val arcLen = (last.end - last.start) * PI.toFloat() / 180f * R
+            if (arcLen < CAP + CAP_RIM) {
+                val c1 = pt(capAt, R)
+                val c0 = pt(last.start - DG, R)
+                for ((r, color) in listOf(CAP_RIM to Color.White, CAP to ringColor(last.slot))) {
+                    val crescent = Path().apply {
+                        op(
+                            Path().apply { addOval(Rect(c1, r * k)) },
+                            Path().apply { addOval(Rect(c0, CAP_RIM * k)) },
+                            PathOperation.Difference,
+                        )
+                    }
+                    drawPath(crescent, color)
+                }
+            } else {
+                frontHalf(Color.White, capAt, CAP_RIM)
+                frontHalf(ringColor(last.slot), capAt, CAP)
             }
         }
 
         for (s in segs) {
-            val cap = pt(s.end - DG, R)
-            drawCircle(Color.White, BADGE * k, cap)
-            translate(cap.x - ICON / 2 * k, cap.y - ICON / 2 * k) {
-                with(icons[s.slot]) { draw(Size(ICON * k, ICON * k), colorFilter = ColorFilter.tint(CupFinColors.Accent)) }
+            val sweepDeg = s.target * 360f
+            if (sweepDeg >= ICON_MIN_DEG) {
+                val cap = pt(s.end - DG, R)
+                drawCircle(Color.White, BADGE * k, cap)
+                translate(cap.x - ICON / 2 * k, cap.y - ICON / 2 * k) {
+                    with(icons[s.slot]) { draw(Size(ICON * k, ICON * k), colorFilter = ColorFilter.tint(CupFinColors.Accent)) }
+                }
             }
-            val label = measurer.measure("${(s.share * 100).roundToInt()}%", pctStyle)
-            val at = pt((s.start + s.end) / 2f, LABEL_R)
-            drawText(label, topLeft = Offset(at.x - label.size.width / 2f, at.y - label.size.height / 2f))
+            if (sweepDeg >= LABEL_MIN_DEG) {
+                val label = measurer.measure("${(s.share * 100).roundToInt()}%", pctStyle)
+                val at = pt((s.start + s.end) / 2f, LABEL_R)
+                drawText(label, topLeft = Offset(at.x - label.size.width / 2f, at.y - label.size.height / 2f))
+            }
         }
 
         drawCentre(measurer.measure(headline(center.value.toDouble(), total).number, totalStyle), 106f, k)
