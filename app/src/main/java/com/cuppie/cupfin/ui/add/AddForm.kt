@@ -27,10 +27,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,15 +43,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -83,6 +76,7 @@ import com.cuppie.cupfin.ui.components.CategoryToggleTile
 import com.cuppie.cupfin.ui.shell.BACK_SHRINK
 import com.cuppie.cupfin.ui.components.SegmentedSwitch
 import com.cuppie.cupfin.ui.components.CircleButton
+import com.cuppie.cupfin.ui.components.TextInput
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
@@ -358,16 +352,7 @@ private fun MoreTile(count: Int, onClick: () -> Unit, onLongClick: () -> Unit, m
         modifier
             .height(80.dp)
             .clip(RoundedCornerShape(20.dp))
-            .drawBehind {
-                val w = 2.dp.toPx()
-                drawRoundRect(
-                    CupFinColors.Disabled,
-                    topLeft = Offset(w / 2, w / 2),
-                    size = Size(size.width - w, size.height - w),
-                    cornerRadius = CornerRadius(20.dp.toPx() - w / 2),
-                    style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
-                )
-            }
+            .drawBehind { dashedTile(CupFinColors.Disabled) }
             // A long press opens the editor too: with nothing pinned it is the only way in.
             .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick)
             .semantics { contentDescription = "Ещё $count категорий" },
@@ -402,23 +387,11 @@ private fun SaveButton(onSave: () -> Unit, sheet: SheetMotion, enabled: Boolean,
 @Composable
 private fun NameField(form: AddFormState, modifier: Modifier) {
     val focus = LocalFocusManager.current
-    BasicTextField(
-        state = form.subName,
-        modifier = modifier.semantics { contentDescription = "Название подписки" },
-        textStyle = cupText(15, 700).copy(color = CupFinColors.Accent),
-        lineLimits = TextFieldLineLimits.SingleLine,
+    TextInput(
+        form.subName, "Название", "Название подписки", cupText(15, 700), modifier,
+        container = CupFinColors.Tonal, inset = 18.dp,
         inputTransformation = InputTransformation.maxLengthTrim(MAX_NAME),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
         onKeyboardAction = { focus.clearFocus() },
-        cursorBrush = SolidColor(CupFinColors.Accent),
-        decorator = { field ->
-            Box(
-                Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(CupFinColors.Tonal).padding(horizontal = 18.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                if (form.subName.text.isEmpty()) Text("Название", style = cupText(15, 700), color = CupFinColors.TextSecondary)
-                field()
-            }
-        },
     )
 }

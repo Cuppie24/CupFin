@@ -23,9 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -39,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -54,6 +51,7 @@ import com.cuppie.cupfin.ui.components.SegmentedSwitch
 import com.cuppie.cupfin.ui.components.tint
 import com.cuppie.cupfin.ui.shell.pagePadding
 import com.cuppie.cupfin.ui.components.PillButton
+import com.cuppie.cupfin.ui.components.TextInput
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
@@ -183,19 +181,9 @@ fun CategoryEditorSheet(editor: CategoryEditor, onSave: (Category) -> Unit) {
                 Box(Modifier.size(40.dp).background(CupFinColors.Card, CircleShape), contentAlignment = Alignment.Center) {
                     PathIcon(editor.icon, size = 20.dp, tint = Color(editor.color))
                 }
-                BasicTextField(
-                    state = editor.name,
-                    modifier = Modifier.weight(1f).semantics { contentDescription = "Название категории" },
-                    textStyle = cupText(17, 700).copy(color = CupFinColors.Accent),
-                    lineLimits = TextFieldLineLimits.SingleLine,
+                TextInput(
+                    editor.name, "Название", "Название категории", cupText(17, 700), Modifier.weight(1f),
                     inputTransformation = InputTransformation.maxLength(Categories.NAME_MAX),
-                    cursorBrush = SolidColor(CupFinColors.Accent),
-                    decorator = { field ->
-                        Box(contentAlignment = Alignment.CenterStart) {
-                            if (editor.name.text.isEmpty()) Text("Название", style = cupText(17, 700), color = CupFinColors.TextSecondary)
-                            field()
-                        }
-                    },
                 )
             }
             EditorLabel("Иконка")

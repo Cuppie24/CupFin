@@ -40,9 +40,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -222,18 +220,9 @@ fun QuickTileEditor(form: AddFormState, motion: TileEditMotion, top: Dp, modifie
                     val cur = preview ?: q.pins
                     val used = firstSlots + cur.size
                     val hole = dragKey?.let { k -> cur.indexOf(k).takeIf { it >= 0 }?.plus(firstSlots) } ?: -1
-                    val w = 2.dp.toPx()
                     for (i in 0 until QuickTiles.QUICK_SLOTS) {
                         if (i < used && i != hole) continue
-                        val o = g.pos(i, g.openTop)
-                        drawRoundRect(
-                            Color.White,
-                            topLeft = o + Offset(w / 2, w / 2),
-                            size = Size(g.tileW - w, 80.dp.toPx() - w),
-                            cornerRadius = CornerRadius(20.dp.toPx() - w / 2),
-                            style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
-                            alpha = 0.5f * f,
-                        )
+                        dashedTile(Color.White, g.pos(i, g.openTop), Size(g.tileW, 80.dp.toPx()), alpha = 0.5f * f)
                     }
                 },
         ) {
@@ -343,14 +332,7 @@ private fun MoreGhost(count: Int, width: Dp, fade: () -> Float, pos: () -> Offse
             .drawWithCache {
                 val label = measure(measurer, "Ещё $count", style, size.width)
                 onDrawBehind {
-                    val w = 2.dp.toPx()
-                    drawRoundRect(
-                        CupFinColors.Disabled,
-                        topLeft = Offset(w / 2, w / 2),
-                        size = Size(size.width - w, size.height - w),
-                        cornerRadius = CornerRadius(20.dp.toPx() - w / 2),
-                        style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
-                    )
+                    dashedTile(CupFinColors.Disabled)
                     val fg = lerp(CupFinColors.Accent, Color.White, fade())
                     tileContent(painter, label, fg, fg, 1f)
                 }

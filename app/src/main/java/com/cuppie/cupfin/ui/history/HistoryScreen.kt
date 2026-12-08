@@ -27,9 +27,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,7 +41,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -68,6 +65,7 @@ import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.ui.components.TransactionContent
 import com.cuppie.cupfin.ui.shell.pagePadding
 import com.cuppie.cupfin.ui.components.PillButton
+import com.cuppie.cupfin.ui.components.TextInput
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcons
@@ -137,23 +135,11 @@ fun HistoryScreen(vm: AppViewModel, list: LazyListState, onOpenFilter: () -> Uni
 private fun SearchRow(query: TextFieldState, activeFilters: Int, onOpenFilter: () -> Unit) {
     val focus = LocalFocusManager.current
     Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        BasicTextField(
-            state = query,
-            modifier = Modifier.weight(1f).height(52.dp).semantics { contentDescription = "Поиск по операциям" },
-            textStyle = cupText(16, 600).copy(color = CupFinColors.Accent),
-            lineLimits = TextFieldLineLimits.SingleLine,
+        TextInput(
+            query, "Поиск", "Поиск по операциям", cupText(16, 600), Modifier.weight(1f).height(52.dp),
+            container = CupFinColors.Tonal, inset = 22.dp,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             onKeyboardAction = { focus.clearFocus() },
-            cursorBrush = SolidColor(CupFinColors.Accent),
-            decorator = { field ->
-                Box(
-                    Modifier.fillMaxSize().clip(RoundedCornerShape(26.dp)).background(CupFinColors.Tonal).padding(horizontal = 22.dp),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    if (query.text.isEmpty()) Text("Поиск", style = cupText(16, 600), color = CupFinColors.TextSecondary)
-                    field()
-                }
-            },
         )
         FilterButton(activeFilters, onOpenFilter)
     }

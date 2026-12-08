@@ -12,10 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +26,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
@@ -46,6 +43,7 @@ import com.cuppie.cupfin.ui.layer.Scrim
 import com.cuppie.cupfin.ui.layer.consumeTaps
 import com.cuppie.cupfin.ui.layer.rememberReveal
 import com.cuppie.cupfin.ui.layer.shown
+import com.cuppie.cupfin.ui.components.TextInput
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
@@ -115,21 +113,11 @@ fun NoteOverlay(form: AddFormState, top: Dp) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            BasicTextField(
-                state = form.comment,
-                modifier = Modifier.weight(1f).focusRequester(focus).semantics { contentDescription = "Комментарий" },
-                textStyle = cupText(17, 600).copy(color = CupFinColors.Accent),
-                lineLimits = TextFieldLineLimits.SingleLine,
+            TextInput(
+                form.comment, "Комментарий", "Комментарий", cupText(17, 600), Modifier.weight(1f).focusRequester(focus),
                 inputTransformation = InputTransformation.maxLength(COMMENT_MAX),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 onKeyboardAction = { form.closeNote() },
-                cursorBrush = SolidColor(CupFinColors.Accent),
-                decorator = { field ->
-                    Box(contentAlignment = Alignment.CenterStart) {
-                        if (form.comment.text.isEmpty()) Text("Комментарий", style = cupText(17, 600), color = CupFinColors.TextSecondary)
-                        field()
-                    }
-                },
             )
             CircleButton(
                 Glyphs.Check, "Готово", form::closeNote,
