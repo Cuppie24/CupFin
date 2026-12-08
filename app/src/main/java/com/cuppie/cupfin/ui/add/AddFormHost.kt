@@ -1,0 +1,146 @@
+package com.cuppie.cupfin.ui.add
+
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import com.cuppie.cupfin.ui.layer.BackGesture
+import com.cuppie.cupfin.ui.shell.BACK_SHRINK
+import com.cuppie.cupfin.ui.theme.CupFinColors
+import com.cuppie.cupfin.ui.theme.Springs
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import kotlin.math.min
+
+
+/** Open progress of the form: [grow] on the default spatial spring, [fade] on effects. Shared with "+". */
+@Stable
+class FormMotion {
+    val grow = Animatable(0f)
+    val fade = Animatable(0f)
+
+    /** Predictive-back progress (0…1): the open form shrinks with the edge swipe. */
+    val back = Animatable(0f)
+    val active: Boolean get() = grow.value > 0.001f || fade.value > 0.001f
+
+    /** Fully open and opaque over the whole screen: nothing under it needs drawing. */
+    val covers: Boolean get() = grow.value >= 0.999f && fade.value >= 0.999f && back.value == 0f
+}
+
+@Composable
+fun rememberFormMotion(open: Boolean): FormMotion {
+    val motion = remember { FormMotion() }
+    val spatial = Springs.spatial<Float>()
+    val effects = Springs.effects<Float>()
+    LaunchedEffect(open) {
+        val target = if (open) 1f else 0f
+        coroutineScope {
+            launch { motion.grow.animateTo(target, spatial) }
+            motion.fade.animateTo(target, effects)
+        }
+    }
+    return motion
+}
+
+/**
+ * The add form, opened by a container transform from "+" (HANDOFF §5.2, §9): the black square grows
+ * into the full page, keeping rounded corners (24 → 40), and turns page-coloured while the page
+ * behind darkens to 55 %. The form is laid out full-screen once and only clipped to the growing
+ * rectangle, so the transform never re-measures it.
+ */
+@Composable
+fun AddFormHost(form: AddFormState, motion: FormMotion, today: LocalDate, onSave: () -> Unit, modifier: Modifier = Modifier) {
+    val active by remember { derivedStateOf { motion.active } }
+    // Edge swipe on the form itself shrinks it (Material predictive back); on release it collapses
+    // into its origin as the shrink springs back, so it lands exactly on "+" or the row.
+    val back = motion.back
+    val spatial = Springs.spatial<Float>()
+    LaunchedEffect(form.open) { if (form.open) back.snapTo(0f) else back.animateTo(0f, spatial) }
+    if (!form.open && !active) return
+    // Each layer inside the form (calendar, category sheet, comment, tile editor, delete dialog)
+    // registers its own back while open, after this one, so it takes back first.
+    BackGesture(enabled = form.open, progress = back, onBack = form::back)
+    val navBottom = WindowInsets.navigationBars.getBottom(LocalDensity.current).toFloat()
+
+    Box(modifier.fillMaxSize()) {
+        // The scrim is hidden under the form once it covers the screen: skip its full-screen fill then.
+        Box(Modifier.fillMaxSize().drawBehind { if (!motion.covers) drawRect(CupFinColors.Accent, alpha = 0.55f * motion.fade.value.coerceIn(0f, 1f)) })
+        Box(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    val f = motion.grow.value
+                    // From the tapped subscription row, or from "+" (16 dp from the right, 24 dp above
+                    // the navigation bar).
+                    val o = form.origin
+                    val fl = o?.left ?: (size.width - 88.dp.toPx())
+                    val ft = o?.top ?: (size.height - navBottom - 96.dp.toPx())
+                    val fr = o?.right ?: (size.width - 16.dp.toPx())
+                    val fb = o?.bottom ?: (size.height - navBottom - 24.dp.toPx())
+                    val r0 = if (o == null) 24f else if (form.originDark) 26f else 22f
+                    val rect = RoundRect(
+                        left = fl * (1f - f),
+                        top = ft * (1f - f),
+                        right = fr + (size.width - fr) * f,
+                        bottom = fb + (size.height - fb) * f,
+                        cornerRadius = CornerRadius((r0 + (40f - r0) * min(1f, f * 2f)).coerceAtLeast(0f).dp.toPx()),
+                    )
+                    shape = GenericShape { _, _ -> addRoundRect(rect) }
+                    clip = true
+                    val s = 1f - BACK_SHRINK * back.value.coerceIn(0f, 1f)
+                    scaleX = s
+                    scaleY = s
+                    shadowElevation = 12.dp.toPx()
+                    // A white row is already on screen: fade the surface in over it quickly.
+                    alpha = if (o == null) 1f else (motion.fade.value * 6f).coerceIn(0f, 1f)
+                }
+                .drawBehind {
+                    val from = if (form.origin == null || form.originDark) CupFinColors.Accent else CupFinColors.Card
+                    drawRect(lerp(from, CupFinColors.Page, (motion.fade.value * 1.6f).coerceIn(0f, 1f)))
+                }
+                // Open: swallow stray taps. Closing: nothing inside reacts any more.
+                .then(if (form.open) Modifier.pointerInput(Unit) { detectTapGestures { } } else Modifier.blockTouches()),
+        ) {
+            Box(
+                Modifier.fillMaxSize().graphicsLayer {
+                    alpha = ((motion.fade.value - 0.25f) / 0.75f).coerceIn(0f, 1f)
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
+                },
+            ) {
+                FormContent(form, today, onSave)
+            }
+        }
+    }
+}
+
+private fun Modifier.blockTouches() = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+    }
+}
+
