@@ -1,6 +1,8 @@
 package com.cuppie.cupfin.ui.settings
 
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import com.cuppie.cupfin.ui.components.CircleButton
@@ -100,7 +102,7 @@ class CategoryEditor {
 
 /**
  * The editor sheet (HANDOFF §12a): title, a Расход / Доход switch for a new category only, the name with
- * a live preview of the icon in the chosen colour, 24 icons (6 × 4), 7 colours and Сохранить, dimmed and
+ * a live preview of the icon in the chosen colour, 30 icons (6 × 5), 14 colours and Сохранить, dimmed and
  * inert while the name is empty.
  */
 @Composable
@@ -147,29 +149,32 @@ fun CategoryEditorSheet(editor: CategoryEditor, onSave: (Category) -> Unit, onDe
                     inputTransformation = InputTransformation.maxLength(Categories.NAME_MAX),
                 )
             }
-            EditorLabel("Иконка")
-            Categories.editorIcons.chunked(6).forEach { row ->
-                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { path -> IconChoice(path, path == editor.icon, Modifier.weight(1f)) { editor.icon = path } }
+            // Icons and colours scroll when the keyboard leaves too little room for all of them.
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                EditorLabel("Иконка")
+                Categories.editorIcons.chunked(6).forEach { row ->
+                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { path -> IconChoice(path, path == editor.icon, Modifier.weight(1f)) { editor.icon = path } }
+                    }
                 }
-            }
-            EditorLabel("Цвет")
-            Categories.palette.withIndex().chunked(7).forEach { row ->
-                Row(Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    row.forEach { (i, c) ->
-                        val on = c == editor.color
-                        Box(
-                            Modifier
-                                .size(40.dp)
-                                .then(if (on) Modifier.border(3.dp, CupFinColors.Accent, CircleShape).padding(5.dp) else Modifier)
-                                .clip(CircleShape)
-                                .background(Color(c))
-                                .clickable(role = Role.RadioButton) { editor.color = c }
-                                .semantics {
-                                    contentDescription = "Цвет ${i + 1}"
-                                    selected = on
-                                },
-                        )
+                EditorLabel("Цвет")
+                Categories.palette.withIndex().chunked(7).forEach { row ->
+                    Row(Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        row.forEach { (i, c) ->
+                            val on = c == editor.color
+                            Box(
+                                Modifier
+                                    .size(40.dp)
+                                    .then(if (on) Modifier.border(3.dp, CupFinColors.Accent, CircleShape).padding(5.dp) else Modifier)
+                                    .clip(CircleShape)
+                                    .background(Color(c))
+                                    .clickable(role = Role.RadioButton) { editor.color = c }
+                                    .semantics {
+                                        contentDescription = "Цвет ${i + 1}"
+                                        selected = on
+                                    },
+                            )
+                        }
                     }
                 }
             }

@@ -60,10 +60,24 @@ object Categories {
         ).map { it to Direction.In }).mapIndexed { i, (t, dir) -> Category(t.first, t.second, t.third, dir, palette[ringColour[t.first] ?: (i % 7)]) }
     }
 
-    /** HANDOFF §12a: the editor's 24 icons (6 × 4). */
+    /** HANDOFF §12a: the editor's 30 icons (6 × 5); the last row: pets (paw, fish) and health (pill, first aid, tooth, pulse). */
     val editorIcons: List<String> = defaults.filter { it.direction == Direction.Out }.map { it.icon } +
         listOf("salary", "freelance", "refund", "interest", "sale", "cashback", "debt_in").map { id -> defaults.first { it.id == id }.icon } +
-        listOf("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2", "M4 20V10M10 20V4M16 20v-7M22 20H2")
+        listOf("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2", "M4 20V10M10 20V4M16 20v-7M22 20H2") +
+        listOf(
+            // Paw: four toes and the pad.
+            "M3.7 11a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM7.2 6.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM13.2 6.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM16.7 11a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM12 12.5c-2.5 0-5 3-5 5.2 0 1.6 1.3 2.3 2.7 2.3 1 0 1.5-.5 2.3-.5s1.3.5 2.3.5c1.4 0 2.7-.7 2.7-2.3 0-2.2-2.5-5.2-5-5.2z",
+            // Fish.
+            "M3 12c3-5 10-6 14-2l4-3v10l-4-3c-4 4-11 3-14-2zM8 11h.01",
+            // Pill.
+            "M10.5 3.5a4.95 4.95 0 0 1 7 7l-7 7a4.95 4.95 0 0 1-7-7zM7 7l7 7",
+            // First-aid kit.
+            "M4 7h16v12H4zM9 7V5h6v2M12 10v6M9 13h6",
+            // Tooth.
+            "M7 4c-2 0-3 1.5-3 4 0 3 1.5 4 2 7s1 6 2.5 6 1.5-5 3.5-5 2 5 3.5 5 2-3 2.5-6 2-4 2-7c0-2.5-1-4-3-4s-3 1-5 1-3-1-5-1z",
+            // Pulse.
+            "M3 12h4l2-5 4 10 2-5h6",
+        )
 
     private class Catalog(val all: List<Category>) {
         val expense = all.filter { it.direction == Direction.Out }
