@@ -9,8 +9,8 @@ import java.time.LocalTime
 
 class HistoryTest {
     private val today = LocalDate.of(2026, 12, 5)
-    private fun tx(id: Long, day: Int, title: String, cat: String, amount: Long, dir: Direction = Direction.Out) =
-        Transaction(id, LocalDate.of(2026, 12, day), LocalTime.NOON, title, cat, amount, dir)
+    private fun tx(id: Long, day: Int, note: String, cat: String, amount: Long, dir: Direction = Direction.Out) =
+        Transaction(id, LocalDate.of(2026, 12, day), LocalTime.NOON, "", cat, amount, dir, comment = note)
 
     private val all = listOf(
         tx(1, 5, "Korzinka", "food", 100_000),
@@ -32,7 +32,7 @@ class HistoryTest {
     @Test fun directionCategoryAndSearch() {
         assertEquals(listOf(1L, 3L), filterHistory(all, filter(DirFilter.Out), today).list.map { it.id })
         assertEquals(listOf(3L), filterHistory(all, filter(cats = setOf("taxi")), today).list.map { it.id })
-        // Search matches the title or the category name, case-insensitively.
+        // Search matches the comment or the category name, case-insensitively.
         assertEquals(listOf(1L), filterHistory(all, filter(q = "KORZ"), today).list.map { it.id })
         assertEquals(listOf(3L), filterHistory(all, filter(q = "трансп"), today).list.map { it.id })
     }
