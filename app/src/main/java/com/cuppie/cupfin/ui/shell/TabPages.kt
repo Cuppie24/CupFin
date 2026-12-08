@@ -2,7 +2,8 @@ package com.cuppie.cupfin.ui.shell
 
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -191,8 +192,13 @@ fun TabPages(
                                     scaleY = 1f - BACK_SHRINK * b
                                     shape = BackCorner
                                     clip = b > 0f
+                                    // Fade by drawing each op with alpha instead of an off-screen
+                                    // full-screen copy (the trace's worst frames).
+                                    compositingStrategy = CompositingStrategy.ModulateAlpha
                                 }
-                                .background(CupFinColors.Page)
+                                // The window already paints the page colour; only the shrinking page
+                                // needs its own, so the tab behind does not show through it.
+                                .drawBehind { if (motion.leaving == t) drawRect(CupFinColors.Page) }
                         } else {
                             Modifier.notPlaced()
                         },

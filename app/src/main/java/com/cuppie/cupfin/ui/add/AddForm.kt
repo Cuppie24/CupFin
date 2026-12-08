@@ -48,6 +48,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
@@ -94,7 +95,13 @@ private const val TRASH_ICON = "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6
 class FormMotion {
     val grow = Animatable(0f)
     val fade = Animatable(0f)
+
+    /** Predictive-back progress (0…1): the open form shrinks with the edge swipe. */
+    val back = Animatable(0f)
     val active: Boolean get() = grow.value > 0.001f || fade.value > 0.001f
+
+    /** Fully open and opaque over the whole screen: nothing under it needs drawing. */
+    val covers: Boolean get() = grow.value >= 0.999f && fade.value >= 0.999f && back.value == 0f
 }
 
 @Composable
@@ -123,7 +130,7 @@ fun AddFormHost(form: AddFormState, motion: FormMotion, today: LocalDate, onSave
     val active by remember { derivedStateOf { motion.active } }
     // Edge swipe on the form itself shrinks it (Material predictive back); on release it collapses
     // into its origin as the shrink springs back, so it lands exactly on "+" or the row.
-    val back = remember { Animatable(0f) }
+    val back = motion.back
     val spatial = Springs.spatial<Float>()
     LaunchedEffect(form.open) { if (form.open) back.snapTo(0f) else back.animateTo(0f, spatial) }
     if (!form.open && !active) return
@@ -134,7 +141,8 @@ fun AddFormHost(form: AddFormState, motion: FormMotion, today: LocalDate, onSave
     val navBottom = WindowInsets.navigationBars.getBottom(LocalDensity.current).toFloat()
 
     Box(modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().drawBehind { drawRect(CupFinColors.Accent, alpha = 0.55f * motion.fade.value.coerceIn(0f, 1f)) })
+        // The scrim is hidden under the form once it covers the screen: skip its full-screen fill then.
+        Box(Modifier.fillMaxSize().drawBehind { if (!motion.covers) drawRect(CupFinColors.Accent, alpha = 0.55f * motion.fade.value.coerceIn(0f, 1f)) })
         Box(
             Modifier
                 .fillMaxSize()
@@ -171,7 +179,12 @@ fun AddFormHost(form: AddFormState, motion: FormMotion, today: LocalDate, onSave
                 // Open: swallow stray taps. Closing: nothing inside reacts any more.
                 .then(if (form.open) Modifier.pointerInput(Unit) { detectTapGestures { } } else Modifier.blockTouches()),
         ) {
-            Box(Modifier.fillMaxSize().graphicsLayer { alpha = ((motion.fade.value - 0.25f) / 0.75f).coerceIn(0f, 1f) }) {
+            Box(
+                Modifier.fillMaxSize().graphicsLayer {
+                    alpha = ((motion.fade.value - 0.25f) / 0.75f).coerceIn(0f, 1f)
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
+                },
+            ) {
                 FormContent(form, today, onSave)
             }
         }

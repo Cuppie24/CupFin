@@ -1,6 +1,7 @@
 package com.cuppie.cupfin.ui.common
 
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -61,8 +62,7 @@ fun DropdownOverlay(
         Box(
             Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = 0.4f * fade.value }
-                .background(CupFinColors.Accent)
+                .drawBehind { drawRect(CupFinColors.Accent, alpha = 0.4f * fade.value.coerceIn(0f, 1f)) }
                 .then(if (open) Modifier.pointerInput(Unit) { detectTapGestures { onDismiss() } } else Modifier),
         )
         Box(

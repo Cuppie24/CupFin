@@ -32,6 +32,7 @@ import com.cuppie.cupfin.ui.home.PeriodPanel
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -111,9 +112,16 @@ fun AppShell(vm: AppViewModel) {
     val form = vm.form
     val formMotion = rememberFormMotion(form.open)
     val formActive by remember { derivedStateOf { form.open || formMotion.active } }
+    // While the form or a settings page covers the whole screen, the tabs and header under it are not
+    // drawn at all (they stay composed and laid out).
+    var settingsCover by remember { mutableStateOf(false) }
+    var limitsCover by remember { mutableStateOf(false) }
+    val tabsCovered by remember { derivedStateOf { formMotion.covers || settingsCover || limitsCover } }
 
     CompositionLocalProvider(LocalContentColor provides CupFinColors.Accent) {
-    Box(Modifier.fillMaxSize().background(CupFinColors.Page)) {
+    // No background here: the window theme already paints the page colour.
+    Box(Modifier.fillMaxSize()) {
+      Box(Modifier.fillMaxSize().drawWithContent { if (!tabsCovered) drawContent() }) {
         // Composed first, so every layer above (pages, panels, the form) takes back before the tabs do.
         TabPages(
             tab = tab,
@@ -154,12 +162,13 @@ fun AppShell(vm: AppViewModel) {
                 .padding(horizontal = 16.dp)
                 .graphicsLayer { translationY = -headerY.value },
         )
+      }
 
         // Настройки and Месячные лимиты cover the tabs; the bottom bar stays on top (HANDOFF §12).
-        SlidePage(open = settingsOpen, onClose = { settingsOpen = false }) {
+        SlidePage(open = settingsOpen, onClose = { settingsOpen = false }, onCovering = { settingsCover = it }) {
             SettingsScreen(vm, onBack = { settingsOpen = false }, onLimits = { limitsOpen = true })
         }
-        SlidePage(open = limitsOpen, onClose = { limitsOpen = false }) {
+        SlidePage(open = limitsOpen, onClose = { limitsOpen = false }, onCovering = { limitsCover = it }) {
             LimitsScreen(vm, onBack = { limitsOpen = false })
         }
 

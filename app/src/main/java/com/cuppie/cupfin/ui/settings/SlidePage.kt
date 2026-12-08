@@ -1,6 +1,10 @@
 package com.cuppie.cupfin.ui.settings
 
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.graphics.CompositingStrategy
 import com.cuppie.cupfin.ui.common.BackGesture
+import kotlinx.coroutines.flow.distinctUntilChanged
 import com.cuppie.cupfin.ui.shell.BACK_SHRINK
 import com.cuppie.cupfin.ui.shell.BackCorner
 import androidx.compose.animation.core.Animatable
@@ -43,10 +47,24 @@ import kotlinx.coroutines.launch
  * while open or animating; back closes it.
  */
 @Composable
-fun SlidePage(open: Boolean, onClose: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun SlidePage(
+    open: Boolean,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    onCovering: (Boolean) -> Unit = {},
+    content: @Composable () -> Unit,
+) {
     val slide = remember { Animatable(0f) }
     val fade = remember { Animatable(0f) }
     val back = remember { Animatable(0f) }
+    // True while the page is settled and opaque over the whole screen, so what is under it need not be drawn.
+    val covering = rememberUpdatedState(onCovering)
+    val isOpen = rememberUpdatedState(open)
+    LaunchedEffect(Unit) {
+        snapshotFlow { isOpen.value && slide.value >= 0.999f && fade.value >= 0.999f && back.value == 0f }
+            .distinctUntilChanged()
+            .collect { covering.value(it) }
+    }
     val spatial = Springs.spatial<Float>()
     val effectsSlow = Springs.effectsSlow<Float>()
     LaunchedEffect(open) {
@@ -74,6 +92,7 @@ fun SlidePage(open: Boolean, onClose: () -> Unit, modifier: Modifier = Modifier,
                 scaleY = 1f - BACK_SHRINK * b
                 shape = BackCorner
                 clip = b > 0f
+                compositingStrategy = CompositingStrategy.ModulateAlpha
             }
             .background(CupFinColors.Page)
             // Nothing underneath reacts while the page is up.
