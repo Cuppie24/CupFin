@@ -85,7 +85,7 @@ internal fun FormContent(form: AddFormState, today: LocalDate, accounts: List<Ac
     var root by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var pill by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val sheet = form.sheetMotion
-    val tileEdit = remember { TileEditMotion() }
+    val tileEdit = form.tileMotion
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val sub = form.mode == FormMode.Subscription
     val tpl = form.mode == FormMode.Template

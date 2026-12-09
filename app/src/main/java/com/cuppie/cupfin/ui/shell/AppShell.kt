@@ -526,8 +526,10 @@ fun AppShell(vm: AppViewModel) {
                 if (formActive && settingsMotion.slide.value > 0.003f) {
                     formMotion.fade.value.coerceIn(0f, 1f)
                 } else if (formActive) {
-                    // HANDOFF §5.2: hidden while "Все категории" is up; it fades as the sheet rises.
-                    (1f - detailsMotion.progress * (1f - formMotion.fade.value.coerceIn(0f, 1f))) * (1f - form.sheetMotion.progress)
+                    // HANDOFF §5.2, §9: hidden while "Все категории" or quick-tile edit mode is up; it fades
+                    // as the sheet rises and as the editor's scrim darkens.
+                    (1f - detailsMotion.progress * (1f - formMotion.fade.value.coerceIn(0f, 1f))) *
+                        (1f - form.sheetMotion.progress) * (1f - form.tileMotion.fade.value.coerceIn(0f, 1f))
                 } else {
                     1f
                 }

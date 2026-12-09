@@ -60,6 +60,9 @@ class AddFormState(
 
     /** The "Все категории" sheet's position, also read by the "×" button, which hides while it is up. */
     val sheetMotion = SheetMotion()
+
+    /** Quick-tile edit mode's progress; the "×" button hides while it is up too (HANDOFF §9). */
+    val tileMotion = TileEditMotion()
     val sheetQuery = TextFieldState()
 
     /** Subscription mode: the subscription being edited (null = new), its name and charge day. */
