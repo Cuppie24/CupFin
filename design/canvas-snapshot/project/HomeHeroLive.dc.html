@@ -31,11 +31,11 @@ button{font-family:inherit;cursor:pointer}
     </button>
     <div style="margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--ink2)">{{ioCaption}}</div>
     <div style="display: flex; gap: {{ioGap}}; height: 20px">
-      <div style="flex: none; width: {{ioOutW}}; height: 20px; border-radius: 10px; background: {{ioOutBg}}"></div>
-      <div style="flex: 1; min-width: 0; height: 20px; border-radius: 10px; background: {{ioInBg}}; display: {{ioInD}}"></div>
+      <button onClick="{{ ioOutOpen }}" aria-label="Расходы {{ioOutT}}, открыть в истории" style="flex: none; width: {{ioOutW}}; height: 20px; padding: 0; border: 0; border-radius: 10px; background: {{ioOutBg}}"></button>
+      <button onClick="{{ ioInOpen }}" aria-label="Доходы {{ioInT}}, открыть в истории" style="flex: 1; min-width: 0; height: 20px; padding: 0; border: 0; border-radius: 10px; background: {{ioInBg}}; display: {{ioInD}}"></button>
     </div>
     <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums">
-      <span style="color: var(--ink)">Расходы {{ioOutT}}</span><span style="color: var(--green)">Доходы {{ioInT}}</span>
+      <button onClick="{{ ioOutOpen }}" tabindex="-1" aria-hidden="true" style="padding: 0; border: 0; background: transparent; font: inherit; color: var(--ink)">Расходы {{ioOutT}}</button><button onClick="{{ ioInOpen }}" tabindex="-1" aria-hidden="true" style="padding: 0; border: 0; background: transparent; font: inherit; color: var(--green)">Доходы {{ioInT}}</button>
     </div>
   </div>
 
@@ -643,6 +643,25 @@ button{font-family:inherit;cursor:pointer}
     <button onClick="{{ adDdClose }}" aria-label="Закрыть список счетов" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 32px 32px 0 0; background: var(--scrim); opacity: {{adDdScrim}}; cursor: default; z-index: 2; pointer-events: {{adDdPE}}"></button>
   </div>
 
+  <button onClick="{{ wpClose }}" aria-label="Закрыть" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 0; border: 0; background: var(--scrim); opacity: {{wpScrim}}; cursor: default; z-index: 8; pointer-events: {{wpPE}}"></button>
+  <div onPointerDown="{{ wpDown }}" onPointerMove="{{ wpMove }}" onPointerUp="{{ wpUp }}" onPointerCancel="{{ wpUp }}" style="position: absolute; left: 0; bottom: 0; width: 390px; box-sizing: border-box; padding: 10px 16px 24px 16px; border-radius: 32px 32px 0 0; background: var(--surface); box-shadow: 0 -8px 32px rgba(27,27,31,0.12); z-index: 9; pointer-events: {{wpPE}}; transform: translateY({{wpY}}); touch-action: none; display: flex; flex-direction: column">
+    <div style="width: 48px; height: 5px; border-radius: 3px; background: var(--line); align-self: center"></div>
+    <div style="margin-top: 14px; padding: 0 4px; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; line-height: 28px">Удалить все данные?</div>
+    <div style="margin-top: 2px; padding: 0 4px; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--ink2); font-variant-numeric: tabular-nums">{{wpInfo}}</div>
+    <div role="alert" style="margin-top: 12px; padding: 14px 16px; border-radius: 20px; background: var(--warnBg); color: var(--warnInk); display: flex; gap: 12px">
+      <svg aria-hidden="true" style="flex: none; margin-top: 1px" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"></path></svg>
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px">
+        <div>Все операции, переводы, счета, подписки, шаблоны и лимиты удалятся навсегда, категории вернутся к исходным. Отменить нельзя.</div>
+        <div>{{wpDrive}}</div>
+      </div>
+    </div>
+    <button onPointerDown="{{ wpHoldDown }}" onPointerUp="{{ wpHoldUp }}" onPointerLeave="{{ wpHoldUp }}" onPointerCancel="{{ wpHoldUp }}" onKeyDown="{{ wpHoldKey }}" onKeyUp="{{ wpHoldUp }}" aria-label="Удерживайте, чтобы удалить все данные" style="position: relative; margin-top: 20px; height: 52px; overflow: hidden; border: 0; border-radius: 26px; background: var(--holdBg); color: var(--onInk); font-family: inherit; font-size: 16px; font-weight: 700; transform: scale({{wpHoldS}}); touch-action: none; user-select: none">
+      <span style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--red); transform-origin: 0 50%; transform: scaleX({{wpFill}})"></span>
+      <span style="position: relative; color: {{wpHoldFg}}">{{wpHoldText}}</span>
+    </button>
+    <button onClick="{{ wpClose }}" style="align-self: center; margin-top: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: transparent; color: var(--ink2); font-family: inherit; font-size: 15px; font-weight: 700">Отмена</button>
+  </div>
+
   <button onClick="{{ pkClose }}" aria-label="Закрыть" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 0; border: 0; background: var(--scrim); opacity: {{pkScrim}}; cursor: default; z-index: 8; pointer-events: {{pkPE}}"></button>
   <div onPointerDown="{{ pkDown }}" onPointerMove="{{ pkMove }}" onPointerUp="{{ pkUp }}" onPointerCancel="{{ pkUp }}" style="position: absolute; left: 0; bottom: 0; width: 390px; box-sizing: border-box; padding: 10px 16px 24px 16px; border-radius: 32px 32px 0 0; background: var(--surface); box-shadow: 0 -8px 32px rgba(27,27,31,0.12); z-index: 9; pointer-events: {{pkPE}}; transform: translateY({{pkY}}); touch-action: none; display: flex; flex-direction: column">
     <div style="width: 48px; height: 5px; border-radius: 3px; background: var(--line); align-self: center"></div>
@@ -1239,7 +1258,7 @@ class Component extends DCLogic {
       sel: null, oSel: { g: 'month', y: 2026, m: 11 }, oGran: 'range', oView: 'list', ocm: 0, oyr: 2026, ogDir: 1, oR0: null, oPanel: false, hR0: null, hMore: 40, add: false, all: false, dateOpen: false, cm: 0, tabFrom: 0, tabDir: 1, hf: 'all', hq: '', hSel: null, hGran: 'day', hgDir: 1, hyr: 2026, hCats: [], dHf: 'all', dCats: [], tr: { open: false, from: null, to: null, amt: '', dd: null }, pk: { open: false, kind: 'cur', q: '' }, cur: 'uzs', ws: 1, theme: 'light', tplList: [['t1', 'Обед', 'out', 'cafe', 45, 'card', '', 9], ['t2', 'Такси на работу', 'out', 'taxi', 32, 'payme', '', 8], ['t3', 'Продукты на неделю', 'out', 'food', 150, 'cash', '', 7],
         ['t4', 'Интернет', 'out', 'net', 70, 'card', '', 3], ['t5', 'Аренда квартиры', 'out', 'home', 3000, 'card', '', 2], ['t6', 'Зарплата', 'in', 'salary', 9000, 'card', '', 1], ['t7', 'Кофе', 'out', 'cafe', 0, 'cash', '', 4]]
         .map((x) => ({ id: x[0], name: x[1], dir: x[2], cat: x[3], amt: x[4], acc: x[5], note: x[6], used: x[7] })), tplPage: false, tplName: '', tm: false, ta: false,
-      fAcc: null, defAcc: 'cash', faOpen: false, ad: { open: false, id: null, mode: 'merge', to: null, dd: false }, adHolding: false, ringDir: 'out', ringSel: null, ovr: null, bio: false, lock: false, bp: { open: false, mode: 'enable' }, gd: { open: false, on: false, last: '' }, expLast: '',
+      fAcc: null, defAcc: 'cash', faOpen: false, ad: { open: false, id: null, mode: 'merge', to: null, dd: false }, adHolding: false, wp: false, wpHolding: false, ringDir: 'out', ringSel: null, ovr: null, bio: false, lock: false, bp: { open: false, mode: 'enable' }, gd: { open: false, on: false, last: '' }, expLast: '',
       upd: { st: 'ok', pct: 0, ver: '0.4.0', checked: 'сегодня, 09:12' }, toast: { on: false, text: '', kind: 'ok' }, accounts: [{ id: 'cash', name: 'Наличные', ic: 'cash', start: 0 }], acc: { open: false, id: null, name: '', ic: 'wallet', def: false, fix: false, bal: '' }, note: '', noteOpen: false, link: { id: null, name: '', dir: 'out', n: 0, ns: 0 }, catPage: false, subPage: false, ce: { id: null, dir: 'out', name: '', d: 'M6 12h.01M12 12h.01M18 12h.01', col: '#257de0' }, ceOpen: false, txOpen: false, cfKind: 'sub', hPanel: false, hKind: 'date', hcm: 0, bgOpen: null, lim: false, menu: false, fm: 'tx', confirm: false, editId: null, subName: '', subSeq: 5,
       subsList: [['s1', 'Онлайн-кинотеатр', 45, 15, 'fun', true], ['s2', 'Мобильная связь', 65, 4, 'net', true], ['s3', 'Музыка', 29, 5, 'fun', true], ['s4', 'Облачное хранилище', 25, 21, 'work', false], ['s5', 'Фитнес-клуб', 350, 1, 'sport', true]].map((x) => ({ id: x[0], name: x[1], amt: x[2], day: x[3], cat: x[4], on: x[5] })), remind: true, warn: true, subPush: true, nt: { open: false, title: '', text: '' }, limits: [['food', 2000], ['taxi', 700], ['cafe', 800], ['home', 600], ['net', 350], ['other', 1150], ['fun', 400]].map((x) => ({ cat: x[0], amt: x[1] })), nl: { open: false, cat: null, amt: '' }, date: new Date(2026, 11, 5).getTime(), q: '', cat: 'food', amt: '', tab: 0,
       /* быстрые категории: первая — последняя использованная (не из закреплённых), остальные закреплены пользователем */
@@ -1346,6 +1365,26 @@ class Component extends DCLogic {
     clearInterval(this.adT); this.adT = null;
     const p = Math.min(1, (performance.now() - this.adT0) / 1600), h = this.get('adh', 0); h.x = done ? 0 : p; h.v = 0; this.go('adh', 0, 'fast');
     this.setState({ adHolding: false });
+  }
+  /* «Удалить все данные»: тот же лист, что «Удалить навсегда» у счёта, но удержание 3 с — почти вдвое дольше */
+  setWp(open) {
+    if (open) { const h = this.get('wph', 0); h.x = 0; h.v = 0; this.setState({ wp: true, wpN: { ops: this.tx.length, acc: this.state.accounts.length, subs: this.state.subsList.length, tpl: this.state.tplList.length } }); }
+    else { this.wpHoldStop(false); this.setState({ wp: false }); }
+    this.sheetGo('wps', open); this.go('wpsf', open ? 1 : 0, 'fx', 0);
+  }
+  wpHoldStart() {
+    if (this.wpT) return;
+    this.wpT0 = performance.now(); this.setState({ wpHolding: true });
+    this.wpT = setInterval(() => {
+      const p = (performance.now() - this.wpT0) / 3000;
+      if (p >= 1) { this.wpHoldStop(true); this.setWp(false); this.wipe(); this.toast('Все данные удалены', 'del'); } else this.setState({ wpTick: p });
+    }, 16);
+  }
+  wpHoldStop(done) {
+    if (!this.wpT) return;
+    clearInterval(this.wpT); this.wpT = null;
+    const p = Math.min(1, (performance.now() - this.wpT0) / 3000), h = this.get('wph', 0); h.x = done ? 1 : p; h.v = 0; if (!done) this.go('wph', 0, 'fast');
+    this.setState({ wpHolding: false });
   }
   delAccDone(id, defTo) {
     const list = this.state.accounts.filter((a) => a.id !== id);
@@ -1916,6 +1955,14 @@ class Component extends DCLogic {
     this.setState({ hCats: keys, hf: 'all', hq: '', hMore: 40 });
     this.go('per', 4, 'fast', 4);
     this.txCats().forEach((c2) => { const on = keys.indexOf(c2) >= 0 ? 1 : 0; this.go('hk_' + c2, on, 'fast', 0); this.go('hkf_' + c2, on, 'fx', 0); }); this.go('hkf_all', 0, 'fx', 1); this.go('hk_all', 0, 'fast', 1);
+    if (this.scEl[1] && this.scEl[1].scrollTop) this.scEl[1].scrollTop = 0;
+    this.setTab(1);
+  }
+  /* полоса доходов/расходов → История с фильтром «Расходы» или «Доходы», без категорий */
+  openDir(d) {
+    this.setState({ hCats: [], hf: d, dHf: d, dCats: [], hq: '', hMore: 40 });
+    this.go('per', 4, 'fast', 4);
+    this.txCats().forEach((c2) => { this.go('hk_' + c2, 0, 'fast', 0); this.go('hkf_' + c2, 0, 'fx', 0); }); this.go('hkf_all', 1, 'fx', 0); this.go('hk_all', 1, 'fast', 0);
     if (this.scEl[1] && this.scEl[1].scrollTop) this.scEl[1].scrollTop = 0;
     this.setTab(1);
   }
@@ -2504,7 +2551,7 @@ class Component extends DCLogic {
       else if (j === s.tabFrom) { op = cl(1 - tfade * 2.5); x = -s.tabDir * 72 * tp; }
       tabsFx['t' + j + 'op'] = op.toFixed(3); tabsFx['t' + j + 'x'] = px(x); tabsFx['t' + j + 'vis'] = op < 0.01 ? 'hidden' : 'visible';
     });
-    const tabBlocked = () => this.state.gd.open || this.state.lock || this.state.nl.open || this.state.tm || this.state.ta || this.state.pk.open || this.state.ad.open || this.state.tr.open || this.state.acc.open || this.state.add || this.state.menu || this.state.oPanel || this.state.hPanel || this.state.txOpen || this.state.confirm;
+    const tabBlocked = () => this.state.gd.open || this.state.wp || this.state.lock || this.state.nl.open || this.state.tm || this.state.ta || this.state.pk.open || this.state.ad.open || this.state.tr.open || this.state.acc.open || this.state.add || this.state.menu || this.state.oPanel || this.state.hPanel || this.state.txOpen || this.state.confirm;
     const pgTab = this.pager('tabs', 'tsw', 390, () => this.state.tab > 0, () => this.state.tab < 2, () => this.swipeTab(this.state.tab - 1), () => this.swipeTab(this.state.tab + 1));
     /* история: фильтр и поиск, затем группировка по дням в плоский список «заголовок + строки» */
     const catKeys = ['food', 'taxi', 'cafe', 'home', 'net', 'other', 'fun'];
@@ -2686,6 +2733,10 @@ class Component extends DCLogic {
     const swGd = this.swipe('gds', 'y', () => this.state.gd.open, (d, v) => this.hold('gds', d, v), (d, v) => { if (d > 120 || v > 900) this.setGd(false); else this.go('gds', 0, 'def', 780); });
     const swAd = this.swipe('ads', 'y', () => this.state.ad.open && !this.state.adHolding && !this.state.ad.dd, (d, v) => this.hold('ads', d, v),
       (d, v) => { if (d > 120 || v > 900) this.setAd(false); else this.go('ads', 0, 'def', 780); });
+    const swWp = this.swipe('wps', 'y', () => this.state.wp && !this.state.wpHolding, (d, v) => this.hold('wps', d, v),
+      (d, v) => { if (d > 120 || v > 900) this.setWp(false); else this.go('wps', 0, 'def', 780); });
+    const wpFill = s.wpHolding ? Math.min(1, (performance.now() - (this.wpT0 || 0)) / 3000) : cl(this.val('wph', 0));
+    const wpN = s.wpN || { ops: 0, acc: 0, subs: 0, tpl: 0 };
     const swAs = this.swipe('as', 'y', () => this.state.acc.open, (d, v) => this.hold('as', d, v),
       (d, v) => { if (d > 120 || v > 900) this.setAcc(false); else this.go('as', 0, 'def', 780); });
     const balV = this.val('bal', this.balTotal()), balBigU = Math.abs(this.get('bal', 0).to) >= 1000;
@@ -2873,6 +2924,8 @@ class Component extends DCLogic {
       ioGap: ioSum > 0 && (decIO.total <= 0 || decIO.inc <= 0) ? '0px' : '3px', ioInD: ioSum > 0 && decIO.inc <= 0 ? 'none' : 'block',
       ioOutBg: ioSum > 0 ? 'var(--ink)' : 'var(--dcd)', ioInBg: ioSum > 0 ? 'var(--green)' : 'var(--dcd)',
       ioOutT: shortSum(decIO.total), ioInT: shortSum(decIO.inc),
+      /* тап по полосе расходов или доходов — История только с этим направлением */
+      ioOutOpen: () => { if (!this.swiped()) this.openDir('out'); }, ioInOpen: () => { if (!this.swiped()) this.openDir('in'); },
       /* счета */
       acTotal: fmt(Math.round(this.balTotal()) * 1000),
       acRows: s.accounts.map((a) => { const b = this.accBal(a), df = s.accounts.length >= 2 && a.id === this.okAcc(s.defAcc), sb = [df ? 'Основной' : '', a.hid ? 'Скрыт' : ''].filter((x) => x).join(' · '); return { name: a.name, ic: this.accIc(a), def: !!sb, sub: sb, op: a.hid ? 0.45 : 1, eyeD: a.hid ? 'M3 3l18 18M10.6 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7c1.9 0 3.6-.6 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2' : 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', eyeC: a.hid ? 'var(--ink3)' : 'var(--ink2)', eyeAria: (a.hid ? 'Показать счёт ' : 'Скрыть счёт ') + a.name, hidA: a.hid ? 'true' : 'false', eye: () => { if (!this.swiped()) this.hidAcc(a.id); }, bal: (b < 0 ? '−' : '') + fmt(Math.round(Math.abs(b)) * 1000), fg: b < 0 ? 'var(--red)' : 'var(--ink)', aria: a.name + ': ' + fmt(Math.round(b) * 1000) + ' ' + this.cs(), open: () => { if (!this.swiped()) this.setAcc(true, a.id); } }; }),
@@ -2971,6 +3024,16 @@ class Component extends DCLogic {
       }),
       asCanDel: !!s.acc.id && s.accounts.length >= 2,
       asDelAsk: () => { if (this.swiped()) return; const id = this.state.acc.id; this.setAcc(false); this.timers.push(setTimeout(() => this.setAd(true, id), 160)); },
+      wpClose: () => this.setWp(false), wpScrim: (0.4 * cl(this.val('wpsf', 0))).toFixed(3), wpPE: s.wp ? 'auto' : 'none', wpY: px(Math.max(-12, this.val('wps', 780))),
+      wpDown: swWp.down, wpMove: swWp.move, wpUp: swWp.up,
+      wpInfo: [wpN.ops ? plural(wpN.ops, 'операция', 'операции', 'операций') : '', wpN.acc ? plural(wpN.acc, 'счёт', 'счёта', 'счетов') : '', wpN.subs ? plural(wpN.subs, 'подписка', 'подписки', 'подписок') : '', wpN.tpl ? plural(wpN.tpl, 'шаблон', 'шаблона', 'шаблонов') : ''].filter(Boolean).join(' · ') || 'Операций нет',
+      /* копия на Диске останется, но ежедневная автокопия перезапишет её пустой базой */
+      wpDrive: s.gd.on ? 'Копия на Google Диске (' + (s.gd.last || 'сегодня, 03:00') + ') останется, но следующая автокопия заменит её пустой.' : 'Резервной копии на Google Диске нет: вернуть данные будет неоткуда.',
+      wpHoldDown: (e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} this.wpHoldStart(); },
+      wpHoldUp: () => this.wpHoldStop(false),
+      wpHoldKey: (e) => { if (e.key === ' ' || e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); this.wpHoldStart(); } },
+      wpFill: wpFill.toFixed(3), wpHoldS: (s.wpHolding ? 0.97 : 1).toFixed(3), wpHoldFg: wpFill > 0.45 ? 'var(--onInk)' : 'var(--warnInk)',
+      wpHoldText: s.wpHolding ? 'Не отпускайте…' : 'Удерживайте, чтобы удалить',
       adClose: () => this.setAd(false), adScrim: (0.4 * cl(this.val('adsf', 0))).toFixed(3), adPE: s.ad.open ? 'auto' : 'none', adY: px(Math.max(-12, this.val('ads', 780))),
       adDown: swAd.down, adMove: swAd.move, adUp: swAd.up,
       adTitle: 'Удалить «' + (adA ? adA.name : '') + '»?', adInfo: adN === 0 ? 'Операций нет' : plural(adN, 'операция', 'операции', 'операций') + (adA ? ' · ' + accBalT(adA) + ' ' + this.cs() : ''),
@@ -3011,7 +3074,7 @@ class Component extends DCLogic {
       rdOutFg: mix('var(--onInk)', 'var(--ink)', cl((this.val('rdir', 4) - 4) / 155)), rdInFg: mix('var(--ink)', 'var(--onInk)', cl((this.val('rdir', 4) - 4) / 155)),
       rdOut: () => { if (this.state.ringDir === 'out') return; this.setState({ ringDir: 'out' }); this.go('rdir', 4, 'fast', 159); this.timers.push(setTimeout(() => this.retarget(true), 0)); },
       rdIn: () => { if (this.state.ringDir === 'in') return; this.setState({ ringDir: 'in' }); this.go('rdir', 159, 'fast', 4); this.timers.push(setTimeout(() => this.retarget(true), 0)); },
-      wipeAsk: () => { if (this.swiped()) return; this.setState({ cfKind: 'wipe' }); this.setConfirm(true); },
+      wipeAsk: () => { if (!this.swiped()) this.setWp(true); },
       ceTitle: ce.id ? 'Изменить категорию' : 'Новая категория',
       /* «Другое» удалить нельзя: в неё складывается всё, что не помещается в кольцо */
       ceCanDel: !!ce.id && ce.id !== 'other', ceDel: () => { if (this.swiped()) return; this.setState({ cfKind: 'cat' }); this.setConfirm(true); },
@@ -3061,7 +3124,6 @@ class Component extends DCLogic {
         this.setConfirm(false);
         if (this.state.cfKind === 'gdrest') { this.setGd(false); this.toast('Данные восстановлены из копии'); return; }
         if (this.state.cfKind === 'imp') { this.toast('Данные загружены из файла'); return; }
-        if (this.state.cfKind === 'wipe') { this.wipe(); this.toast('Все данные удалены', 'del'); return; }
         if (this.state.cfKind === 'lim') { const k = this.limDel; this.setState({ limits: this.state.limits.filter((x) => x.cat !== k), bgOpen: null }); this.timers.push(setTimeout(() => this.bgRetarget(false), 0)); this.toast('Лимит удалён', 'del'); return; }
         if (this.state.cfKind === 'tpl') { const id = this.state.editId; this.setAdd(false); this.setState({ tplList: this.state.tplList.filter((x) => x.id !== id), editId: null }); this.toast('Шаблон удалён', 'del'); return; }
         if (this.state.cfKind === 'merge') { const to = this.accName(this.state.ad.to); this.mergeAcc(this.state.ad.id, this.state.ad.to); this.toast('Счёт перенесён в «' + to + '»'); return; }
@@ -3085,12 +3147,12 @@ class Component extends DCLogic {
         const id = this.state.editId; this.setAdd(false); this.setState({ subsList: this.state.subsList.filter((x) => x.id !== id), editId: null });
         this.toast('Подписка удалена', 'del');
       },
-      cfTitle: s.cfKind === 'gdrest' ? 'Восстановить из копии?' : s.cfKind === 'imp' ? 'Загрузить данные из файла?' : s.cfKind === 'lim' ? 'Удалить лимит «' + (this.limDel && this.cats[this.limDel] ? this.cats[this.limDel].name : '') + '»?' : s.cfKind === 'tpl' ? 'Удалить шаблон «' + ((s.tplList.find((x) => x.id === s.editId) || {}).name || '') + '»?' : s.cfKind === 'merge' ? 'Перенести «' + (adA ? adA.name : '') + '»?' : s.cfKind === 'fix' ? 'Исправить баланс?' : s.cfKind === 'wipe' ? 'Удалить все данные?' : s.cfKind === 'tx' ? 'Удалить операцию?' : s.cfKind === 'cat' ? 'Удалить «' + (s.ce.name || (this.cats[s.ce.id] || {}).name || 'категорию') + '»?'
+      cfTitle: s.cfKind === 'gdrest' ? 'Восстановить из копии?' : s.cfKind === 'imp' ? 'Загрузить данные из файла?' : s.cfKind === 'lim' ? 'Удалить лимит «' + (this.limDel && this.cats[this.limDel] ? this.cats[this.limDel].name : '') + '»?' : s.cfKind === 'tpl' ? 'Удалить шаблон «' + ((s.tplList.find((x) => x.id === s.editId) || {}).name || '') + '»?' : s.cfKind === 'merge' ? 'Перенести «' + (adA ? adA.name : '') + '»?' : s.cfKind === 'fix' ? 'Исправить баланс?' : s.cfKind === 'tx' ? 'Удалить операцию?' : s.cfKind === 'cat' ? 'Удалить «' + (s.ce.name || (this.cats[s.ce.id] || {}).name || 'категорию') + '»?'
         : s.cfKind === 'link' ? 'Найдены операции «' + s.link.name + '»' : 'Удалить «' + ((s.subsList.filter((x) => x.id === s.editId)[0] || {}).name || 'подписку') + '»?',
-      cfText: s.cfKind === 'gdrest' ? 'Данные на телефоне заменятся копией из Google Drive (' + (s.gd.last || 'сегодня, 03:00') + '). Приложение перезапустится.' : s.cfKind === 'imp' ? 'Данные на телефоне заменятся данными из «CupFin 2026-12-09.cupfin». Приложение перезапустится.' : s.cfKind === 'lim' ? 'Расходы по категории останутся, просто без лимита. Общий бюджет месяца уменьшится.' : s.cfKind === 'tpl' ? 'Операции, добавленные по нему, останутся.' : s.cfKind === 'merge' ? (adN ? plural(adN, 'операция', 'операции', 'операций') + ' и баланс' : 'Баланс') + ' перейдут в «' + (adTo ? adTo.name : '') + '». Счёт «' + (adA ? adA.name : '') + '» исчезнет из списка.' : s.cfKind === 'fix' ? 'Лучше добавить пропущенные операции. Исправляйте, только если не помните, куда ушли деньги.' : s.cfKind === 'wipe' ? 'Все операции, подписки, шаблоны и лимиты удалятся, категории вернутся к исходным. Отменить нельзя.' : s.cfKind === 'cat' ? 'Операции не удалятся: в истории они останутся «Без категории».'
+      cfText: s.cfKind === 'gdrest' ? 'Данные на телефоне заменятся копией из Google Drive (' + (s.gd.last || 'сегодня, 03:00') + '). Приложение перезапустится.' : s.cfKind === 'imp' ? 'Данные на телефоне заменятся данными из «CupFin 2026-12-09.cupfin». Приложение перезапустится.' : s.cfKind === 'lim' ? 'Расходы по категории останутся, просто без лимита. Общий бюджет месяца уменьшится.' : s.cfKind === 'tpl' ? 'Операции, добавленные по нему, останутся.' : s.cfKind === 'merge' ? (adN ? plural(adN, 'операция', 'операции', 'операций') + ' и баланс' : 'Баланс') + ' перейдут в «' + (adTo ? adTo.name : '') + '». Счёт «' + (adA ? adA.name : '') + '» исчезнет из списка.' : s.cfKind === 'fix' ? 'Лучше добавить пропущенные операции. Исправляйте, только если не помните, куда ушли деньги.' : s.cfKind === 'cat' ? 'Операции не удалятся: в истории они останутся «Без категории».'
         : s.cfKind === 'link' ? 'От удалённой категории с этим именем остались ' + (s.link.n ? s.link.n + ' ' + (s.link.n % 10 === 1 && s.link.n % 100 !== 11 ? 'операция' : s.link.n % 10 >= 2 && s.link.n % 10 <= 4 && (s.link.n % 100 < 12 || s.link.n % 100 > 14) ? 'операции' : 'операций') : '') + (s.link.n && s.link.ns ? ' и ' : '') + (s.link.ns ? s.link.ns + ' подписк' + (s.link.ns === 1 ? 'а' : 'и') : '') + '. Привязать к новой?'
         : 'Это действие нельзя отменить.',
-      cfYesText: s.cfKind === 'gdrest' ? 'Восстановить' : s.cfKind === 'imp' ? 'Загрузить' : s.cfKind === 'merge' ? 'Перенести' : s.cfKind === 'fix' ? 'Исправить' : s.cfKind === 'link' ? 'Привязать' : s.cfKind === 'wipe' ? 'Удалить всё' : 'Удалить', cfNoText: s.cfKind === 'link' ? 'Не надо' : 'Отмена', cfYesBg: s.cfKind === 'link' || s.cfKind === 'fix' || s.cfKind === 'merge' || s.cfKind === 'imp' || s.cfKind === 'gdrest' ? 'var(--ink)' : 'var(--red)',
+      cfYesText: s.cfKind === 'gdrest' ? 'Восстановить' : s.cfKind === 'imp' ? 'Загрузить' : s.cfKind === 'merge' ? 'Перенести' : s.cfKind === 'fix' ? 'Исправить' : s.cfKind === 'link' ? 'Привязать' : 'Удалить', cfNoText: s.cfKind === 'link' ? 'Не надо' : 'Отмена', cfYesBg: s.cfKind === 'link' || s.cfKind === 'fix' || s.cfKind === 'merge' || s.cfKind === 'imp' || s.cfKind === 'gdrest' ? 'var(--ink)' : 'var(--red)',
       /* лист операции */
       tsClose: () => this.setTx(null), tsScrim: (0.4 * cl(this.val('tsf', 0))).toFixed(3), tsPE: s.txOpen ? 'auto' : 'none', tsY: px(Math.max(-12, this.val('ts', 780))),
       tsDown: swTs.down, tsMove: swTs.move, tsUp: swTs.up,

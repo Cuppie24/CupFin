@@ -97,6 +97,7 @@ import com.cuppie.cupfin.ui.home.HomeScreen
 import com.cuppie.cupfin.ui.subscriptions.SubscriptionsScreen
 import com.cuppie.cupfin.ui.templates.FanPick
 import com.cuppie.cupfin.ui.settings.DriveSheet
+import com.cuppie.cupfin.ui.settings.WipeAllSheet
 import com.cuppie.cupfin.ui.settings.driveTime
 import androidx.activity.compose.LocalActivity
 import com.cuppie.cupfin.ui.templates.TemplateFan
@@ -440,15 +441,13 @@ fun AppShell(vm: AppViewModel) {
             onConfirm = { activity?.let { a -> scope.launch { vm.files.confirmImport(a) } } },
             modifier = Modifier.zIndex(4f),
         )
-        ConfirmDialog(
+        WipeAllSheet(
             open = vm.confirmWipe,
-            title = "Удалить все данные?",
-            pane = "Удаление всех данных",
-            message = "Все операции, подписки, шаблоны и лимиты удалятся, категории вернутся к исходным. Отменить нельзя.",
-            confirm = "Удалить всё",
-            onCancel = { vm.confirmWipe = false },
-            onConfirm = vm::wipeAll,
-            modifier = Modifier.zIndex(4f),
+            counts = vm.wipeCounts,
+            drive = vm.drive,
+            today = vm.today,
+            onDismiss = { vm.confirmWipe = false },
+            onWipe = vm::wipeAll,
         )
 
         TabPill(
