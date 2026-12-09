@@ -10,7 +10,10 @@ import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.domain.REST_KEY
 import com.cuppie.cupfin.domain.categoryShares
-import com.cuppie.cupfin.domain.monthSpending
+import com.cuppie.cupfin.domain.decodePeriod
+import com.cuppie.cupfin.domain.defaultPeriod
+import com.cuppie.cupfin.domain.homeStats
+import com.cuppie.cupfin.domain.periodLabel
 import com.cuppie.cupfin.domain.ringParts
 import com.cuppie.cupfin.ui.components.tint
 import com.cuppie.cupfin.ui.home.REST_COLOR
@@ -22,8 +25,6 @@ import com.cuppie.cupfin.ui.theme.paletteDark
 import kotlinx.coroutines.flow.first
 import com.cuppie.cupfin.ui.templates.byUse
 import java.time.LocalDate
-import java.time.format.TextStyle
-import java.util.Locale
 
 /** What a tap on a widget opens; read by [MainActivity]. */
 object WidgetLinks {
@@ -40,10 +41,10 @@ object WidgetLinks {
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 }
 
-/** One legend row: a category of this month's expenses. */
+/** One legend row: a category of the period's expenses. */
 class LegendLine(val id: String, val name: String, val icon: String, val tint: androidx.compose.ui.graphics.Color, val amount: Long)
 
-class RingData(val palette: Palette, val month: String, val total: Long, val slices: List<Slice>, val legend: List<LegendLine>, val hidden: Boolean)
+class RingData(val palette: Palette, val title: String, val total: Long, val slices: List<Slice>, val legend: List<LegendLine>, val hidden: Boolean)
 
 class QuickData(val palette: Palette, val templates: List<com.cuppie.cupfin.data.Template>)
 
@@ -54,11 +55,15 @@ object WidgetData {
         return if (paletteDark(app.settings.theme, systemDark)) DarkPalette else LightPalette
     }
 
-    /** This month's expenses (HANDOFF §8.7): the ring's parts and the legend, largest first. */
+    /** The period last picked in the app (HANDOFF §8.7). */
+    fun period(app: CupFinApp, today: LocalDate = LocalDate.now()) = decodePeriod(app.settings.lastPeriod, today) ?: defaultPeriod(today)
+
+    /** The expenses of the period last picked in the app (HANDOFF §8.7): the ring's parts and the legend, largest first. */
     suspend fun ring(app: CupFinApp): RingData {
         app.settings // sets the chosen currency
         val today = LocalDate.now()
-        val spent = monthSpending(app.store.transactions.first(), today).spentBy
+        val period = period(app, today)
+        val spent = homeStats(app.store.transactions.first(), period, today).spentBy
         val shares = categoryShares(spent, Categories::rank)
         val parts = ringParts(shares)
         val grouped = parts.lastOrNull()?.takeIf { it.key == REST_KEY }?.ids.orEmpty().toSet()
@@ -70,8 +75,7 @@ object WidgetData {
             val c = Categories[id]
             LegendLine(id, c.name, c.icon, if (id in grouped) REST_COLOR else c.tint, amount)
         }
-        val month = today.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.forLanguageTag("ru")).replaceFirstChar { it.uppercase() }
-        return RingData(palette(app), month, shares.sumOf { it.second }, slices, legend, hidden = app.lock.enabled)
+        return RingData(palette(app), periodLabel(period, today), shares.sumOf { it.second }, slices, legend, hidden = app.lock.enabled)
     }
 
     /** The templates, most recently used first (as the "+" fan orders them, HANDOFF §11a.1). */

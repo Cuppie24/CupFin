@@ -26,6 +26,7 @@ import com.cuppie.cupfin.domain.HomeStats
 import com.cuppie.cupfin.domain.filterHistory
 import com.cuppie.cupfin.domain.Period
 import com.cuppie.cupfin.domain.defaultPeriod
+import com.cuppie.cupfin.domain.encode
 import com.cuppie.cupfin.domain.homeStats
 import com.cuppie.cupfin.domain.monthSpending
 import com.cuppie.cupfin.domain.nextCharge
@@ -158,7 +159,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun changeWeekStart(day: DayOfWeek) {
         settings.changeWeekStart(day)
-        (_period.value as? Period.Week)?.let { _period.value = Period.Week(WeekStart.of(it.start)) }
+        (_period.value as? Period.Week)?.let { selectPeriod(Period.Week(WeekStart.of(it.start))) }
     }
 
     /** Steps a limit by [delta], never below [LIMIT_STEP]. */
@@ -416,7 +417,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         tabHistory.add(cur)
         _tab.value = t
     }
-    fun selectPeriod(p: Period) { _period.value = p }
+    fun selectPeriod(p: Period) {
+        _period.value = p
+        // HANDOFF §8.7: the ring widget shows the period last picked here.
+        settings.savePeriod(p.encode(today))
+    }
     fun setHistoryDir(d: DirFilter) { _historyDir.value = d }
 
     /** "Готово" in the filter sheet applies its draft. */

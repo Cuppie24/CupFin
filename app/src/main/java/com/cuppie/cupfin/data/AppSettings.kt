@@ -44,6 +44,13 @@ class AppSettings(context: Context) {
     var subscriptionCharges by mutableStateOf(prefs.getBoolean("subscription_charges", true))
         private set
 
+    /** The period last picked in the header pill ([com.cuppie.cupfin.domain.encode]); the ring widget shows it. */
+    val lastPeriod: String? get() = prefs.getString("period", null)
+
+    fun savePeriod(code: String) {
+        prefs.edit { putString("period", code) }
+    }
+
     init {
         // Domain code (periods, calendars) reads the week start from here.
         WeekStart.day = weekStart

@@ -43,3 +43,35 @@ fun periodShortcuts(today: LocalDate): List<Pair<String, Period>> = listOf(
 )
 
 fun defaultPeriod(today: LocalDate): Period = Period.Month(YearMonth.from(today))
+
+/**
+ * A period as one line of text, to keep between launches (the ring widget reads it, HANDOFF §8.7). A
+ * shortcut is kept as the shortcut ("Этот месяц" stays this month next month); anything else as dates.
+ */
+fun Period.encode(today: LocalDate): String {
+    val shortcut = periodShortcuts(today).indexOfFirst { it.second == this }
+    if (shortcut >= 0) return "s:$shortcut"
+    return when (this) {
+        is Period.Day -> "d:$date"
+        is Period.Week -> "w:$start"
+        is Period.Month -> "m:$month"
+        is Period.Year -> "y:$year"
+        Period.AllTime -> "all"
+        is Period.Range -> "r:$start:$end"
+    }
+}
+
+/** The period [encode] wrote, or null for text it did not write. */
+fun decodePeriod(text: String?, today: LocalDate): Period? = runCatching {
+    val value = text?.substringAfter(':', "") ?: return null
+    when (text.substringBefore(':')) {
+        "s" -> periodShortcuts(today)[value.toInt()].second
+        "d" -> Period.Day(LocalDate.parse(value))
+        "w" -> Period.Week(LocalDate.parse(value))
+        "m" -> Period.Month(YearMonth.parse(value))
+        "y" -> Period.Year(value.toInt())
+        "all" -> Period.AllTime
+        "r" -> Period.Range(LocalDate.parse(value.substringBefore(':')), LocalDate.parse(value.substringAfter(':')))
+        else -> null
+    }
+}.getOrNull()

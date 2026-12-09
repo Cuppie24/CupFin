@@ -48,7 +48,10 @@ import com.cuppie.cupfin.ui.theme.Palette
 
 private val PAD = 10.dp
 private val GAP = 6.dp
-private val CELL = 52.dp
+private val CELL = 36.dp
+
+/** Below this a cell has one line: the name, then the amount. */
+private val TWO_LINES = 46.dp
 
 /**
  * HANDOFF §8.7: a fast entry, 4×2. The templates, most recently used first, two to a row, and "+" after
@@ -81,6 +84,8 @@ private fun QuickContent(d: QuickData) {
     val shown = d.templates.take(fit * 2 - 1)
     // Only the rows that have cells; they share the height, so a few templates fill the widget.
     val rows = (shown.size + 2) / 2
+    val rowHeight = (size.height - PAD * 2 - GAP * (rows - 1)) / rows
+    val compact = rowHeight < TWO_LINES
     Column(
         GlanceModifier
             .fillMaxSize()
@@ -103,7 +108,7 @@ private fun QuickContent(d: QuickData) {
                     if (c > 0) Spacer(GlanceModifier.width(GAP))
                     val i = r * 2 + c
                     when {
-                        i < shown.size -> TemplateCell(shown[i], p)
+                        i < shown.size -> TemplateCell(shown[i], p, compact)
                         i == shown.size -> PlusCell(p)
                         else -> Spacer(GlanceModifier.defaultWeight())
                     }
@@ -115,7 +120,7 @@ private fun QuickContent(d: QuickData) {
 
 /** As a pill of the "+" fan: the category icon in its colour, the name, the amount in grey. */
 @Composable
-private fun RowScope.TemplateCell(t: Template, p: Palette) {
+private fun RowScope.TemplateCell(t: Template, p: Palette, compact: Boolean) {
     val context = LocalContext.current
     val c = Categories[t.categoryId]
     val iconDp = 20.dp
@@ -135,9 +140,17 @@ private fun RowScope.TemplateCell(t: Template, p: Palette) {
     ) {
         Image(ImageProvider(icon), contentDescription = null, modifier = GlanceModifier.size(iconDp))
         Spacer(GlanceModifier.width(10.dp))
-        Column(GlanceModifier.defaultWeight()) {
-            Text(t.name, style = text(p, 13, weight = FontWeight.Bold), maxLines = 1)
-            if (amount != null) Text(amount, style = text(p, 12, secondary = true), maxLines = 1)
+        if (compact) {
+            Text(t.name, style = text(p, 13, weight = FontWeight.Bold), maxLines = 1, modifier = GlanceModifier.defaultWeight())
+            if (amount != null) {
+                Spacer(GlanceModifier.width(6.dp))
+                Text(amount, style = text(p, 12, secondary = true), maxLines = 1)
+            }
+        } else {
+            Column(GlanceModifier.defaultWeight()) {
+                Text(t.name, style = text(p, 13, weight = FontWeight.Bold), maxLines = 1)
+                if (amount != null) Text(amount, style = text(p, 12, secondary = true), maxLines = 1)
+            }
         }
     }
 }

@@ -52,8 +52,11 @@ private val PAD = 12.dp
 private val HEADER = 36.dp
 private val ROW = 26.dp
 
+/** Narrower than this, the legend (icon, name, amount) is dropped and the widget is only the ring. */
+private val LEGEND_MIN = 140.dp
+
 /**
- * HANDOFF §8.7: this month's expenses, 4×2. The ring of Главная on the left (a tap opens the app), the
+ * HANDOFF §8.7: the expenses of the period last picked in the app, 4×2. The ring of Главная on the left (a tap opens the app), the
  * largest categories on the right (a tap opens История filtered to one), and "+" for a new expense.
  * With the app lock on, no amounts are shown.
  */
@@ -93,22 +96,27 @@ private fun RingContent(d: RingData) {
             Column(GlanceModifier.defaultWeight().fillMaxHeight()) {
                 Header(d, p)
                 Spacer(GlanceModifier.defaultWeight())
-                Text("В этом месяце расходов нет", style = text(p, 13, secondary = true), maxLines = 2)
+                Text("За этот период расходов нет", style = text(p, 13, secondary = true), maxLines = 2)
                 Spacer(GlanceModifier.defaultWeight())
             }
             return@Row
         }
-        val ring = min(size.height - PAD * 2, size.width * 0.46f)
+        // Too narrow for the legend: only the ring, centred.
+        val ringOnly = size.width - PAD * 2 - min(size.height - PAD * 2, size.width * 0.46f) - 14.dp < LEGEND_MIN
+        val ring = if (ringOnly) min(size.height, size.width) - PAD * 2 else min(size.height - PAD * 2, size.width * 0.46f)
         val px = (ring.value * context.resources.displayMetrics.density).toInt()
         val total = d.total
         val bitmap = remember(px, d) {
             WidgetArt.ring(context, px, d.slices, p, if (d.hidden) null else headline(total.toDouble(), total))
         }
-        Image(
-            ImageProvider(bitmap),
-            contentDescription = if (d.hidden) "Доли категорий в расходах" else "Расходы за месяц: ${groupDigits(total)} $currencySign",
-            modifier = GlanceModifier.size(ring),
-        )
+        val label = if (d.hidden) "Доли категорий в расходах" else "Расходы, ${d.title}: ${groupDigits(total)} $currencySign"
+        if (ringOnly) {
+            Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Image(ImageProvider(bitmap), contentDescription = label, modifier = GlanceModifier.size(ring))
+            }
+            return@Row
+        }
+        Image(ImageProvider(bitmap), contentDescription = label, modifier = GlanceModifier.size(ring))
         Spacer(GlanceModifier.width(14.dp))
         Column(GlanceModifier.defaultWeight().fillMaxHeight()) {
             Header(d, p)
@@ -119,11 +127,11 @@ private fun RingContent(d: RingData) {
     }
 }
 
-/** The month on the left, "+" on the right. */
+/** The period on the left, "+" on the right. */
 @Composable
 private fun Header(d: RingData, p: Palette) {
     Row(GlanceModifier.fillMaxWidth().height(HEADER), verticalAlignment = Alignment.CenterVertically) {
-        Text(d.month, style = text(p, 15, weight = FontWeight.Bold), maxLines = 1, modifier = GlanceModifier.defaultWeight())
+        Text(d.title, style = text(p, 15, weight = FontWeight.Bold), maxLines = 1, modifier = GlanceModifier.defaultWeight())
         AddButton(p, HEADER)
     }
 }
