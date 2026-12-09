@@ -104,6 +104,12 @@ import com.cuppie.cupfin.ui.templates.TemplatesScreen
 import com.cuppie.cupfin.ui.templates.TemplatesSheet
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.systemGestureExclusion
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.graphics.vector.VectorPainter
@@ -736,26 +742,54 @@ private fun AddButtonBox(
     shape: RoundedCornerShape,
     painter: VectorPainter,
 ) {
-    Box(
-        modifier
-            .size(72.dp)
-            .graphicsLayer {
-                this.alpha = alpha()
-                castShadow(12.dp, shape)
-            }
-            .clip(shape)
-            // A hold opens the templates fan (haptic on); the release that ends it does nothing.
-            .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick)
-            .semantics { contentDescription = label }
-            .drawBehind {
-                val ff = motion.fade.value.coerceIn(0f, 1f)
-                drawRect(lerp(CupFinColors.Accent, CupFinColors.Tonal, ff))
-                val icon = 30.dp.toPx()
-                rotate(45f * maxOf(motion.grow.value, turn())) {
-                    translate((size.width - icon) / 2f, (size.height - icon) / 2f) {
-                        with(painter) { draw(Size(icon, icon), colorFilter = ColorFilter.tint(lerp(CupFinColors.OnAccent, CupFinColors.Accent, ff))) }
-                    }
+    val source = remember { MutableInteractionSource() }
+    Box(modifier.size(72.dp)) {
+        // The touch area: the whole square (the rounded corners too, the clip below is only drawn) and
+        // TOUCH_EXTRA beyond each edge, so a hold anywhere on or near the button starts the same timer
+        // and a finger that rolls slightly over the edge doesn't cancel it. Laid out larger than the
+        // 72 dp box without moving it; Compose hit-tests a child outside its parent's bounds.
+        Box(
+            Modifier
+                .layout { measurable, _ ->
+                    val side = (72.dp + TOUCH_EXTRA * 2).roundToPx()
+                    val p = measurable.measure(Constraints.fixed(side, side))
+                    val inner = 72.dp.roundToPx()
+                    layout(inner, inner) { p.place((inner - side) / 2, (inner - side) / 2) }
                 }
-            },
-    )
+                // The button sits near the right edge: keep the system back swipe from taking the hold.
+                .systemGestureExclusion()
+                // A hold opens the templates fan (haptic on); the release that ends it does nothing.
+                .combinedClickable(
+                    interactionSource = source,
+                    indication = null,
+                    role = Role.Button,
+                    onLongClick = onLongClick,
+                    onClick = onClick,
+                )
+                .semantics { contentDescription = label },
+        )
+        Box(
+            Modifier
+                .matchParentSize()
+                .graphicsLayer {
+                    this.alpha = alpha()
+                    castShadow(12.dp, shape)
+                }
+                .clip(shape)
+                .indication(source, LocalIndication.current)
+                .drawBehind {
+                    val ff = motion.fade.value.coerceIn(0f, 1f)
+                    drawRect(lerp(CupFinColors.Accent, CupFinColors.Tonal, ff))
+                    val icon = 30.dp.toPx()
+                    rotate(45f * maxOf(motion.grow.value, turn())) {
+                        translate((size.width - icon) / 2f, (size.height - icon) / 2f) {
+                            with(painter) { draw(Size(icon, icon), colorFilter = ColorFilter.tint(lerp(CupFinColors.OnAccent, CupFinColors.Accent, ff))) }
+                        }
+                    }
+                },
+        )
+    }
 }
+
+/** How far the "+"'s touch area reaches past its drawn edge on every side. */
+private val TOUCH_EXTRA = 8.dp
