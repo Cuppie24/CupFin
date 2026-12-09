@@ -270,7 +270,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             relinkOffer = c to match
             return
         }
-        toasts.show(if (Categories.exists(c.id)) "Категория изменена" else "Категория добавлена")
+        if (!Categories.exists(c.id)) toasts.show("Категория добавлена") else if (c != Categories[c.id]) toasts.show("Категория изменена")
         store.saveCategory(c)
     }
 
@@ -328,8 +328,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // takes the category's.
             val name = f.templateName.text.toString().trim().ifEmpty { Categories[f.category].name }
             val base = f.editingTemplate ?: Template(0, name, f.dir, f.category, 0, account, "", used = 0)
-            store.saveTemplate(base.copy(name = name, direction = f.dir, categoryId = f.category, amount = sum, accountId = account, comment = ""))
-            toasts.show(if (f.editingTemplate == null) "Шаблон добавлен" else "Шаблон изменён")
+            val saved = base.copy(name = name, direction = f.dir, categoryId = f.category, amount = sum, accountId = account, comment = "")
+            store.saveTemplate(saved)
+            // An edit that changed nothing saves quietly.
+            if (f.editingTemplate == null) toasts.show("Шаблон добавлен") else if (saved != f.editingTemplate) toasts.show("Шаблон изменён")
             return
         }
         if (sum <= 0L) return
@@ -343,7 +345,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             store.update(t)
             LimitWarnings.check(getApplication(), before, before.map { if (it.id == t.id) t else it })
             if (detailsId == t.id) detailsShown = t
-            toasts.show("Операция изменена")
+            if (t != edited) toasts.show("Операция изменена")
             f.reset()
             return
         }
@@ -354,13 +356,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val moved = f.category != base.categoryId
             // A new subscription never records today; a new day starts over from the next future date.
             val next = if (f.editing == null || base.dayOfMonth != f.subDay || base.nextDate == null) nextCharge(f.subDay, LocalDate.now()) else base.nextDate
-            store.upsertSubscription(
-                base.copy(
-                    name = name, amount = sum, dayOfMonth = f.subDay, categoryId = f.category, accountId = account, nextDate = next,
-                    lostId = if (moved) null else base.lostId, lostName = if (moved) null else base.lostName,
-                ),
+            val saved = base.copy(
+                name = name, amount = sum, dayOfMonth = f.subDay, categoryId = f.category, accountId = account, nextDate = next,
+                lostId = if (moved) null else base.lostId, lostName = if (moved) null else base.lostName,
             )
-            toasts.show(if (f.editing == null) "Подписка добавлена" else "Подписка изменена")
+            store.upsertSubscription(saved)
+            if (f.editing == null) toasts.show("Подписка добавлена") else if (saved != f.editing) toasts.show("Подписка изменена")
             return
         }
         val now = LocalTime.now().withSecond(0).withNano(0)

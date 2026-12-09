@@ -558,8 +558,10 @@ fun AppShell(vm: AppViewModel) {
             accountDraft,
             onSave = {
                 accountDraft.close()
+                val before = vm.store.accounts.value.firstOrNull { a -> a.id == it.id }
                 vm.store.saveAccount(it)
-                vm.toasts.show(if (it.id == 0L) "Счёт добавлен" else "Счёт сохранён")
+                // An edit that changed nothing saves quietly.
+                if (it.id == 0L) vm.toasts.show("Счёт добавлен") else if (it != before) vm.toasts.show("Счёт сохранён")
             },
             onDelete = { a ->
                 // HANDOFF §10a: the account sheet goes first, then the delete sheet rises.
