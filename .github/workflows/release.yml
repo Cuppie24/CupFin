@@ -1,13 +1,27 @@
-# Pushing a version tag (v0.4.0) builds the release APK, signed with the same key as every CupFin
-# build so far, and publishes it as a GitHub release. The app's updater reads the latest release.
+# Builds the release APK, signed with the same key as every CupFin build so far, and publishes it as the
+# GitHub release v<versionName>. The app's updater reads the latest release.
+#
+# Runs when:
+# - main gets a push that changes app/build.gradle.kts (or this file): releases the new versionName if it has no release
+#   yet (a push that leaves the version alone finds the release and stops);
+# - a version tag (v0.8.0) is pushed by hand: the tag has to match versionName;
+# - someone presses "Run workflow" in Actions: releases main's versionName, e.g. to retry a failed build.
+# The release creates the tag itself, so nothing has to push one.
 name: Release
 
 on:
   push:
+    branches: [main]
+    paths: ['app/build.gradle.kts', '.github/workflows/release.yml']
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -15,22 +29,35 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          tag="v$v"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$tag" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match versionName $v in app/build.gradle.kts"
+            exit 1
+          fi
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "Release $tag already exists, nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-java@v6
+        if: steps.version.outputs.skip != 'true'
         with:
           distribution: temurin
           java-version: 25
 
       - uses: gradle/actions/setup-gradle@v6
-
-      - name: Tag matches versionName
-        run: |
-          v=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
-          if [ "v$v" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match versionName $v in app/build.gradle.kts"
-            exit 1
-          fi
+        if: steps.version.outputs.skip != 'true'
 
       - name: Signing key
+        if: steps.version.outputs.skip != 'true'
         # The release build signs with the debug config (app/build.gradle.kts); this puts the key every
         # installed CupFin was signed with where that config looks for it, so updates install over the app.
         env:
@@ -44,12 +71,18 @@ jobs:
           echo "$SIGNING_KEYSTORE" | base64 -d > ~/.android/debug.keystore
 
       - name: Build
+        if: steps.version.outputs.skip != 'true'
         run: ./gradlew :app:assembleRelease
 
       - name: Publish
+        if: steps.version.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          v="${GITHUB_REF_NAME#v}"
-          cp app/build/outputs/apk/release/app-release.apk "CupFin-$v.apk"
-          gh release create "$GITHUB_REF_NAME" "CupFin-$v.apk" --title "CupFin $v" --generate-notes
+          cp app/build/outputs/apk/release/app-release.apk "CupFin-$VERSION.apk"
+          # Creates the tag on this commit when it doesn't exist yet. A tag made with github.token
+          # doesn't start another workflow run, so this doesn't release twice.
+          gh release create "$TAG" "CupFin-$VERSION.apk" --target "$GITHUB_SHA" \
+            --title "CupFin $VERSION" --generate-notes

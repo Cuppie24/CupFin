@@ -62,9 +62,15 @@ the user asks.
 - **Bump the version with every change that ships an APK** (standing request, `app/build.gradle.kts`):
   `versionCode` +1; `versionName` is semver: a `feat` raises the minor (0.2.0 → 0.3.0), a `fix`/`perf`
   the patch (0.2.0 → 0.2.1). Docs-only commits leave it. Send the APK in chat after each change.
-- **Every version is a GitHub release**: after the bump commit is pushed, push the tag `v<versionName>`;
-  `.github/workflows/release.yml` builds the `release` APK, signs it with the `SIGNING_KEYSTORE` secret
-  (base64 of `~/.android/debug.keystore`, the key every CupFin build is signed with) and publishes it.
+- **Every version is a GitHub release, automatically.** The flow from change to release has no manual step:
+  1. The change and its version bump land on `main` (a direct push, or a merged PR).
+  2. That push touches `app/build.gradle.kts`, which starts `.github/workflows/release.yml`.
+  3. The workflow reads `versionName`. If release `v<versionName>` already exists it stops; otherwise it
+     builds the `release` APK, signs it with the `SIGNING_KEYSTORE` secret (base64 of
+     `~/.android/debug.keystore`, the key every CupFin build is signed with) and publishes
+     `CupFin-<versionName>.apk` as release `v<versionName>`, creating the tag itself.
+  Don't push tags (the cloud sessions can't, and the workflow doesn't need them). To retry a failed build,
+  use "Run workflow" on the Release workflow in Actions.
   The in-app updater (`update/Updater.kt`) reads the latest release. Never lose that key: an update signed
   with another one will not install over the app.
 
