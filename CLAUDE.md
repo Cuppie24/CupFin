@@ -62,6 +62,13 @@ Room 2.8 + KSP, compileSdk 37, minSdk 26. Font Manrope (`third_party/manrope`).
 Gradle needs a JDK: on Windows use Android Studio's, e.g.
 `$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'`, then `.\gradlew assembleDebug`.
 
+## Glossary
+
+- **composer** («форма ввода»): the shared add form, `AddFormHost` (`ui/add/AddFormHost.kt`) and
+  `FormContent` (`ui/add/AddForm.kt`) with `Keypad`, `QuickTileGrid` and `CategorySheet`, state in
+  `AddFormState`. One component for every `FormMode`: `Transaction` (new expense), `Subscription` and
+  `Template`. When the user says "composer" or «форма ввода», they mean this.
+
 ## Code layout (`app/src/main/java/com/cuppie/cupfin`)
 
 - `data/`: models, categories and default limits, `FinanceStore` (single source of truth; one write channel
