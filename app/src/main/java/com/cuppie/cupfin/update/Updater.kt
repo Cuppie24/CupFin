@@ -128,9 +128,15 @@ class Updater(private val context: Context) {
         state = State.Downloading
         progress = 0f
         error = null
+        val file = try {
+            withContext(Dispatchers.IO) { download(r) }
+        } catch (e: Exception) {
+            state = State.Failed
+            error = downloadError(e)
+            return
+        }
+        state = State.Idle
         try {
-            val file = withContext(Dispatchers.IO) { download(r) }
-            state = State.Idle
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", file)
             context.startActivity(
                 Intent(Intent.ACTION_VIEW)
@@ -138,9 +144,20 @@ class Updater(private val context: Context) {
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         } catch (e: Exception) {
+            // The APK is whole; Android would not open its installer for it.
             state = State.Failed
-            error = "Не удалось скачать обновление"
+            error = "Не удалось открыть установщик (${e.javaClass.simpleName})"
         }
+    }
+
+    /** Why the download failed, in words: the old row said only "Не удалось скачать обновление". */
+    private fun downloadError(e: Exception): String = when (e) {
+        is HttpError -> "Не удалось скачать обновление (код ${e.code})"
+        is Incomplete -> "Файл скачался не полностью, нажмите ещё раз"
+        is java.net.UnknownHostException, is java.net.ConnectException -> "Нет соединения с GitHub"
+        is java.net.SocketTimeoutException, is java.net.SocketException, is javax.net.ssl.SSLException ->
+            "Связь прервалась, нажмите ещё раз"
+        else -> "Не удалось скачать обновление (${e.javaClass.simpleName})"
     }
 
     /**
@@ -221,34 +238,55 @@ class Updater(private val context: Context) {
         }
     }
 
+    /**
+     * Downloads the APK into the cache. A connection that breaks part way (mobile networks do, near the end
+     * too) is picked up where it stopped with a Range request, up to [ATTEMPTS] times; the file counts only
+     * when it has every byte the server announced.
+     */
     private fun download(r: Release): File {
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
-        dir.listFiles()?.forEach { it.delete() } // only the newest download is kept
         val file = File(dir, "CupFin-${r.version}.apk")
-        val c = URL(r.apkUrl).openConnection() as HttpURLConnection
-        try {
-            c.connectTimeout = 15_000
-            c.readTimeout = 30_000
-            c.setRequestProperty("User-Agent", "CupFin-Android")
-            if (c.responseCode != 200) throw java.io.IOException("HTTP ${c.responseCode}")
-            val total = c.contentLengthLong.takeIf { it > 0 } ?: r.size
-            c.inputStream.use { input ->
-                file.outputStream().use { out ->
-                    val buf = ByteArray(64 * 1024)
-                    var done = 0L
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        out.write(buf, 0, n)
-                        done += n
-                        if (total > 0) progress = (done.toFloat() / total).coerceIn(0f, 1f)
+        dir.listFiles()?.forEach { if (it != file) it.delete() } // only the newest download is kept
+        file.delete()
+        var total = r.size
+        var last: Exception? = null
+        repeat(ATTEMPTS) {
+            val done = file.length()
+            val c = URL(r.apkUrl).openConnection() as HttpURLConnection
+            try {
+                c.connectTimeout = 15_000
+                c.readTimeout = 30_000
+                c.setRequestProperty("User-Agent", "CupFin-Android")
+                if (done > 0) c.setRequestProperty("Range", "bytes=$done-")
+                val code = c.responseCode
+                val resumed = code == 206
+                if (code != 200 && !resumed) throw HttpError(code)
+                val length = c.contentLengthLong
+                if (length > 0) total = if (resumed) done + length else length
+                var got = if (resumed) done else 0L
+                c.inputStream.use { input ->
+                    java.io.FileOutputStream(file, resumed).use { out ->
+                        val buf = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            out.write(buf, 0, n)
+                            got += n
+                            if (total > 0) progress = (got.toFloat() / total).coerceIn(0f, 1f)
+                        }
                     }
                 }
+                if (total > 0 && file.length() != total) throw Incomplete()
+                return file
+            } catch (e: HttpError) {
+                throw e
+            } catch (e: java.io.IOException) {
+                last = e // try again from where it stopped
+            } finally {
+                c.disconnect()
             }
-        } finally {
-            c.disconnect()
         }
-        return file
+        throw last ?: Incomplete()
     }
 
     companion object {
@@ -262,6 +300,7 @@ class Updater(private val context: Context) {
         private const val KEY_URL = "url"
         private const val KEY_SIZE = "size"
         private const val KEY_LIMITED = "limitedUntil"
+        private const val ATTEMPTS = 3
 
         /** Whether [a] ("0.4.1") is a later version than [b]: compared number by number. */
         fun newer(a: String, b: String): Boolean {
@@ -278,3 +317,6 @@ class Updater(private val context: Context) {
 
 /** GitHub answered with something other than a release. */
 private class HttpError(val code: Int) : java.io.IOException("HTTP $code")
+
+/** The download ended before every byte arrived. */
+private class Incomplete : java.io.IOException("incomplete download")
