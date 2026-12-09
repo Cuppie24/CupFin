@@ -36,7 +36,11 @@ fun HomeScreen(vm: AppViewModel, list: LazyListState) {
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pagePadding()) {
         item(key = "header") { Spacer(Modifier.height(48.dp)) }
         item(key = "total") {
-            BalanceBlock(visibleBalance(accounts, balances), accountsCaption(accounts), s.total, s.income, periodCaption(period, vm.today)) { vm.selectTab(Tab.Accounts) }
+            BalanceBlock(
+                visibleBalance(accounts, balances), accountsCaption(accounts), s.total, s.income, periodCaption(period, vm.today),
+                onOpenAccounts = { vm.selectTab(Tab.Accounts) },
+                onOpenDirection = vm::openDirectionInHistory,
+            )
         }
         item(key = "ring") {
             Spacer(Modifier.height(20.dp))
