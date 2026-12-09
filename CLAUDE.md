@@ -64,8 +64,8 @@ Gradle needs a JDK: on Windows use Android Studio's, e.g.
 
 ## Status
 
-**Done:** app shell and tab transitions; Главная (total, budget line, category ring, bar chart, last
-transaction); История with filters; add form; Подписки with add/edit/delete; Настройки and Месячные лимиты;
+**Done:** app shell and tab transitions; Главная (total, budget line, category ring, recent transactions);
+История with filters; add form; Подписки with add/edit/delete; Настройки and Месячные лимиты;
 Room persistence; baseline and startup profiles (emulator: cold start 628 → 539 ms); tab pages kept alive
 (`ui/shell/TabPages.kt`); back through layers and a loop-free tab history, with predictive back everywhere
 (`ui/layer/BackGesture.kt`); swipe between tabs; category colours and an editable catalogue (Категории,

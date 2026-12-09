@@ -410,4 +410,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         historyQuery.clearText()
         selectTab(Tab.History)
     }
+
+    /**
+     * A tap on one of Главная's recent transactions (HANDOFF §8.5): История, unfiltered so the row is
+     * in its list (the period is shared, so it is near the top), with that transaction's details open.
+     */
+    fun openInHistory(t: Transaction) {
+        clearHistoryFilters()
+        historyQuery.clearText()
+        selectTab(Tab.History)
+        openDetails(t)
+    }
 }

@@ -28,7 +28,8 @@ class HomeStatsTest {
         assertEquals(449_000, s.total)
         assertEquals(124_000L, s.spentBy["food"])
         assertEquals(95_000L, s.spentBy["health"]) // a limit counts exactly its category
-        assertEquals("t", s.last?.comment)
+        assertEquals(listOf(124_000L, 95_000L, 9_000_000L, 230_000L), s.recent.map { it.amount })
+        assertEquals(5, s.days)
     }
 
     @Test fun amountsPerCategoryForBothDirections() {
@@ -52,34 +53,14 @@ class HomeStatsTest {
         assertEquals("операция", plural(101, "операция", "операции", "операций"))
     }
 
-    @Test fun currentMonthShowsFiveRollingWeeks() {
-        val s = homeStats(list + tx2(28, 11, "food", 50_000), Period.Month(YearMonth.of(2026, 12)), today)
-        assertEquals("По неделям", s.barsTitle)
-        // This week (Mon 30 Nov) and the four before it; never future weeks.
-        assertEquals(listOf("2–8", "9–15", "16–22", "23–29", "30–6"), s.buckets.map { it.label })
-        assertEquals(4, s.defaultBar)
-        assertEquals(5, s.days)
-        // Whole-week totals: 28 Nov counts in its bar although it is outside the month total.
-        assertEquals(50_000, s.bucketTotals[3])
-        assertEquals(449_000, s.total)
-    }
-
-    @Test fun pastMonthSplitsIntoWeeksAtMondays() {
-        val s = homeStats(list, Period.Month(YearMonth.of(2026, 9)), today)
-        // 1 Sep 2026 is a Tuesday: first bucket 1–6, then Monday-based weeks.
-        assertEquals(listOf("1–6", "7–13", "14–20", "21–27", "28–30"), s.buckets.map { it.label })
+    @Test fun recentIsTheNewestFiveOfThePeriod() {
+        val more = list + (1..4).map { tx2(it, 11, "food", 1_000) } + listOf(tx(1, "food", 7), tx(1, "food", 8))
+        val s = homeStats(more.sortedByDescending { it.date }, Period.Month(YearMonth.of(2026, 12)), today)
+        assertEquals(RECENT, s.recent.size)
+        assertTrue(s.recent.all { it.date.monthValue == 12 })
+        assertEquals(124_000L, s.recent.first().amount)
     }
 
     private fun tx2(day: Int, month: Int, cat: String, amount: Long) =
         Transaction(0, LocalDate.of(2026, month, day), LocalTime.NOON, cat, amount, Direction.Out)
-
-    @Test fun weekHasSevenDays() {
-        val s = homeStats(list, Period.Week(WeekStart.of(today)), today)
-        assertEquals(listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"), s.buckets.map { it.label })
-        assertEquals(5, s.defaultBar)
-    }
-
-    @Test fun singleDayHasNoChart() {
-        assertTrue(homeStats(list, Period.Day(today), today).buckets.isEmpty())
-    }
 }

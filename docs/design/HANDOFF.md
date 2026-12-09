@@ -47,7 +47,7 @@ A personal expense tracker for one user, Russian-language UI, currency Uzbek sum
 
 ### 4.2 Colour
 - **[USER]** One accent colour for controls: **black** (`#1b1b1f`) — buttons, selected states, switches. No blue, no pastel category tiles.
-- **[USER, later decision]** **Category colour is visible everywhere**: each category has a colour (one of fourteen: the original seven `#257de0 #f47230 #00b894 #f2a600 #ee7fac #008a17 #6a4ce2`, plus seven added [USER, 2026-12-09: "добавить больше цветов"] `#e53935 #00a5c8 #8d6e63 #7cb342 #c2185b #3949ab #9e9d24`; the editor shows them as two rows of seven) and its **icon is drawn in that colour** wherever the category appears — form tiles, the "Все категории" sheet, History rows, the details sheet, filter chips, limits, subscriptions, the last-transaction card — and the home ring and its legend take their segment colours from the categories. Only the icon is coloured: backgrounds stay grey, text stays dark, and a **selected tile/chip is still black with a white icon**. The user was told this makes the app busier and chose it over "ring only" and "no colours".
+- **[USER, later decision]** **Category colour is visible everywhere**: each category has a colour (one of fourteen: the original seven `#257de0 #f47230 #00b894 #f2a600 #ee7fac #008a17 #6a4ce2`, plus seven added [USER, 2026-12-09: "добавить больше цветов"] `#e53935 #00a5c8 #8d6e63 #7cb342 #c2185b #3949ab #9e9d24`; the editor shows them as two rows of seven) and its **icon is drawn in that colour** wherever the category appears — form tiles, the "Все категории" sheet, History rows, the details sheet, filter chips, limits, subscriptions, Главная's recent transactions — and the home ring and its legend take their segment colours from the categories. Only the icon is coloured: backgrounds stay grey, text stays dark, and a **selected tile/chip is still black with a white icon**. The user was told this makes the app busier and chose it over "ring only" and "no colours".
 - Neutrals in use **[ASSISTANT]**: page ground `#f3f3f9`; card surface `#ffffff`; tonal container `#e3e2ea`; stronger tonal `#d2d1da`; track `#ececf2` / `#dcdbe6`; secondary text `#5c5d68`; tertiary `#45464f`; disabled/handle `#a9aab5`.
 - Active/selected states are **black fill with white content** (grey-on-grey was unreadable after the accent change).
 - Exceptions to "black only":
@@ -163,7 +163,7 @@ A personal expense tracker for one user, Russian-language UI, currency Uzbek sum
 
 ## 8. Главная (home)
 
-Layout order **[USER]**: big total and budget line → category ring → bar chart → last transaction. The page scrolls.
+Layout order **[USER]**: big total and budget line → category ring → recent transactions. The page scrolls. **[USER, 2026-12-09]** the bar chart was removed and the single last transaction became a short list (§8.4, §8.5).
 
 ### 8.1 Period
 - **[USER]** The period picker is **"option 2": a list of shortcuts**, opened from the header pill as an overlay (§5.2):
@@ -215,13 +215,15 @@ Layout order **[USER]**: big total and budget line → category ring → bar cha
 - Empty period: "За этот период расходов нет" instead of the ring.
 - Animation: ring draws in clockwise; values re-spring on period change and save.
 
-### 8.4 Bar chart
+### 8.4 Bar chart: removed
+- **[USER, 2026-12-09: "remove week select under diagram list"]** Главная no longer has the bar chart; the notes below describe what it was.
 - Buckets adapt to the period: week → 7 days; month → weeks (split at Mondays); year → 12 months; all time → years; custom range → days (≤14), weeks (≤84 days), months, or years. A single day has no chart.
 - Title "По дням / По неделям / По месяцам / По годам"; the selected bar's label and amount at the top right.
 - Tap a bar to select it: it widens slightly and tightens its corners (spatial) and darkens to black (effects). Default selection: the bucket containing today, else the last.
 
-### 8.5 Last transaction
-- One row: icon tile, title, "category · time", signed amount. Pops slightly when a new transaction is saved.
+### 8.5 Recent transactions
+- **[USER, 2026-12-09: "show the last operations not one"]** "Последние операции": the period's five newest transactions, rows as in История (one card, 28 dp corners). The row just saved pops slightly.
+- **[USER, 2026-12-09]** A tap opens История (filters cleared, so the row is in its list) with that transaction's details sheet open.
 
 ### 8.6 Earlier home variants
 - Four static variants A–D are on the canvas. **[USER]** chose **B ("Крупная цифра")**; everything above evolved from it.
@@ -257,7 +259,7 @@ Opens by container transform from "+" (§5.2). Behind it the page darkens (~55%)
   - **[USER]** The pill's own "selected date" row is hidden while open.
   - **[USER]** Outside tap closes it without triggering what is underneath; background darkens.
   - Selected day = black rounded square; today = black outline; future days dimmed and disabled.
-- **Saving:** inserts the transaction into history by date; every screen recalculates from history. **Income is not counted as spending** (no effect on total, ring, bars or limits); it appears in История and as the last transaction.
+- **Saving:** inserts the transaction into history by date; every screen recalculates from history. **Income is not counted as spending** (no effect on total, ring, bars or limits); it appears in История and among Главная's recent transactions.
 - **Comment [USER roadmap item 1]**: a transaction can carry an optional comment (max 80 characters; not offered for subscriptions, which have a name). **[USER]** It has its own row between the category tiles and the keypad, and the **keypad keys are shorter to make room** (58 px instead of 70 px). **[USER]** The row is a **full-width button**: "+ Добавить комментарий" when empty; once a comment exists it shows the comment text (speech-bubble icon, one line, ellipsis). **[USER]** Tapping it does **not** transform the button: a **floating text field appears above the form with everything behind darkened** (scrim ~70% black — **[USER]** asked for it darker than the first 50%). The field is a white pill, ~60 px high, in the upper half so the system keyboard does not cover it; it fades and scales in like the dialog; placeholder "Комментарий"; a round black check button on its right. **No title [REJECTED twice]**: a white title on the scrim had bad visibility, and a white card holding a title plus the field was disliked — the placeholder alone says what the field is. Enter, the check button or a tap on the dark area closes it. An empty or whitespace-only comment is discarded and the button returns to "+ Добавить комментарий". **[REJECTED]** (a) a small pill in the "Категория" label row; (b) an always-visible empty text field; (c) the button widening into an inline field.
 
 

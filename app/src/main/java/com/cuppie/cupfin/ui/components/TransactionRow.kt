@@ -44,17 +44,18 @@ fun amountColor(d: Direction): Color = if (d == Direction.In) CupFinColors.Incom
 
 /**
  * Icon, category, "time · comment", signed amount: shared by Главная and История. With two or more
- * accounts [account] goes between the time and the comment (HANDOFF §10a).
+ * accounts [account] goes between the time and the comment (HANDOFF §10a). [day], when given, comes first
+ * (Главная's recent rows, which are not grouped by day).
  */
 @Composable
-fun TransactionContent(t: Transaction, tileSize: Dp = 40.dp, iconSize: Dp = 20.dp, modifier: Modifier = Modifier, account: String? = null) {
+fun TransactionContent(t: Transaction, tileSize: Dp = 40.dp, iconSize: Dp = 20.dp, modifier: Modifier = Modifier, account: String? = null, day: String? = null) {
     val cat = Categories[t.categoryId]
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         CategoryTile(cat.icon, tileSize, iconSize, cat.tint)
         Column(Modifier.weight(1f)) {
             // HANDOFF §10: an operation has no name of its own, only its category and comment.
             Text(cat.name, style = cupText(16, 700, lineHeight = 22), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val sub = listOfNotNull(t.time.format(hhmm), account, t.comment.takeIf { it.isNotEmpty() }).joinToString(" · ")
+            val sub = listOfNotNull(day, t.time.format(hhmm), account, t.comment.takeIf { it.isNotEmpty() }).joinToString(" · ")
             Text(sub, style = cupText(13, 600, lineHeight = 18), color = CupFinColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text(signedAmount(t.amount, t.direction), style = cupText(16, 800, tabular = true), maxLines = 1, color = amountColor(t.direction))

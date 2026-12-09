@@ -16,7 +16,7 @@ import com.cuppie.cupfin.domain.periodCaption
 import com.cuppie.cupfin.ui.Tab
 import com.cuppie.cupfin.ui.shell.pagePadding
 
-/** Главная, in the user's order (HANDOFF §8): balance and this month's money → category ring → bars → last transaction. */
+/** Главная, in the user's order (HANDOFF §8): balance and this month's money → category ring → the latest transactions. */
 @Composable
 fun HomeScreen(vm: AppViewModel, list: LazyListState) {
     val stats by vm.home.collectAsStateWithLifecycle()
@@ -33,16 +33,10 @@ fun HomeScreen(vm: AppViewModel, list: LazyListState) {
             Spacer(Modifier.height(20.dp))
             CategoryCard(s.spentBy, s.incomeBy, vm.ringDir, { vm.ringDir = it }, replayKey = period.toString(), onOpen = vm::openCategoryInHistory)
         }
-        if (s.buckets.isNotEmpty()) {
-            item(key = "bars") {
+        if (s.recent.isNotEmpty()) {
+            item(key = "recent") {
                 Spacer(Modifier.height(10.dp))
-                BarChart(s.barsTitle, s.buckets, s.bucketTotals, s.defaultBar, replayKey = period.toString())
-            }
-        }
-        s.last?.let { last ->
-            item(key = "last") {
-                Spacer(Modifier.height(10.dp))
-                LastTransactionCard(last, vm.justSaved, onPopped = vm::popPlayed)
+                RecentCard(s.recent, vm.today, vm.justSaved, onPopped = vm::popPlayed, onOpen = vm::openInHistory)
             }
         }
     }
