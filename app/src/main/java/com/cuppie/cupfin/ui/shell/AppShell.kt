@@ -104,15 +104,25 @@ import com.cuppie.cupfin.ui.templates.TemplateFan
 import com.cuppie.cupfin.ui.templates.TemplatesScreen
 import com.cuppie.cupfin.ui.templates.TemplatesSheet
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.combinedClickable
+import android.os.SystemClock
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.platform.LocalViewConfiguration
-import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.graphics.vector.VectorPainter
 import com.cuppie.cupfin.ui.settings.LimitsScreen
 import com.cuppie.cupfin.ui.settings.SettingsScreen
@@ -717,16 +727,10 @@ fun AddButton(
 ) {
     val shape = RoundedCornerShape(24.dp)
     val painter = rememberVectorPainter(PathIcons.vector(Glyphs.Plus, 2.6f))
-    // The hold that opens the templates fan is shorter than the system long press.
-    val base = LocalViewConfiguration.current
-    val quickHold = remember(base) {
-        object : ViewConfiguration by base {
-            override val longPressTimeoutMillis: Long get() = TEMPLATE_HOLD_MS
-        }
-    }
-    CompositionLocalProvider(LocalViewConfiguration provides quickHold) { AddButtonBox(motion, label, onClick, modifier, onLongClick, turn, alpha, shape, painter) }
+    AddButtonBox(motion, label, onClick, modifier, onLongClick, turn, alpha, shape, painter)
 }
 
+/** How long "+" is held to open the templates fan, counted from the touch itself. */
 private const val TEMPLATE_HOLD_MS = 180L
 
 @Composable
@@ -742,6 +746,9 @@ private fun AddButtonBox(
     painter: VectorPainter,
 ) {
     val source = remember { MutableInteractionSource() }
+    val haptic = LocalHapticFeedback.current
+    val click by rememberUpdatedState(onClick)
+    val hold by rememberUpdatedState(onLongClick)
     Box(modifier.size(72.dp)) {
         // The touch area: the whole square (the rounded corners too, the clip below is only drawn) and
         // TOUCH_EXTRA beyond each edge, so a hold anywhere on or near the button starts the same timer
@@ -758,14 +765,49 @@ private fun AddButtonBox(
                 // The button sits near the right edge: keep the system back swipe from taking the hold.
                 .systemGestureExclusion()
                 // A hold opens the templates fan (haptic on); the release that ends it does nothing.
-                .combinedClickable(
-                    interactionSource = source,
-                    indication = null,
-                    role = Role.Button,
-                    onLongClick = onLongClick,
-                    onClick = onClick,
-                )
-                .semantics { contentDescription = label },
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown()
+                        down.consume()
+                        val press = PressInteraction.Press(down.position)
+                        source.tryEmit(press)
+                        // The hold counts from when the finger touched the glass (the event's own time),
+                        // not from when the event reached the app: near the screen edge the system can
+                        // hand a touch over late, and that delay used to be added to the hold.
+                        val left = (TEMPLATE_HOLD_MS - (SystemClock.uptimeMillis() - down.uptimeMillis)).coerceAtLeast(0L)
+                        var up: PointerInputChange? = null
+                        val held = if (hold == null) {
+                            up = waitForUpOrCancellation()
+                            false
+                        } else {
+                            withTimeoutOrNull(left) { up = waitForUpOrCancellation() } == null
+                        }
+                        val tap = up
+                        when {
+                            held -> {
+                                source.tryEmit(PressInteraction.Release(press))
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                hold?.invoke()
+                                do {
+                                    val e = awaitPointerEvent()
+                                    e.changes.forEach { it.consume() }
+                                } while (e.changes.any { it.pressed })
+                            }
+                            tap != null -> {
+                                tap.consume()
+                                source.tryEmit(PressInteraction.Release(press))
+                                click()
+                            }
+                            else -> source.tryEmit(PressInteraction.Cancel(press))
+                        }
+                    }
+                }
+                .semantics {
+                    role = Role.Button
+                    contentDescription = label
+                    this.onClick(null) { click(); true }
+                    if (onLongClick != null) this.onLongClick(null) { hold?.invoke(); true }
+                },
         )
         Box(
             Modifier
