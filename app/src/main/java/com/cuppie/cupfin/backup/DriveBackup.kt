@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import com.cuppie.cupfin.CupFinApp
+import com.google.android.gms.auth.GoogleAuthUtil
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.google.android.gms.auth.api.identity.Identity
@@ -97,11 +98,16 @@ class DriveBackup(private val app: CupFinApp) {
         }
     }
 
+    /** Marks Drive connected only after a real Drive call worked, so "Подключено" is never shown for a token Drive refuses. */
     private suspend fun finishConnect(r: AuthorizationResult) {
-        val token = r.accessToken ?: return fail(IllegalStateException("нет доступа"))
+        val token = r.accessToken ?: return fail(IllegalStateException("Google не выдал доступ к Диску"))
+        try {
+            remoteTime = withDrive(token) { find(it) }?.modified ?: 0L
+        } catch (e: Exception) {
+            return fail(e)
+        }
         connected = true
         prefs.edit { putBoolean(KEY_CONNECTED, true) }
-        remoteTime = withContext(Dispatchers.IO) { find(token) }?.modified ?: 0L
         busy = null
     }
 
@@ -117,7 +123,7 @@ class DriveBackup(private val app: CupFinApp) {
     suspend fun refresh() {
         if (!connected || busy != null) return
         val token = token() ?: return
-        runCatching { withContext(Dispatchers.IO) { find(token) } }.onSuccess { remoteTime = it?.modified ?: 0L }
+        runCatching { withDrive(token) { find(it) } }.onSuccess { remoteTime = it?.modified ?: 0L }
     }
 
     /** "Создать копию сейчас". */
@@ -146,11 +152,11 @@ class DriveBackup(private val app: CupFinApp) {
         val bytes = DatabaseFile.snapshot(app)
         val hash = sha256(bytes)
         if (!force && hash == prefs.getString(KEY_HASH, null)) return
-        withContext(Dispatchers.IO) {
-            val existing = find(token)
+        withDrive(token) { t ->
+            val existing = find(t)
             if (existing != null) {
                 // HttpURLConnection has no PATCH; Google APIs accept the override header.
-                http("POST", "$UPLOAD/${existing.id}?uploadType=media", token, bytes, "application/octet-stream", patch = true)
+                http("POST", "$UPLOAD/${existing.id}?uploadType=media", t, bytes, "application/octet-stream", patch = true)
             } else {
                 val boundary = "cupfin${System.nanoTime()}"
                 val meta = JSONObject().put("name", FILE).put("parents", org.json.JSONArray().put("appDataFolder")).toString()
@@ -160,7 +166,7 @@ class DriveBackup(private val app: CupFinApp) {
                     write(bytes)
                     write("\r\n--$boundary--\r\n".toByteArray())
                 }.toByteArray()
-                http("POST", "$UPLOAD?uploadType=multipart", token, body, "multipart/related; boundary=$boundary")
+                http("POST", "$UPLOAD?uploadType=multipart", t, body, "multipart/related; boundary=$boundary")
             }
         }
         val now = System.currentTimeMillis()
@@ -182,8 +188,10 @@ class DriveBackup(private val app: CupFinApp) {
         busy = Busy.Restoring
         try {
             val token = token() ?: throw IllegalStateException("Войдите в Google Drive ещё раз")
-            val file = withContext(Dispatchers.IO) { find(token) } ?: throw IllegalStateException("Копия на Диске не найдена")
-            val bytes = withContext(Dispatchers.IO) { http("GET", "$FILES/${file.id}?alt=media", token) }
+            val (file, bytes) = withDrive(token) { t ->
+                val file = find(t) ?: throw IllegalStateException("Копия на Диске не найдена")
+                file to http("GET", "$FILES/${file.id}?alt=media", t)
+            }
             DatabaseFile.verify(app, bytes)
             // The restored data counts as backed up: the next daily run uploads only after a change.
             prefs.edit {
@@ -202,6 +210,26 @@ class DriveBackup(private val app: CupFinApp) {
         val r = Identity.getAuthorizationClient(app).authorize(request).await()
         if (r.hasResolution()) null else r.accessToken
     }.getOrNull()
+
+    /**
+     * Runs Drive calls off the main thread. Play services hands out a cached token until it expires, so a
+     * token Drive refuses (revoked, or minted for an OAuth client that has since been deleted or replaced)
+     * would keep failing for up to an hour: on 401/403 the token is dropped from the cache and the calls
+     * run once more with a fresh one. A second refusal is real and goes to [fail].
+     */
+    private suspend fun <T> withDrive(token: String, block: (String) -> T): T = withContext(Dispatchers.IO) {
+        try {
+            block(token)
+        } catch (e: DriveError) {
+            if (e.code != 401 && e.code != 403) throw e
+            android.util.Log.w("CupFinDrive", "Drive refused the token, retrying with a fresh one: ${e.message}")
+            runCatching { GoogleAuthUtil.clearToken(app, token) }
+            val fresh = runCatching { Identity.getAuthorizationClient(app).authorize(request).await() }.getOrNull()
+                ?.takeUnless { it.hasResolution() }?.accessToken
+            if (fresh == null || fresh == token) throw e
+            block(fresh)
+        }
+    }
 
     private class RemoteFile(val id: String, val modified: Long)
 
@@ -246,19 +274,44 @@ class DriveBackup(private val app: CupFinApp) {
         }
     }
 
-    private class DriveError(val code: Int, message: String) : Exception("Drive $code: ${message.take(200)}")
+    /**
+     * A Drive refusal with Google's own reason read from the JSON body, e.g. 403 SERVICE_DISABLED (Drive API
+     * off in the Cloud project named by [project]), 403 insufficientPermissions, 401 authError.
+     */
+    private class DriveError(val code: Int, body: String) : Exception("Drive $code: ${body.take(300)}") {
+        val reason: String?
+        val project: String?
+
+        init {
+            val err = runCatching { JSONObject(body).getJSONObject("error") }.getOrNull()
+            val detail = err?.optJSONArray("details")?.let { d ->
+                (0 until d.length()).map { d.getJSONObject(it) }.firstOrNull { it.has("reason") }
+            }
+            reason = detail?.optString("reason")?.ifEmpty { null }
+                ?: err?.optJSONArray("errors")?.optJSONObject(0)?.optString("reason")?.ifEmpty { null }
+                ?: err?.optString("status")?.ifEmpty { null }
+            project = detail?.optJSONObject("metadata")?.optString("consumer")?.removePrefix("projects/")?.ifEmpty { null }
+        }
+
+        /** "403 SERVICE_DISABLED", the code users can send back. */
+        val label get() = listOfNotNull(code.toString(), reason).joinToString(" ")
+    }
 
     private fun fail(e: Exception) {
         busy = null
         error = when {
-            e is DriveError && (e.code == 401 || e.code == 403) -> "Google Drive не дал доступ. Подключите его ещё раз."
-            e is DriveError -> "Google Drive ответил ошибкой ${e.code}. Попробуйте позже."
+            e is DriveError && (e.reason == "SERVICE_DISABLED" || e.reason == "accessNotConfigured") ->
+                "В Google Cloud${e.project?.let { " (проект $it)" }.orEmpty()} выключен Google Drive API. " +
+                    "Если его только что включили, подождите несколько минут. (${e.label})"
+            e is DriveError && (e.code == 401 || e.code == 403) -> "Google Drive не дал доступ (${e.label}). Подключите его ещё раз."
+            e is DriveError -> "Google Drive ответил ошибкой ${e.label}. Попробуйте позже."
             e is java.io.IOException -> "Нет связи с Google Drive. Проверьте интернет."
             e is com.google.android.gms.common.api.ApiException && e.statusCode == CommonStatusCodes.DEVELOPER_ERROR ->
                 "Google не узнал приложение (код 10): в Google Cloud нет Android-клиента для этой подписи."
             e is com.google.android.gms.common.api.ApiException -> "Не удалось войти в Google (код ${e.statusCode})."
             else -> e.message ?: "Что-то пошло не так"
         }
+        android.util.Log.w("CupFinDrive", "failed: $error", e)
     }
 
     private fun sha256(b: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
