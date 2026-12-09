@@ -223,7 +223,7 @@ Layout order **[USER]**: big total and budget line → category ring → recent 
 
 ### 8.5 Recent transactions
 - **[USER, 2026-12-09: "show the last operations not one"]** "Последние операции": the period's five newest transactions, rows as in История (one card, 28 dp corners). The row just saved pops slightly.
-- **[USER, 2026-12-09]** A tap opens История (filters cleared, so the row is in its list) with that transaction's details sheet open.
+- **[USER, 2026-12-09: "instead opening details just go to history page and highlight row for a while"]** A tap opens История (filters and search cleared, so the row is in its list), scrolls to the row if it is not in view, and highlights it: a grey wash fades in on the effects spring, holds ≈1.2 s, fades out on the slow effects spring. No details sheet.
 
 ### 8.6 Earlier home variants
 - Four static variants A–D are on the canvas. **[USER]** chose **B ("Крупная цифра")**; everything above evolved from it.

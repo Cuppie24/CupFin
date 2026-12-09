@@ -32,6 +32,13 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.animation.core.Animatable
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -98,6 +105,36 @@ fun HistoryScreen(vm: AppViewModel, list: LazyListState, onOpenFilter: () -> Uni
     val eff = effectiveCategories(dir, cats)
     val active = (if (dir != DirFilter.All) 1 else 0) + eff.size
 
+    // A tap on Главная's recent operations: scroll to that row (unless it is already in view) and
+    // highlight it for a moment. Waits for the unfiltered list, which arrives a moment after the tap.
+    val glow = remember { Animatable(0f) }
+    var glowId by remember { mutableStateOf<Long?>(null) }
+    val scope = rememberCoroutineScope()
+    val fadeIn = Springs.effects<Float>()
+    val fadeOut = Springs.effectsSlow<Float>()
+    LaunchedEffect(vm.historyFlash, r) {
+        val id = vm.historyFlash ?: return@LaunchedEffect
+        val at = r.list.indexOfFirst { it is Transaction && it.id == id }
+        if (at < 0) return@LaunchedEffect
+        if (at >= limit) limit = at + 1
+        vm.flashPlayed() // ends this effect; the work runs in [scope]
+        scope.launch {
+            glowId = id
+            glow.snapTo(0f)
+            withFrameNanos { } // the row is laid out before it is looked for
+            val days = r.list.subList(0, at + 1).map { it.date }.distinct().size
+            val row = HEAD_ITEMS + at + days
+            val info = list.layoutInfo
+            val shown = info.visibleItemsInfo.firstOrNull { it.index == row }
+            val inView = shown != null && shown.offset >= 0 && shown.offset + shown.size <= info.viewportEndOffset - info.afterContentPadding
+            launch { if (!inView) list.animateScrollToItem((row - 1).coerceAtLeast(0)) }
+            glow.animateTo(1f, fadeIn)
+            delay(1_200)
+            glow.animateTo(0f, fadeOut)
+            glowId = null
+        }
+    }
+
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pagePadding()) {
         item(key = "header") { Spacer(Modifier.height(48.dp)) }
         item(key = "search") { SearchRow(vm.historyQuery, active, onOpenFilter) }
@@ -114,7 +151,10 @@ fun HistoryScreen(vm: AppViewModel, list: LazyListState, onOpenFilter: () -> Uni
             }
             when (t) {
                 is Transaction -> item(key = "t${t.id}", contentType = "row") {
-                    HistoryRow(t, first, last, if (many) names[t.accountId] ?: names[mainId] else null) { vm.openDetails(t) }
+                    HistoryRow(
+                        t, first, last, if (many) names[t.accountId] ?: names[mainId] else null,
+                        glow = if (glowId == t.id) ({ glow.value }) else null,
+                    ) { vm.openDetails(t) }
                 }
                 is Transfer -> item(key = "x${t.id}", contentType = "row") {
                     TransferRow(t, names[t.from] ?: DELETED_ACCOUNT, names[t.to] ?: DELETED_ACCOUNT, first, last) { vm.openTransfer(t) }
@@ -271,8 +311,11 @@ private fun DayHeader(label: String, net: String) {
 
 /** 64 dp white row; a day's rows form one card with 28 dp outer corners. */
 @Composable
-private fun HistoryRow(t: Transaction, first: Boolean, last: Boolean, account: String?, onClick: () -> Unit) {
-    TransactionContent(t, modifier = rowModifier(first, last, onClick), account = account)
+private fun HistoryRow(t: Transaction, first: Boolean, last: Boolean, account: String?, glow: (() -> Float)?, onClick: () -> Unit) {
+    // The highlight is read while drawing, so its fade repaints this row only.
+    val m = if (glow == null) rowModifier(first, last, onClick)
+    else rowModifier(first, last, onClick, Modifier.drawBehind { drawRect(CupFinColors.TonalStrong.copy(alpha = glow())) })
+    TransactionContent(t, modifier = m, account = account)
 }
 
 /** A transfer in the same day card: icon, "Перевод", From → To, amount without a sign (HANDOFF §16). */
@@ -281,7 +324,10 @@ private fun TransferRow(t: Transfer, from: String, to: String, first: Boolean, l
     TransferContent(t, from, to, rowModifier(first, last, onClick))
 }
 
-private fun rowModifier(first: Boolean, last: Boolean, onClick: () -> Unit): Modifier {
+/** Items before the first day header: the header spacer, search and filter chips. */
+private const val HEAD_ITEMS = 3
+
+private fun rowModifier(first: Boolean, last: Boolean, onClick: () -> Unit, highlight: Modifier = Modifier): Modifier {
     val top = if (first) 28.dp else 0.dp
     val bottom = if (last) 28.dp else 0.dp
     val shape = RoundedCornerShape(top, top, bottom, bottom)
@@ -290,6 +336,7 @@ private fun rowModifier(first: Boolean, last: Boolean, onClick: () -> Unit): Mod
         .height(64.dp)
         .background(CupFinColors.Card, shape)
         .clip(shape)
+        .then(highlight)
         .clickable(onClick = onClick)
         .padding(horizontal = 18.dp)
 }

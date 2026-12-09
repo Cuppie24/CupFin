@@ -27,7 +27,7 @@ import com.cuppie.cupfin.ui.theme.cupText
 
 /**
  * The period's newest transactions (HANDOFF §8.5), rows as in История: one card, 28 dp outer corners.
- * A tap opens История with that transaction's details. The row just saved ([justSaved]) pops from
+ * A tap opens История, which scrolls to that row and highlights it. The row just saved ([justSaved]) pops from
  * 90 % on the fast spatial spring, once.
  */
 @Composable

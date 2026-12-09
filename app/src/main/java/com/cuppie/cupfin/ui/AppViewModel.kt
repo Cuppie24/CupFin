@@ -413,12 +413,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * A tap on one of Главная's recent transactions (HANDOFF §8.5): История, unfiltered so the row is
-     * in its list (the period is shared, so it is near the top), with that transaction's details open.
+     * in its list (the period is shared, so it is near the top); История scrolls to the row and
+     * highlights it for a moment ([historyFlash]).
      */
     fun openInHistory(t: Transaction) {
         clearHistoryFilters()
         historyQuery.clearText()
+        historyFlash = t.id
         selectTab(Tab.History)
-        openDetails(t)
     }
+
+    /** The История row to scroll to and highlight, until История has started that. */
+    var historyFlash by mutableStateOf<Long?>(null)
+        private set
+
+    fun flashPlayed() { historyFlash = null }
 }
