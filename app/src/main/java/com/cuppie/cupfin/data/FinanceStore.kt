@@ -304,6 +304,13 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
         write { dao.upsertAccounts(list.map { it.toEntity() }) }
     }
 
+    /** The eye in Счета: hides the account from the balance and its operations from the statistics and История, or brings it back. */
+    fun toggleHidden(id: Long) {
+        val list = _accounts.value.map { if (it.id == id) it.copy(hidden = !it.hidden) else it }
+        _accounts.value = list
+        write { dao.upsertAccounts(list.map { it.toEntity() }) }
+    }
+
     /** Перенести и удалить. */
     fun mergeAccount(source: Account, target: Account) {
         val m = merge(source, target, _accounts.value, transactionsNow, _transfers.value)

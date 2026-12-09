@@ -50,8 +50,11 @@ data class Subscription(
     val lostName: String? = null,
 )
 
-/** Счета. [start] is the balance before any operation; [icon] is an [AccountIcons] key. */
-data class Account(val id: Long, val name: String, val icon: String, val start: Long, val main: Boolean)
+/**
+ * Счета. [start] is the balance before any operation; [icon] is an [AccountIcons] key. A [hidden] account
+ * (the eye in Счета) is left out of the balance, and its operations out of the statistics and История.
+ */
+data class Account(val id: Long, val name: String, val icon: String, val start: Long, val main: Boolean, val hidden: Boolean = false)
 
 /** Money moved between two accounts; not an expense or an income anywhere in the statistics. */
 data class Transfer(

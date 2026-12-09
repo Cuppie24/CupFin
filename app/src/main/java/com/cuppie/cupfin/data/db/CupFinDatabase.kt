@@ -102,6 +102,7 @@ data class AccountEntity(
     val icon: String,
     val start: Long,
     val main: Boolean,
+    @ColumnInfo(defaultValue = "0") val hidden: Boolean = false,
 )
 
 @Entity(tableName = "transfers", indices = [Index("date", "time")])
@@ -152,9 +153,9 @@ fun QuickTilesEntity.toModel() = QuickTiles(pins.split(',').filter { it.isNotEmp
 
 fun QuickTiles.toEntity(dir: Direction) = QuickTilesEntity(dir.name, pins.joinToString(","), lastId, lastOn)
 
-fun AccountEntity.toModel() = Account(id, name, icon, start, main)
+fun AccountEntity.toModel() = Account(id, name, icon, start, main, hidden)
 
-fun Account.toEntity() = AccountEntity(id, name, icon, start, main)
+fun Account.toEntity() = AccountEntity(id, name, icon, start, main, hidden)
 
 fun TransferEntity.toModel() = Transfer(id, LocalDate.ofEpochDay(date), LocalTime.ofSecondOfDay(time.toLong()), fromId, toId, amount, comment)
 
@@ -473,14 +474,21 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
     }
 }
 
+/** v5: accounts can be hidden (the eye in Счета). */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE accounts ADD COLUMN `hidden` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 @Database(
     entities = [
         TransactionEntity::class, SubscriptionEntity::class, LimitEntity::class, CategoryEntity::class, QuickTilesEntity::class,
         AccountEntity::class, TransferEntity::class, TemplateEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
-    // v2: transaction comments, editable categories, quick tiles. v3: see V3Migration. v4: MIGRATION_3_4.
+    // v2: transaction comments, editable categories, quick tiles. v3: see V3Migration. v4: MIGRATION_3_4. v5: MIGRATION_4_5.
     autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3, spec = V3Migration::class)],
 )
 abstract class CupFinDatabase : RoomDatabase() {
@@ -488,6 +496,6 @@ abstract class CupFinDatabase : RoomDatabase() {
 
     companion object {
         fun create(context: Context): CupFinDatabase =
-            Room.databaseBuilder(context, CupFinDatabase::class.java, "cupfin.db").addMigrations(MIGRATION_3_4).build()
+            Room.databaseBuilder(context, CupFinDatabase::class.java, "cupfin.db").addMigrations(MIGRATION_3_4, MIGRATION_4_5).build()
     }
 }

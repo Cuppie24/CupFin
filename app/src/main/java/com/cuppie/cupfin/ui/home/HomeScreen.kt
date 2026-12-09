@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.domain.periodCaption
+import com.cuppie.cupfin.domain.visibleBalance
 import com.cuppie.cupfin.ui.Tab
 import com.cuppie.cupfin.ui.shell.pagePadding
 
@@ -25,6 +26,7 @@ import com.cuppie.cupfin.ui.shell.pagePadding
 fun HomeScreen(vm: AppViewModel, list: LazyListState) {
     val stats by vm.home.collectAsStateWithLifecycle()
     val balances by vm.balances.collectAsStateWithLifecycle()
+    val accounts by vm.store.accounts.collectAsStateWithLifecycle()
     val period by vm.period.collectAsStateWithLifecycle()
     val s = stats ?: return
     // Leaving Главная clears the ring's tapped segment: it does not survive a tab switch.
@@ -34,7 +36,7 @@ fun HomeScreen(vm: AppViewModel, list: LazyListState) {
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pagePadding()) {
         item(key = "header") { Spacer(Modifier.height(48.dp)) }
         item(key = "total") {
-            BalanceBlock(balances.values.sum(), s.total, s.income, periodCaption(period, vm.today)) { vm.selectTab(Tab.Accounts) }
+            BalanceBlock(visibleBalance(accounts, balances), accountsCaption(accounts), s.total, s.income, periodCaption(period, vm.today)) { vm.selectTab(Tab.Accounts) }
         }
         item(key = "ring") {
             Spacer(Modifier.height(20.dp))

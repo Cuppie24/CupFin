@@ -1,5 +1,7 @@
 package com.cuppie.cupfin.ui.accounts
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -31,25 +34,28 @@ import com.cuppie.cupfin.data.Account
 import com.cuppie.cupfin.data.AccountIcons
 import com.cuppie.cupfin.domain.currencySign
 import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.visibleBalance
+import com.cuppie.cupfin.ui.components.CircleButton
 import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.ui.shell.pagePadding
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
+import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
 
 /** "1 240 000", or "−35 000" for a negative balance. */
 fun signedDigits(v: Long): String = if (v < 0) "−" + groupDigits(-v) else groupDigits(v)
 
 /**
- * Счета: the total of every account, the accounts with their balances (tap one to edit
- * it), "Добавить счёт", and with two or more accounts "Перевести между счетами".
+ * Счета: the total of the accounts that are not hidden, the accounts with their balances (tap one to
+ * edit it, the eye hides or shows it), "Добавить счёт", and with two or more accounts "Перевести между счетами".
  */
 @Composable
 fun AccountsScreen(vm: AppViewModel, list: LazyListState, onOpen: (Account?) -> Unit, onTransfer: () -> Unit) {
     val accounts by vm.store.accounts.collectAsStateWithLifecycle()
     val balances by vm.balances.collectAsStateWithLifecycle()
-    val total = accounts.sumOf { balances[it.id] ?: it.start }
+    val total = visibleBalance(accounts, balances)
     val many = accounts.size > 1
 
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pagePadding()) {
@@ -85,7 +91,7 @@ fun AccountsScreen(vm: AppViewModel, list: LazyListState, onOpen: (Account?) -> 
         }
         item(key = "accounts") {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(CupFinColors.Card)) {
-                accounts.forEach { a -> AccountRow(a, balances[a.id] ?: a.start, showMain = many) { onOpen(a) } }
+                accounts.forEach { a -> AccountRow(a, balances[a.id] ?: a.start, showMain = many, onEye = { vm.toggleHidden(a) }) { onOpen(a) } }
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -130,28 +136,47 @@ fun IconTile(glyph: String, modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * One account: the row opens it; the eye beside it hides it (the row fades to 45 %, "Скрыт" under the
+ * name) or shows it again. Fade and eye colour move on the effects spring.
+ */
 @Composable
-private fun AccountRow(a: Account, balance: Long, showMain: Boolean, onClick: () -> Unit) {
+private fun AccountRow(a: Account, balance: Long, showMain: Boolean, onEye: () -> Unit, onClick: () -> Unit) {
     val main = showMain && a.main
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 72.dp)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "${a.name}: ${signedDigits(balance)} $currencySign" + if (main) ", основной" else "" }
-            .padding(horizontal = 18.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        IconTile(AccountIcons[a.icon])
-        Column(Modifier.weight(1f)) {
-            Text(a.name, style = cupText(16, 700), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (main) Text("Основной", style = cupText(13, 600, lineHeight = 18), color = CupFinColors.TextSecondary)
+    val sub = listOfNotNull("Основной".takeIf { main }, "Скрыт".takeIf { a.hidden }).joinToString(" · ")
+    val fade = animateFloatAsState(if (a.hidden) 0.45f else 1f, Springs.effects(), label = "accountFade")
+    val eye by animateColorAsState(if (a.hidden) CupFinColors.TextTertiary else CupFinColors.TextSecondary, Springs.effects(), label = "accountEye")
+    Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier
+                .weight(1f)
+                .heightIn(min = 72.dp)
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics {
+                    contentDescription = "${a.name}: ${signedDigits(balance)} $currencySign" + (if (main) ", основной" else "") + if (a.hidden) ", скрыт" else ""
+                }
+                .graphicsLayer { alpha = fade.value }
+                .padding(start = 18.dp, end = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            IconTile(AccountIcons[a.icon])
+            Column(Modifier.weight(1f)) {
+                Text(a.name, style = cupText(16, 700), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (sub.isNotEmpty()) Text(sub, style = cupText(13, 600, lineHeight = 18), color = CupFinColors.TextSecondary)
+            }
+            Text(
+                signedDigits(balance),
+                style = cupText(16, 800, tabular = true),
+                color = if (balance < 0) CupFinColors.Destructive else CupFinColors.Accent,
+            )
         }
-        Text(
-            signedDigits(balance),
-            style = cupText(16, 800, tabular = true),
-            color = if (balance < 0) CupFinColors.Destructive else CupFinColors.Accent,
+        CircleButton(
+            if (a.hidden) Glyphs.EyeOff else Glyphs.Eye,
+            (if (a.hidden) "Показать счёт " else "Скрыть счёт ") + a.name,
+            onEye,
+            tint = eye,
+            iconSize = 20.dp,
         )
     }
 }
