@@ -2,6 +2,7 @@ package com.cuppie.cupfin.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
@@ -58,8 +59,12 @@ class QuickAddWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val data = WidgetData.templates(context.applicationContext as CupFinApp)
-        provideContent { QuickContent(data) }
+        val app = context.applicationContext as CupFinApp
+        val first = WidgetData.templates(app)
+        provideContent {
+            val data by Widgets.live(first) { WidgetData.templates(app) }
+            QuickContent(data)
+        }
     }
 }
 
@@ -72,8 +77,10 @@ private fun QuickContent(d: QuickData) {
     val p = d.palette
     val size = LocalSize.current
     // As many rows of two as fit; the last place taken is "+".
-    val rows = ((size.height - PAD * 2 + GAP) / (CELL + GAP)).toInt().coerceAtLeast(1)
-    val shown = d.templates.take(rows * 2 - 1)
+    val fit = ((size.height - PAD * 2 + GAP) / (CELL + GAP)).toInt().coerceAtLeast(1)
+    val shown = d.templates.take(fit * 2 - 1)
+    // Only the rows that have cells; they share the height, so a few templates fill the widget.
+    val rows = (shown.size + 2) / 2
     Column(
         GlanceModifier
             .fillMaxSize()
@@ -89,7 +96,6 @@ private fun QuickContent(d: QuickData) {
             }
             return@Column
         }
-        // Rows past the last cell stay empty but keep their height, so the cells never stretch.
         for (r in 0 until rows) {
             if (r > 0) Spacer(GlanceModifier.height(GAP))
             Row(GlanceModifier.fillMaxWidth().defaultWeight()) {

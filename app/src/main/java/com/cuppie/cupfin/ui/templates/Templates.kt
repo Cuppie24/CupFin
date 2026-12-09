@@ -172,9 +172,10 @@ fun TemplatesSheet(
     onDismiss: () -> Unit,
     onPick: (Template, Rect?) -> Unit,
     onManage: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val rects = remember { HashMap<Long, Rect>() }
-    BottomSheet(open = open, onDismiss = onDismiss) {
+    BottomSheet(open = open, onDismiss = onDismiss, modifier = modifier) {
         Column(Modifier.padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 8.dp)) {
             Text("Шаблоны", style = cupText(20, 800, lineHeight = 28, letterSpacingPx = -0.3f), modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
             if (templates.isEmpty()) {

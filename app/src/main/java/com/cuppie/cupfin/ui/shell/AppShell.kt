@@ -177,31 +177,14 @@ fun AppShell(vm: AppViewModel) {
     val activity = LocalActivity.current
     var allTemplatesOpen by remember { mutableStateOf(false) }
     val fanTurn = animateFloatAsState(if (fanOpen) 1f else 0f, Springs.spatialFast(), label = "fanTurn")
-    // HANDOFF §12: a page opened by a shortcut goes back to where it came from, not to Настройки.
-    var returnTo by remember { mutableStateOf<ReturnTo?>(null) }
+    // HANDOFF §12: a page opened by a shortcut slides in over its source, which stays open under it, so
+    // Back simply uncovers it. Without Настройки under the page. Reset when a page opens from Настройки.
+    var returnTo by rememberSaveable { mutableStateOf<ReturnTo?>(null) }
     fun closeCategories() {
         categoriesOpen = false
-        if (returnTo == ReturnTo.CategorySheet) {
-            returnTo = null
-            settingsOpen = false
-            scope.launch {
-                delay(140)
-                form.restore()
-                delay(160)
-                form.openSheet()
-            }
-        }
     }
     fun closeTemplates() {
         templatesOpen = false
-        if (returnTo == ReturnTo.TemplatesSheet) {
-            returnTo = null
-            settingsOpen = false
-            scope.launch {
-                delay(140)
-                allTemplatesOpen = true
-            }
-        }
     }
     var subsOpen by rememberSaveable { mutableStateOf(false) }
     val subsMotion = remember { PageMotion() }
@@ -336,6 +319,8 @@ fun AppShell(vm: AppViewModel) {
             open = templatesOpen,
             onClose = { closeTemplates() },
             motion = templatesMotion,
+            // Over the "Все шаблоны" sheet it came from; the template form still opens over it.
+            modifier = Modifier.zIndex(if (returnTo == ReturnTo.TemplatesSheet) 1f else 0f),
             swipeEnabled = !formActive,
             onCovering = { templatesCover = it },
         ) {
@@ -356,10 +341,13 @@ fun AppShell(vm: AppViewModel) {
             onConfirm = vm::deleteLimit,
             modifier = Modifier.zIndex(4f),
         )
+        // Over the form it came from, and over the form's X, so nothing of the form reacts under it.
+        val categoriesZ = if (returnTo == ReturnTo.CategorySheet) 3.5f else 0f
         SlidePage(
             open = categoriesOpen,
             onClose = { closeCategories() },
             motion = categoriesMotion,
+            modifier = Modifier.zIndex(categoriesZ),
             swipeEnabled = !editor.open && vm.confirmCategoryDelete == null && vm.relinkOffer == null,
             onCovering = { categoriesCover = it },
         ) {
@@ -372,6 +360,7 @@ fun AppShell(vm: AppViewModel) {
                 vm.saveCategory(it)
             },
             onDelete = { id -> vm.confirmCategoryDelete = Categories[id] },
+            modifier = Modifier.zIndex(categoriesZ),
         )
         ConfirmDialog(
             open = vm.confirmCategoryDelete != null,
@@ -635,11 +624,11 @@ fun AppShell(vm: AppViewModel) {
                 vm.useTemplate(t, from)
             },
             onManage = {
-                allTemplatesOpen = false
                 returnTo = ReturnTo.TemplatesSheet
-                settingsOpen = true
                 templatesOpen = true
             },
+            // Not drawn while the templates page covers it.
+            modifier = Modifier.drawWithContent { if (!(templatesCover && returnTo == ReturnTo.TemplatesSheet)) drawContent() },
         )
         HistoryFilterSheet(filter, filterIds, onApply = {
             vm.applyHistoryFilter(filter.dir, filter.cats)
@@ -681,12 +670,13 @@ fun AppShell(vm: AppViewModel) {
 
         AddFormHost(form, formMotion, vm.today, accountList, balanceMap, onSave = vm::saveForm,
             onManageCategories = {
-                form.hide()
                 returnTo = ReturnTo.CategorySheet
-                settingsOpen = true
                 categoriesOpen = true
             },
-            modifier = Modifier.zIndex(2f),
+            modifier = Modifier
+                .zIndex(2f)
+                // Not drawn while the categories page covers it.
+                .drawWithContent { if (!(categoriesCover && returnTo == ReturnTo.CategorySheet)) drawContent() },
         )
         DeleteConfirm(form, onConfirm = vm::deleteEdited, modifier = Modifier.zIndex(4f))
         ConfirmDialog(

@@ -2,6 +2,7 @@ package com.cuppie.cupfin.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -60,8 +61,12 @@ class RingWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val data = WidgetData.ring(context.applicationContext as CupFinApp)
-        provideContent { RingContent(data) }
+        val app = context.applicationContext as CupFinApp
+        val first = WidgetData.ring(app)
+        provideContent {
+            val data by Widgets.live(first) { WidgetData.ring(app) }
+            RingContent(data)
+        }
     }
 }
 

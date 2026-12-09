@@ -108,8 +108,8 @@ class CategoryEditor {
  * inert while the name is empty.
  */
 @Composable
-fun CategoryEditorSheet(editor: CategoryEditor, onSave: (Category) -> Unit, onDelete: (String) -> Unit) {
-    BottomSheet(open = editor.open, onDismiss = editor::close) {
+fun CategoryEditorSheet(editor: CategoryEditor, onSave: (Category) -> Unit, onDelete: (String) -> Unit, modifier: Modifier = Modifier) {
+    BottomSheet(open = editor.open, onDismiss = editor::close, modifier = modifier) {
         Column(Modifier.padding(horizontal = 16.dp).navigationBarsPadding().imePadding().padding(bottom = 24.dp)) {
             Row(Modifier.heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(

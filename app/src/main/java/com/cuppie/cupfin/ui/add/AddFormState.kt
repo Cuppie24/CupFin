@@ -278,20 +278,6 @@ class AddFormState(
      * HANDOFF §12 back-return rule: a shortcut to a settings page puts the form away with its draft and
      * edit target intact; [restore] brings it back, as it was, with the category sheet on top.
      */
-    fun hide() {
-        open = false
-        dateOpen = false
-        sheetOpen = false
-        confirmDelete = false
-        closeNote()
-        accountsOpen = false
-        editTiles = false
-    }
-
-    fun restore() {
-        open = true
-    }
-
     fun close() {
         open = false
         dateOpen = false
