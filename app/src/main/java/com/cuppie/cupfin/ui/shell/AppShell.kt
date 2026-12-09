@@ -84,6 +84,8 @@ import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.ui.Tab
 import com.cuppie.cupfin.ui.history.FilterDraft
 import com.cuppie.cupfin.ui.history.HistoryFilterSheet
+import com.cuppie.cupfin.ui.layer.ToastHost
+import com.cuppie.cupfin.ui.layer.ToastKind
 import com.cuppie.cupfin.ui.history.TransactionSheet
 import com.cuppie.cupfin.ui.history.TransferDetailsSheet
 import com.cuppie.cupfin.data.DELETED_ACCOUNT
@@ -341,6 +343,7 @@ fun AppShell(vm: AppViewModel) {
         val limitList by vm.store.limits.collectAsStateWithLifecycle()
         NewLimitSheet(newLimit, limitList, onAdd = {
             vm.store.addLimit(it)
+            vm.toasts.show("Лимит добавлен")
             newLimit.close()
         })
         ConfirmDialog(
@@ -556,6 +559,7 @@ fun AppShell(vm: AppViewModel) {
             onSave = {
                 accountDraft.close()
                 vm.store.saveAccount(it)
+                vm.toasts.show(if (it.id == 0L) "Счёт добавлен" else "Счёт сохранён")
             },
             onDelete = { a ->
                 // HANDOFF §10a: the account sheet goes first, then the delete sheet rises.
@@ -575,6 +579,7 @@ fun AppShell(vm: AppViewModel) {
             onDeleteForever = {
                 accountDelete.close()
                 vm.store.deleteAccountForever(it)
+                vm.toasts.show("Счёт удалён", ToastKind.Deleted)
             },
         )
         ConfirmDialog(
@@ -594,7 +599,10 @@ fun AppShell(vm: AppViewModel) {
                 val a = accountDelete.account
                 val t = accountDelete.target
                 accountDelete.close()
-                if (a != null && t != null) vm.store.mergeAccount(a, t)
+                if (a != null && t != null) {
+                    vm.store.mergeAccount(a, t)
+                    vm.toasts.show("Счёт перенесён в «${t.name}»")
+                }
             },
             modifier = Modifier.zIndex(4f),
         )
@@ -683,6 +691,8 @@ fun AppShell(vm: AppViewModel) {
             onConfirm = vm::deleteDetails,
             modifier = Modifier.zIndex(4f),
         )
+        // Above every layer: a toast confirms what a sheet or dialog just did as it closes.
+        ToastHost(vm.toasts, Modifier.align(Alignment.BottomCenter).zIndex(5f))
     }
     }
 }

@@ -142,7 +142,10 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
             val files = vm.files
             val scope = rememberCoroutineScope()
             val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(FileBackup.MIME)) { uri ->
-                if (uri != null) scope.launch { files.export(uri) }
+                if (uri != null) scope.launch {
+                    files.export(uri)
+                    if (files.exportError == null) vm.toasts.show("Файл сохранён")
+                }
             }
             val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
                 if (uri != null) scope.launch { files.open(uri) }

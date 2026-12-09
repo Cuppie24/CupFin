@@ -55,6 +55,7 @@ fun CategoryCard(
     dir: Direction,
     onDir: (Direction) -> Unit,
     replayKey: String,
+    selectionKey: Int,
     onOpen: (String) -> Unit,
 ) {
     val amounts = if (dir == Direction.Out) spent else income
@@ -87,8 +88,8 @@ fun CategoryCard(
                 else Categories[p.key].let { RingItem(p.key, it.name, p.amount, it.tint, it.icon) }
             }
         }
-        // The tapped segment; a new period or direction starts with none.
-        var selected by remember(replayKey, dir) { mutableStateOf<String?>(null) }
+        // The tapped segment; a new period or direction, or leaving Главная ([selectionKey]), starts with none.
+        var selected by remember(replayKey, dir, selectionKey) { mutableStateOf<String?>(null) }
         val grouped = parts.lastOrNull()?.takeIf { it.key == REST_KEY }?.ids.orEmpty().toSet()
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             // A new direction draws the ring in again, like a new period.

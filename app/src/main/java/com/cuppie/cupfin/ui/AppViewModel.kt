@@ -32,6 +32,8 @@ import com.cuppie.cupfin.domain.nextCharge
 import com.cuppie.cupfin.domain.periodShortcuts
 import com.cuppie.cupfin.domain.range
 import com.cuppie.cupfin.data.Transaction
+import com.cuppie.cupfin.ui.layer.ToastKind
+import com.cuppie.cupfin.ui.layer.Toasts
 import com.cuppie.cupfin.ui.add.AddFormState
 import com.cuppie.cupfin.ui.add.FormMode
 import com.cuppie.cupfin.data.Subscription
@@ -65,6 +67,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val settings = (app as CupFinApp).settings
     val drive = (app as CupFinApp).drive
     val files = (app as CupFinApp).files
+
+    /** Toasts that confirm a save or a delete (HANDOFF §5.4). */
+    val toasts = Toasts()
 
     private val _tab = MutableStateFlow(Tab.Home)
     val tab: StateFlow<Tab> = _tab.asStateFlow()
@@ -167,6 +172,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val id = confirmLimitDelete ?: return
         confirmLimitDelete = null
         store.deleteLimit(id)
+        toasts.show("Лимит удалён", ToastKind.Deleted)
     }
 
     val form = AddFormState(today, store::setQuick) { store.mainAccount?.id ?: 0L }
@@ -203,6 +209,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         confirmTransferDelete = false
         transferOpen = false
         transferShown?.let { store.deleteTransfer(it.id) }
+        toasts.show("Перевод удалён", ToastKind.Deleted)
     }
 
     /** A tap on a subscription notification: that expense's details, or История for several. */
@@ -249,6 +256,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         confirmCategoryDelete = null
         store.deleteCategory(c)
         _historyCategories.value -= c.id
+        toasts.show("Категория удалена", ToastKind.Deleted)
     }
 
     /** A new category whose name matches operations left by a deleted one, waiting for Привязать / Не надо. */
@@ -258,7 +266,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Saves a category from the editor; a new one may first ask to take back lost operations. */
     fun saveCategory(c: Category) {
         val match = if (Categories.exists(c.id)) null else store.lostMatch(c.name, c.direction)
-        if (match != null) relinkOffer = c to match else store.saveCategory(c)
+        if (match != null) {
+            relinkOffer = c to match
+            return
+        }
+        toasts.show(if (Categories.exists(c.id)) "Категория изменена" else "Категория добавлена")
+        store.saveCategory(c)
     }
 
     /** The category is created either way; [link] moves the lost operations and subscriptions to it. */
@@ -266,6 +279,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val (c, match) = relinkOffer ?: return
         relinkOffer = null
         if (link) store.saveCategoryRelinked(c, match) else store.saveCategory(c)
+        toasts.show("Категория добавлена")
     }
 
     /** "Удалить все данные?" in Настройки. */
@@ -278,6 +292,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         store.wipe()
         _historyCategories.value = emptySet()
         _historyDir.value = DirFilter.All
+        toasts.show("Все данные удалены", ToastKind.Deleted)
         historyQuery.clearText()
     }
 
@@ -287,11 +302,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val id = detailsId ?: return
         detailsId = null
         store.deleteTransaction(id)
+        toasts.show("Операция удалена", ToastKind.Deleted)
     }
 
     /** Перевод (HANDOFF §10a): dated today, now; it moves money between balances and is no expense. */
     fun addTransfer(from: Long, to: Long, amount: Long) {
         store.addTransfer(Transfer(0, LocalDate.now(), LocalTime.now().withSecond(0).withNano(0), from, to, amount))
+        toasts.show("Перевод выполнен")
     }
 
     /**
@@ -312,6 +329,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val name = f.templateName.text.toString().trim().ifEmpty { Categories[f.category].name }
             val base = f.editingTemplate ?: Template(0, name, f.dir, f.category, 0, account, "", used = 0)
             store.saveTemplate(base.copy(name = name, direction = f.dir, categoryId = f.category, amount = sum, accountId = account, comment = ""))
+            toasts.show(if (f.editingTemplate == null) "Шаблон добавлен" else "Шаблон изменён")
             return
         }
         if (sum <= 0L) return
@@ -325,6 +343,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             store.update(t)
             LimitWarnings.check(getApplication(), before, before.map { if (it.id == t.id) t else it })
             if (detailsId == t.id) detailsShown = t
+            toasts.show("Операция изменена")
             f.reset()
             return
         }
@@ -341,6 +360,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     lostId = if (moved) null else base.lostId, lostName = if (moved) null else base.lostName,
                 ),
             )
+            toasts.show(if (f.editing == null) "Подписка добавлена" else "Подписка изменена")
             return
         }
         val now = LocalTime.now().withSecond(0).withNano(0)
@@ -348,6 +368,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val before = store.transactionsNow
         viewModelScope.launch { justSaved = store.add(t) }
         LimitWarnings.check(getApplication(), before, before + t)
+        toasts.show(if (f.dir == Direction.Out) "Расход добавлен" else "Доход добавлен")
         f.reset()
     }
 
@@ -360,8 +381,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val mode = form.mode
         form.close()
         when {
-            mode == FormMode.Template && tpl != null -> store.deleteTemplate(tpl)
-            mode == FormMode.Subscription && sub != null -> store.deleteSubscription(sub)
+            mode == FormMode.Template && tpl != null -> {
+                store.deleteTemplate(tpl)
+                toasts.show("Шаблон удалён", ToastKind.Deleted)
+            }
+            mode == FormMode.Subscription && sub != null -> {
+                store.deleteSubscription(sub)
+                toasts.show("Подписка удалена", ToastKind.Deleted)
+            }
         }
     }
 

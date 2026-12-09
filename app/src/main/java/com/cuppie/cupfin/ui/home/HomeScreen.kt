@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -23,6 +27,9 @@ fun HomeScreen(vm: AppViewModel, list: LazyListState) {
     val balances by vm.balances.collectAsStateWithLifecycle()
     val period by vm.period.collectAsStateWithLifecycle()
     val s = stats ?: return
+    // Leaving Главная clears the ring's tapped segment: it does not survive a tab switch.
+    var visit by remember { mutableIntStateOf(0) }
+    LaunchedEffect(vm) { vm.tab.collect { if (it != Tab.Home) visit++ } }
 
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pagePadding()) {
         item(key = "header") { Spacer(Modifier.height(48.dp)) }
@@ -31,7 +38,7 @@ fun HomeScreen(vm: AppViewModel, list: LazyListState) {
         }
         item(key = "ring") {
             Spacer(Modifier.height(20.dp))
-            CategoryCard(s.spentBy, s.incomeBy, vm.ringDir, { vm.ringDir = it }, replayKey = period.toString(), onOpen = vm::openCategoryInHistory)
+            CategoryCard(s.spentBy, s.incomeBy, vm.ringDir, { vm.ringDir = it }, replayKey = period.toString(), selectionKey = visit, onOpen = vm::openCategoryInHistory)
         }
         if (s.recent.isNotEmpty()) {
             item(key = "recent") {
