@@ -11,7 +11,7 @@ import com.cuppie.cupfin.domain.Currency
 import com.cuppie.cupfin.domain.WeekStart
 import java.time.DayOfWeek
 
-/** HANDOFF §12, Общие → Тема. */
+/** Общие → Тема. */
 enum class ThemeMode(val label: String) {
     Light("Светлая"),
     Dark("Тёмная"),
@@ -36,7 +36,7 @@ class AppSettings(context: Context) {
     var weekStart by mutableStateOf(if (prefs.getString("week_start", null) == "SUNDAY") DayOfWeek.SUNDAY else DayOfWeek.MONDAY)
         private set
 
-    /** Уведомления (HANDOFF §12, §11.2): all on by default. */
+    /** Уведомления: all on by default. */
     var remindEvening by mutableStateOf(prefs.getBoolean("remind_evening", true))
         private set
     var warnLimit by mutableStateOf(prefs.getBoolean("warn_limit", true))
@@ -84,7 +84,7 @@ class AppSettings(context: Context) {
         prefs.edit { putBoolean("warn_limit", on) }
     }
 
-    /** The Android 13+ notification permission is asked for once on its own (HANDOFF §11.2). */
+    /** The Android 13+ notification permission is asked for once on its own. */
     var notificationsAsked: Boolean
         get() = prefs.getBoolean("notifications_asked", false)
         set(v) = prefs.edit { putBoolean("notifications_asked", v) }

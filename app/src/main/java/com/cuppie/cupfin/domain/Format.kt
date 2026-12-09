@@ -7,10 +7,10 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
-/** No-break space: groups digits like a space but never wraps (HANDOFF §4.4). */
+/** No-break space: groups digits like a space but never wraps. */
 const val NBSP = ' '
 
-/** U+2212, not a hyphen (HANDOFF §4.4). */
+/** U+2212, not a hyphen. */
 const val MINUS = '−'
 
 object Ru {
@@ -42,7 +42,7 @@ fun signedNet(net: Long): String = when {
     else -> "0"
 }
 
-/** The big headline number and its unit (HANDOFF §4.4). */
+/** The big headline number and its unit. */
 data class Headline(val number: String, val unit: String)
 
 /**
@@ -60,7 +60,7 @@ fun headline(valueSum: Double, targetSum: Long): Headline {
     }
 }
 
-/** Pill label for a period: shortcut name if one matches, otherwise the dates (HANDOFF §8.1). */
+/** Pill label for a period: shortcut name if one matches, otherwise the dates. */
 fun periodLabel(period: Period, today: LocalDate): String {
     periodShortcuts(today).firstOrNull { it.second == period }?.let { return it.first }
     return when (period) {
@@ -81,7 +81,7 @@ fun dayLabel(date: LocalDate, today: LocalDate) =
 fun monthLabel(month: YearMonth, today: LocalDate) =
     Ru.monthNominative[month.monthValue - 1] + if (month.year == today.year) "" else " ${month.year}"
 
-/** Date-label rules from the user's bug report (HANDOFF §8.1). */
+/** Date-label rules from the user's bug report. */
 fun rangeLabel(a: LocalDate, b: LocalDate, today: LocalDate): String {
     val sm = Ru.monthShort
     return when {
@@ -99,7 +99,7 @@ fun plural(n: Int, one: String, few: String, many: String): String = when {
     else -> many
 }
 
-/** HANDOFF §8.2, the labels under the money in / out bar: "1,23 млн", "12,5 млн", "450 тыс". */
+/** The labels under the money in / out bar: "1,23 млн", "12,5 млн", "450 тыс". */
 fun shortSum(sum: Long): String {
     val k = sum / 1000.0
     if (k < 1000) return "${k.roundToLong()} тыс"
@@ -118,7 +118,7 @@ private val monthsIn = listOf(
 fun inMonthCaption(d: LocalDate): String = "В " + monthsIn[d.monthValue - 1]
 
 /**
- * HANDOFF §8.2: the caption over the money in / out bar, which follows the selected period: a month
+ * The caption over the money in / out bar, which follows the selected period: a month
  * reads "В декабре" ("В ноябре 2025" in another year), anything else as its pill label ("Сегодня",
  * "Эта неделя", "1–7 дек", "Всё время").
  */

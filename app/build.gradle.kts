@@ -78,7 +78,7 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     // Google Drive backup: sign-in and the Drive permission only; the Drive API itself is plain HTTPS.
     implementation(libs.play.services.auth)
-    // Home-screen widgets (HANDOFF В§8.7). Glance runs on WorkManager, which starts on demand (CupFinApp).
+    // Home-screen widgets. Glance runs on WorkManager, which starts on demand (CupFinApp).
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.work.runtime)
     ksp(libs.androidx.room.compiler)

@@ -48,7 +48,7 @@ object WidgetArt {
     }
 
     /**
-     * The category ring of Главная (HANDOFF §8.3), finished, [sizePx] square, on a transparent background:
+     * The category ring of Главная, finished, [sizePx] square, on a transparent background:
      * the rims are cut out, so it sits on the widget's card exactly as on the app's. Badges on the segments
      * that hold one; [centre] (the month's expenses) in the hole unless null.
      */

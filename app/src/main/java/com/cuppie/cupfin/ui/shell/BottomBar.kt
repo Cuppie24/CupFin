@@ -39,7 +39,7 @@ private val tabs = listOf(
     Triple(Tab.Accounts, "Счета", Glyphs.Wallet),
 )
 
-/** Left edge of each tab button inside the pill, in dp (HANDOFF §6, variant B). */
+/** Left edge of each tab button inside the pill, in dp (variant B). */
 private val tabLeft = listOf(16f, 106f, 196f)
 
 /**

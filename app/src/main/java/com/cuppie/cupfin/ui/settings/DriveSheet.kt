@@ -56,7 +56,7 @@ fun driveStatus(drive: DriveBackup, today: LocalDate): String = when {
 }
 
 /**
- * HANDOFF §14.12: Настройки → Данные → Google Drive. Connect; then the copy's time, "Создать копию
+ * Настройки → Данные → Google Drive. Connect; then the copy's time, "Создать копию
  * сейчас", "Восстановить из копии" (asks first, see AppShell) and "Отключить".
  */
 @Composable

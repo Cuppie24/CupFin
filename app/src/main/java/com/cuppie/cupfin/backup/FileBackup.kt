@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 /**
- * HANDOFF §12: Настройки → Данные → Экспорт в файл / Импорт из файла. The whole database goes to a
+ * Настройки → Данные → Экспорт в файл / Импорт из файла. The whole database goes to a
  * file the user places with the system's file picker, and comes back from one (after a confirmation,
  * replacing the phone's data and restarting the app). No Google account needed.
  */

@@ -79,7 +79,7 @@ class MainActivity : ComponentActivity() {
         window.setBackgroundDrawable(ColorDrawable((if (dark) DarkPalette else LightPalette).bg.toArgb()))
     }
 
-    /** A tap on a subscription notification (HANDOFF §11.2). */
+    /** A tap on a subscription notification. */
     private fun openFrom(intent: Intent?) {
         intent?.getStringExtra(WidgetLinks.EXTRA)?.let { target ->
             intent.removeExtra(WidgetLinks.EXTRA)
@@ -89,7 +89,7 @@ class MainActivity : ComponentActivity() {
                     vm.selectPeriod(WidgetData.period(application as CupFinApp))
                     vm.selectTab(Tab.Home)
                 }
-                // HANDOFF §8.7: the form is already open on the first frame, with no transform from "+".
+                // The form is already open on the first frame, with no transform from "+".
                 target == WidgetLinks.ADD -> {
                     vm.form.showTransaction()
                     vm.form.motion.openNow()

@@ -58,7 +58,7 @@ import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
 
-/** The category editor's draft (HANDOFF §12a): null [id] = a new category. */
+/** The category editor's draft: null [id] = a new category. */
 @Stable
 class CategoryEditor {
     var open by mutableStateOf(false)
@@ -103,7 +103,7 @@ class CategoryEditor {
 }
 
 /**
- * The editor sheet (HANDOFF §12a): title, a Расход / Доход switch for a new category only, the name with
+ * The editor sheet: title, a Расход / Доход switch for a new category only, the name with
  * a live preview of the icon in the chosen colour, 30 icons (6 × 5), 14 colours and Сохранить, dimmed and
  * inert while the name is empty.
  */
@@ -117,7 +117,7 @@ fun CategoryEditorSheet(editor: CategoryEditor, onSave: (Category) -> Unit, onDe
                     style = cupText(20, 800, lineHeight = 28, letterSpacingPx = -0.3f),
                     modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
                 )
-                // HANDOFF §12b: an existing category can be deleted, except «Другое», where the ring folds the rest.
+                // An existing category can be deleted, except «Другое», where the ring folds the rest.
                 val id = editor.id
                 if (id != null && id != "other") {
                     CircleButton(Glyphs.Trash, "Удалить категорию", { onDelete(id) }, Modifier.offset(x = 3.dp), tint = CupFinColors.Destructive)

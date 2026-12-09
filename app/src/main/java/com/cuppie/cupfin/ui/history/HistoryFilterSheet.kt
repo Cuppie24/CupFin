@@ -57,7 +57,7 @@ import com.cuppie.cupfin.ui.theme.cupText
 import kotlinx.coroutines.launch
 
 /**
- * The filter sheet's draft (HANDOFF §10): it edits a copy of the applied direction and categories,
+ * The filter sheet's draft: it edits a copy of the applied direction and categories,
  * which reaches the list only on "Готово"; a swipe down or a tap outside throws it away.
  */
 @Stable

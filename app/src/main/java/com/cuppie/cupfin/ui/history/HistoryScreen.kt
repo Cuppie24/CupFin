@@ -85,7 +85,7 @@ import com.cuppie.cupfin.ui.theme.cupText
 private const val PAGE = 40
 
 /**
- * История (HANDOFF §10): search + one filter button, chips of the active filters, then the
+ * История: search + one filter button, chips of the active filters, then the
  * filtered history grouped by day with each day's net. A row opens its details sheet. Only the first 40 rows
  * are listed, then "Показать ещё" adds 40 more.
  */
@@ -196,7 +196,7 @@ private fun SearchRow(query: TextFieldState, activeFilters: Int, onOpenFilter: (
     }
 }
 
-/** Round filter button: black with a count badge while filters are active (HANDOFF §10, option 1). */
+/** Round filter button: black with a count badge while filters are active (option 1). */
 @Composable
 private fun FilterButton(active: Int, onClick: () -> Unit) {
     val on = active > 0
@@ -244,7 +244,7 @@ private fun FilterButton(active: Int, onClick: () -> Unit) {
 }
 
 /**
- * Active filters as black chips under the search row (HANDOFF §10): the direction first, then each
+ * Active filters as black chips under the search row: the direction first, then each
  * category; a tap on a chip removes that filter at once, Сбросить removes all. Grows in on the spatial
  * spring and fades on effects; absent when nothing is filtered.
  */
@@ -315,7 +315,7 @@ private fun HistoryRow(t: Transaction, first: Boolean, last: Boolean, account: S
     TransactionContent(t, modifier = m, account = account)
 }
 
-/** A transfer in the same day card: icon, "Перевод", From → To, amount without a sign (HANDOFF §16). */
+/** A transfer in the same day card: icon, "Перевод", From → To, amount without a sign. */
 @Composable
 private fun TransferRow(t: Transfer, from: String, to: String, first: Boolean, last: Boolean, onClick: () -> Unit) {
     TransferContent(t, from, to, rowModifier(first, last, onClick))

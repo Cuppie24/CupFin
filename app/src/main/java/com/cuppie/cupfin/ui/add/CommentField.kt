@@ -51,7 +51,7 @@ import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
 
 
-/** HANDOFF §9: the comment line between the tiles and the keypad; "Добавить комментарий" or the comment. */
+/** The comment line between the tiles and the keypad; "Добавить комментарий" or the comment. */
 @Composable
 fun CommentRow(form: AddFormState, modifier: Modifier = Modifier, short: Boolean = false) {
     val text = form.comment.text.toString().trim()

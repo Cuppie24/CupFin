@@ -44,7 +44,7 @@ enum class ToastKind { Done, Deleted }
 
 data class ToastMessage(val id: Long, val text: String, val kind: ToastKind)
 
-/** The one toast on screen (HANDOFF §5.4). A new one replaces the current one. */
+/** The one toast on screen. A new one replaces the current one. */
 @Stable
 class Toasts {
     var current by mutableStateOf<ToastMessage?>(null)

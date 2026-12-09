@@ -67,7 +67,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
- * Месячные лимиты (HANDOFF §12): "+" adds a limit for an expense category that has none; the total,
+ * Месячные лимиты: "+" adds a limit for an expense category that has none; the total,
  * then one row per limit with this month's spending in exactly that category. A tap opens that row's
  * editor (one at a time): delete on the left, −/+ in steps of 50 000.
  */

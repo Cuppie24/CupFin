@@ -24,10 +24,10 @@ import java.time.LocalDate
 const val MAX_DIGITS = 9
 const val MAX_NAME = 28
 
-/** HANDOFF §11a.1: the comment of an operation made from a template. */
+/** The comment of an operation made from a template. */
 fun templateComment(name: String): String = "Шаблон: $name"
 
-/** One form for four cases (HANDOFF §9, §10, §11.3): a new or edited transaction, a new or edited subscription. */
+/** One form for four cases: a new or edited transaction, a new or edited subscription. */
 enum class FormMode { Transaction, Subscription, Template }
 
 /**
@@ -61,10 +61,10 @@ class AddFormState(
     /** The "Все категории" sheet's position, also read by the "×" button, which hides while it is up. */
     val sheetMotion = SheetMotion()
 
-    /** The form's open transform, shared with "+" (HANDOFF §9); here so a widget can open it at once. */
+    /** The form's open transform, shared with "+"; here so a widget can open it at once. */
     val motion = FormMotion()
 
-    /** Quick-tile edit mode's progress; the "×" button hides while it is up too (HANDOFF §9). */
+    /** Quick-tile edit mode's progress; the "×" button hides while it is up too. */
     val tileMotion = TileEditMotion()
     val sheetQuery = TextFieldState()
 
@@ -77,7 +77,7 @@ class AddFormState(
     var confirmDelete by mutableStateOf(false)
         private set
 
-    /** Template mode (HANDOFF §11a.3): the template being edited (null = new) and its name. */
+    /** Template mode: the template being edited (null = new) and its name. */
     var editingTemplate by mutableStateOf<Template?>(null)
         private set
 
@@ -100,18 +100,18 @@ class AddFormState(
     var repeating by mutableStateOf(false)
         private set
 
-    /** HANDOFF §9: the optional comment and its floating field. */
+    /** The optional comment and its floating field. */
     val comment = TextFieldState()
     var noteOpen by mutableStateOf(false)
         private set
 
-    /** HANDOFF §10a: the account the operation goes to (new: always the main one) and its list. */
+    /** The account the operation goes to (new: always the main one) and its list. */
     var account by mutableLongStateOf(0L)
         private set
     var accountsOpen by mutableStateOf(false)
         private set
 
-    /** HANDOFF §9: quick-category edit mode. */
+    /** Quick-category edit mode. */
     var editTiles by mutableStateOf(false)
         private set
 
@@ -142,7 +142,7 @@ class AddFormState(
         saveQuick(dir, q)
     }
 
-    /** A category chosen from outside the pinned ones becomes the last-used tile (HANDOFF §9). */
+    /** A category chosen from outside the pinned ones becomes the last-used tile. */
     private fun useCategory(d: Direction, id: String) {
         val q = quickTiles.getValue(d)
         if (id !in q.pins && q.lastId != id) {
@@ -228,7 +228,7 @@ class AddFormState(
     }
 
     /**
-     * HANDOFF §11a.1: a template picked from the "+" menu or the list opens a new operation, prefilled,
+     * A template picked from the "+" menu or the list opens a new operation, prefilled,
      * dated today. Closing it without saving leaves nothing behind.
      */
     fun showFromTemplate(t: Template, from: Rect?) {
@@ -275,7 +275,7 @@ class AddFormState(
     }
 
     /**
-     * HANDOFF §12 back-return rule: a shortcut to a settings page puts the form away with its draft and
+     * Back-return rule: a shortcut to a settings page puts the form away with its draft and
      * edit target intact; [restore] brings it back, as it was, with the category sheet on top.
      */
     fun close() {
@@ -367,7 +367,7 @@ class AddFormState(
         noteOpen = true
     }
 
-    /** An empty or whitespace-only comment is discarded (HANDOFF §9). */
+    /** An empty or whitespace-only comment is discarded. */
     fun closeNote() {
         noteOpen = false
         if (comment.text.isBlank()) comment.clearText()

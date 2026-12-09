@@ -127,7 +127,7 @@ private class Geo(
 }
 
 /**
- * HANDOFF §9, quick-category edit mode, opened by a long press on a tile or "Ещё". The form darkens to
+ * Quick-category edit mode, opened by a long press on a tile or "Ещё". The form darkens to
  * 70 %; the pinned tiles move up and the rest of the categories come in below. A tap pins a lower tile
  * into the first free place, × unpins, a drag reorders or (dropped below) unpins. "Последняя" stands for
  * the last-used category and is never dragged. Every change is saved at once; Готово or a tap outside

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- HANDOFF §8.7: 4×2, the templates and "+"; down to one row high. Refreshed by the app (Widgets.kt). -->
+<!-- 4×2, the templates and "+"; down to one row high. Refreshed by the app (Widgets.kt). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_quick_description"
     android:initialLayout="@layout/glance_default_loading_layout"

@@ -70,7 +70,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val files = (app as CupFinApp).files
     val updater = (app as CupFinApp).updater
 
-    /** Toasts that confirm a save or a delete (HANDOFF §5.4). */
+    /** Toasts that confirm a save or a delete. */
     val toasts = Toasts()
 
     private val _tab = MutableStateFlow(Tab.Home)
@@ -88,7 +88,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _tab.value = t
     }
 
-    /** Shared by Главная and История (HANDOFF §8.1). */
+    /** Shared by Главная and История. */
     private val _period = MutableStateFlow(defaultPeriod(today))
     val period: StateFlow<Period> = _period.asStateFlow()
 
@@ -99,15 +99,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /** Each account's current balance (HANDOFF §10a); the home balance and Счета read it. */
+    /** Each account's current balance; the home balance and Счета read it. */
     val balances: StateFlow<Map<Long, Long>> = combine(store.accounts, store.transactions, store.transfers) { a, t, tr ->
         accountBalances(a, t, tr)
     }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-    /** HANDOFF §8.2: this month's expenses and income, for the current month whatever the period. */
-    /** История's category filter; empty means all (HANDOFF §10). Insertion order is the summary order. */
+    /** This month's expenses and income, for the current month whatever the period. */
+    /** История's category filter; empty means all. Insertion order is the summary order. */
     private val _historyCategories = MutableStateFlow<Set<String>>(emptySet())
     val historyCategories: StateFlow<Set<String>> = _historyCategories.asStateFlow()
 
@@ -132,13 +132,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val historyCategoryIds: StateFlow<List<String>> = store.transactions
         .map { list ->
             val used = list.mapTo(HashSet()) { it.categoryId }
-            // Без категории closes its direction's group (HANDOFF §12b).
+            // Без категории closes its direction's group.
             (Categories.expense.map { it.id } + Categories.NONE_OUT + Categories.income.map { it.id } + Categories.NONE_IN).filter { it in used }
         }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    /** Net result (income minus expenses) of each period shortcut, for the period list (HANDOFF §8.1). */
+    /** Net result (income minus expenses) of each period shortcut, for the period list. */
     fun shortcutTotals(): List<Long> {
         val list = store.transactionsNow
         return periodShortcuts(today).map { (_, p) ->
@@ -147,14 +147,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** This month's spending per category, for Месячные лимиты (HANDOFF §12). */
+    /** This month's spending per category, for Месячные лимиты. */
     val monthSpent: StateFlow<Map<String, Long>?> = store.transactions
         .map { monthSpending(it, today).spentBy }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /**
-     * Начало недели (HANDOFF §12): a selected week moves to the week that starts on or before its old
+     * Начало недели: a selected week moves to the week that starts on or before its old
      * first day, so it stays a whole week.
      */
     fun changeWeekStart(day: DayOfWeek) {
@@ -167,7 +167,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         store.stepLimit(categoryId, delta, LIMIT_STEP)
     }
 
-    /** "Удалить лимит «…»?" (HANDOFF §12): the category whose limit would go. */
+    /** "Удалить лимит «…»?": the category whose limit would go. */
     var confirmLimitDelete by mutableStateOf<String?>(null)
 
     fun deleteLimit() {
@@ -183,7 +183,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var justSaved by mutableStateOf<Long?>(null)
         private set
 
-    /** HANDOFF §10: the transaction whose details sheet is open (its id, so an edit shows at once). */
+    /** The transaction whose details sheet is open (its id, so an edit shows at once). */
     var detailsId by mutableStateOf<Long?>(null)
         private set
 
@@ -191,7 +191,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var detailsShown by mutableStateOf<Transaction?>(null)
         private set
 
-    /** HANDOFF §10a: the transfer whose details sheet is open (it can only be deleted). */
+    /** The transfer whose details sheet is open (it can only be deleted). */
     var transferOpen by mutableStateOf(false)
         private set
     var transferShown by mutableStateOf<Transfer?>(null)
@@ -250,7 +250,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { store.transactions.collect { refreshDetails(it) } }
     }
 
-    /** "Удалить «…»?" for the category open in the editor (HANDOFF §12b). */
+    /** "Удалить «…»?" for the category open in the editor. */
     var confirmCategoryDelete by mutableStateOf<Category?>(null)
 
     fun deleteCategory() {
@@ -307,7 +307,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         toasts.show("Операция удалена", ToastKind.Deleted)
     }
 
-    /** Перевод (HANDOFF §10a): dated today, now; it moves money between balances and is no expense. */
+    /** Перевод: dated today, now; it moves money between balances and is no expense. */
     fun addTransfer(from: Long, to: Long, amount: Long) {
         store.addTransfer(Transfer(0, LocalDate.now(), LocalTime.now().withSecond(0).withNano(0), from, to, amount))
         toasts.show("Перевод выполнен")
@@ -315,8 +315,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * Closes the form; a non-zero amount becomes a transaction on the main account, inserted by date.
-     * Every screen recalculates from the history (HANDOFF §9). An edit replaces its record and keeps its
-     * time; picking another category lets go of a deleted category's name (HANDOFF §10, §12b).
+     * Every screen recalculates from the history. An edit replaces its record and keeps its
+     * time; picking another category lets go of a deleted category's name.
      */
     fun saveForm() {
         val f = form
@@ -327,7 +327,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val account = f.account.takeIf { id -> store.accounts.value.any { it.id == id } } ?: store.mainAccount?.id ?: 0L
         f.close()
         if (f.mode == FormMode.Template) {
-            // HANDOFF §11a.3: no amount is fine (the template then fills everything else); an empty name
+            // No amount is fine (the template then fills everything else); an empty name
             // takes the category's.
             val name = f.templateName.text.toString().trim().ifEmpty { Categories[f.category].name }
             val base = f.editingTemplate ?: Template(0, name, f.dir, f.category, 0, account, "", used = 0)
@@ -398,13 +398,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** HANDOFF §11a.1: a template from the "+" menu or the list opens a new, prefilled operation. */
+    /** A template from the "+" menu or the list opens a new, prefilled operation. */
     fun useTemplate(t: Template, from: Rect?) {
         store.useTemplate(t.id)
         form.showFromTemplate(t, from)
     }
 
-    /** Resuming starts again from the next future date: paused months are not caught up (HANDOFF §11.2). */
+    /** Resuming starts again from the next future date: paused months are not caught up. */
     fun toggleSubscription(s: Subscription) = store.upsertSubscription(
         if (s.active) s.copy(active = false) else s.copy(active = true, nextDate = nextCharge(s.dayOfMonth, LocalDate.now())),
     )
@@ -419,7 +419,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun selectPeriod(p: Period) {
         _period.value = p
-        // HANDOFF §8.7: the ring widget shows the period last picked here.
+        // The ring widget shows the period last picked here.
         settings.savePeriod(p.encode(today))
     }
     fun setHistoryDir(d: DirFilter) { _historyDir.value = d }
@@ -437,10 +437,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _historyCategories.value = emptySet()
     }
 
-    /** Главная's Расходы / Доходы switch over the ring (HANDOFF §8.3); kept while the app runs. */
+    /** Главная's Расходы / Доходы switch over the ring; kept while the app runs. */
     var ringDir by mutableStateOf(Direction.Out)
 
-    /** A tap on a legend row opens История filtered to that category, keeping the period (HANDOFF §8.3). */
+    /** A tap on a legend row opens История filtered to that category, keeping the period. */
     fun openCategoryInHistory(id: String) {
         _historyCategories.value = setOf(id)
         _historyDir.value = DirFilter.All
@@ -449,7 +449,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * A tap on one of Главная's recent transactions (HANDOFF §8.5): История, unfiltered so the row is
+     * A tap on one of Главная's recent transactions: История, unfiltered so the row is
      * in its list (the period is shared, so it is near the top); История scrolls to the row and
      * highlights it for a moment ([historyFlash]).
      */

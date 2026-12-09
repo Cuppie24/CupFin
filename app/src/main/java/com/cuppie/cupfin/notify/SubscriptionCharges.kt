@@ -26,7 +26,7 @@ import java.time.LocalDate
 import java.time.ZonedDateTime
 
 /**
- * HANDOFF §11.2: subscriptions become expenses on their date. The check runs on app start and once a
+ * Subscriptions become expenses on their date. The check runs on app start and once a
  * day around 09:00 from an inexact repeating alarm (no library, nothing added to app start), and
  * again after a reboot, since alarms do not survive one.
  */
@@ -111,7 +111,7 @@ class ChargeReceiver : BroadcastReceiver() {
                 SubscriptionCharges.run(app)
                 // A new month (or an app update) changes the widgets with no new operation.
                 com.cuppie.cupfin.widget.Widgets.update(app)
-                // HANDOFF §14.12: the daily Drive backup rides on the same alarm.
+                // The daily Drive backup rides on the same alarm.
                 app.drive.daily()
             } finally {
                 pending.finish()

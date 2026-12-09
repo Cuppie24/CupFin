@@ -59,7 +59,7 @@ import com.cuppie.cupfin.ui.theme.cupText
 fun templateAmount(t: Template): String = if (t.amount > 0) "${groupDigits(t.amount)} $currencySign" else "без суммы"
 
 /**
- * HANDOFF §11a.2: "45 000 сум · кафе · Карта Humo"; income says so before the category, and the
+ * "45 000 сум · кафе · Карта Humo"; income says so before the category, and the
  * account only shows with two or more accounts.
  */
 fun templateMeta(t: Template, accounts: List<Account>): String {
@@ -72,7 +72,7 @@ fun templateMeta(t: Template, accounts: List<Account>): String {
     return templateAmount(t) + " · " + (if (t.direction == Direction.In) "доход, " else "") + cat + (account?.let { " · $it" } ?: "")
 }
 
-/** Last used first (HANDOFF §11a.1). */
+/** Last used first. */
 fun List<Template>.byUse(): List<Template> = sortedByDescending { it.used }
 
 /** Icon tile, name and the grey meta line: the row of the Шаблоны page and of the "Все шаблоны" sheet. */
@@ -92,7 +92,7 @@ private fun TemplateContent(t: Template, meta: String, tile: Dp, radius: Dp, mod
 }
 
 /**
- * Настройки → Шаблоны (HANDOFF §11a.3): a page like Подписки. Title with "+", a hint, then the
+ * Настройки → Шаблоны: a page like Подписки. Title with "+", a hint, then the
  * templates in one white card; a row opens the template form, which grows out of it.
  */
 @Composable
@@ -161,7 +161,7 @@ fun TemplatesScreen(vm: AppViewModel, onBack: () -> Unit) {
 }
 
 /**
- * "Все шаблоны" (HANDOFF §11a.2): last used first; a row opens the prefilled form out of itself.
+ * "Все шаблоны": last used first; a row opens the prefilled form out of itself.
  * "Изменить шаблоны ›" under the list jumps to Настройки → Шаблоны.
  */
 @Composable

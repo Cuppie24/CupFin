@@ -6,7 +6,7 @@ import com.cuppie.cupfin.data.Transaction
 import com.cuppie.cupfin.data.Transfer
 
 /**
- * HANDOFF §10a: an account's balance is its starting balance plus its income minus its expenses, plus
+ * An account's balance is its starting balance plus its income minus its expenses, plus
  * transfers in and minus transfers out. Operations of an account that no longer exists count nowhere.
  */
 fun accountBalances(accounts: List<Account>, transactions: List<Transaction>, transfers: List<Transfer>): Map<Long, Long> {
@@ -27,7 +27,7 @@ fun accountBalances(accounts: List<Account>, transactions: List<Transaction>, tr
 fun operationCount(accountId: Long, transactions: List<Transaction>): Int = transactions.count { it.accountId == accountId }
 
 /**
- * The result of moving everything from [source] into [target] (HANDOFF §10a, "Перенести и удалить"):
+ * The result of moving everything from [source] into [target] ("Перенести и удалить"):
  * operations change account, transfers between the two disappear, the others point at [target], and
  * [target] takes over [source]'s starting balance (and the main role, if [source] had it).
  */
@@ -52,7 +52,7 @@ fun merge(source: Account, target: Account, accounts: List<Account>, transaction
 }
 
 /**
- * Permanent delete (HANDOFF §10a, "Удалить навсегда"): the account and its operations go; transfers
+ * Permanent delete ("Удалить навсегда"): the account and its operations go; transfers
  * with an account that still exists stay (shown as "Удалённый счёт"), so the other balance doesn't
  * jump. The main role passes to the first remaining account.
  */

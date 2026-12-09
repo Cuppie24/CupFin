@@ -50,7 +50,7 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-// Geometry in dp, from the prototype's 260 px box (HANDOFF §8.3).
+// Geometry in dp, from the prototype's 260 px box.
 private const val BOX = 260f
 private const val C = 130f
 private const val R = 80f
@@ -69,7 +69,7 @@ private val DG = (CAP / R * 180f / PI).toFloat()
 /** The gap left for the white rim where the first segment starts at the top. */
 private val HG = (2.5f / R * 180f / PI).toFloat()
 
-// HANDOFF §8.3: badges and percentages only on segments large enough to hold them. A badge sits on
+// Badges and percentages only on segments large enough to hold them. A badge sits on
 // the segment's own cap; it fits when it clears the previous segment's cap and rim, which reach
 // CAP_RIM past that segment's end: badge + rim + 1.5 dp of air, as an angle (about 21°).
 private val ICON_MIN_DEG = ((BADGE + CAP_RIM + 1.5f) / R * 180f / PI).toFloat()
@@ -82,7 +82,7 @@ private const val LABEL_MIN_DEG = 14f
 private const val BODY_MIN_DEG = 6.5f
 private const val BODY_FULL_DEG = 10f
 
-/** One ring segment: a category, or several small ones together (HANDOFF §8.3). */
+/** One ring segment: a category, or several small ones together. */
 data class RingItem(val key: String, val name: String, val amount: Long, val color: Color, val icon: String)
 
 /** [share] follows the animation; [target] is the final share, which decides whether a badge or label fits. */
@@ -96,7 +96,7 @@ internal class Seg(val slot: Int, val start: Float, val end: Float, val share: F
  * (start − DG) to (end − DG), so its cap ends exactly at its end angle, and the closing joint at the top
  * needs three pieces (see below).
  *
- * Animation (HANDOFF §5.3, the heaviest one): the clockwise reveal runs on the default spatial
+ * Animation (the heaviest one): the clockwise reveal runs on the default spatial
  * spring, values re-spring on the slow spatial spring. Everything is read in the draw phase.
  */
 @Composable
@@ -120,7 +120,7 @@ fun CategoryRing(
     val sweep = remember { Animatable(if (replay) 0f else 1f) }
     val center = remember { Animatable(if (replay) 0f else total.toFloat()) }
 
-    // HANDOFF §5.1: the ring has its own slower spring, for the sweep and the values alike.
+    // The ring has its own slower spring, for the sweep and the values alike.
     val reveal = Springs.ring<Float>()
     val valueSpec = reveal
     val countSpec = Springs.effectsSlow<Float>()
@@ -145,7 +145,7 @@ fun CategoryRing(
         }
     }
 
-    // A tapped segment (HANDOFF §8.3): the others fade towards the card, the centre shows its name and
+    // A tapped segment: the others fade towards the card, the centre shows its name and
     // amount. The fade is a colour blend, not alpha, so overlapping caps stay solid.
     val chosen = items.firstOrNull { it.key == selected }
     val fades = remember { HashMap<String, Animatable<Float, AnimationVector1D>>() }
@@ -245,7 +245,7 @@ private fun ringPoint(angle: Float, r: Float, k: Float, cx: Float, cy: Float) =
     Offset(cx + r * k * cos(angle.rad()), cy + r * k * sin(angle.rad()))
 
 /**
- * The ring's segments, caps and rims (HANDOFF §8.3), shared by Главная and the home-screen widget. [k] is
+ * The ring's segments, caps and rims, shared by Главная and the home-screen widget. [k] is
  * pixels per unit of the 260 box and ([cx], [cy]) the centre in pixels. Rims are drawn in [rim] with
  * [rimBlend]: the card's colour in the app, a cut-out ([BlendMode.Clear]) on the widget's transparent
  * bitmap, which looks the same over the widget's card. [closed]: the reveal has (nearly) finished, so the
@@ -274,7 +274,7 @@ internal fun DrawScope.drawRingSegments(
     val first = segs.first()
     val last = segs.last()
 
-    // HANDOFF §8.3, the closing joint, piece 1: an underlay in the first segment's colour beneath
+    // The closing joint, piece 1: an underlay in the first segment's colour beneath
     // everything in the zone of the last cap, so the corners around that cap are filled while small
     // segments near the joint stay on top.
     arc(colorOf(first), -90f - DG - 3f, -90f + HG + 0.6f)
@@ -340,7 +340,7 @@ internal fun finishedSegments(amounts: List<Long>): List<Seg> {
     }
 }
 
-/** Where segment [s]'s icon badge goes, or null when the segment is too short to hold one (HANDOFF §8.3). */
+/** Where segment [s]'s icon badge goes, or null when the segment is too short to hold one. */
 internal fun badgeCentre(s: Seg, k: Float, cx: Float, cy: Float): Offset? =
     if (s.target * 360f >= ICON_MIN_DEG) ringPoint(s.end - DG, R, k, cx, cy) else null
 

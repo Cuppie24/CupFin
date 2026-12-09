@@ -66,7 +66,7 @@ data class SubscriptionEntity(
     val lostName: String?,
 )
 
-/** One monthly limit (HANDOFF §12); [position] keeps the order they were added in. */
+/** One monthly limit; [position] keeps the order they were added in. */
 @Entity(tableName = "budget_limits")
 data class LimitEntity(
     @PrimaryKey val categoryId: String,
@@ -203,7 +203,7 @@ abstract class FinanceDao {
     @Upsert
     protected abstract suspend fun upsertSubscriptions(s: List<SubscriptionEntity>)
 
-    /** HANDOFF §11.2: the recorded charges and the subscriptions' next dates, together; returns the new ids. */
+    /** The recorded charges and the subscriptions' next dates, together; returns the new ids. */
     @Transaction
     open suspend fun recordCharges(charges: List<TransactionEntity>, subs: List<SubscriptionEntity>): List<Long> {
         val ids = insertAll(charges)
@@ -263,7 +263,7 @@ abstract class FinanceDao {
     protected abstract suspend fun deleteOrphanTransfers()
 
     /**
-     * Перенести и удалить (HANDOFF §10a): everything of [source] moves to [target], transfers between the
+     * Перенести и удалить: everything of [source] moves to [target], transfers between the
      * two go, and [accounts] (the list without [source], with [target]'s new start) is saved.
      */
     @Transaction
@@ -279,7 +279,7 @@ abstract class FinanceDao {
     }
 
     /**
-     * Удалить навсегда (HANDOFF §10a): the account and its operations go; transfers with an account that
+     * Удалить навсегда: the account and its operations go; transfers with an account that
      * still exists stay. Its subscriptions and templates move to [main], which [accounts] marks as main.
      */
     @Transaction
@@ -332,7 +332,7 @@ abstract class FinanceDao {
     protected abstract suspend fun orphanSubscriptions(id: String, none: String, name: String)
 
     /**
-     * HANDOFF §12b: the category goes; its operations and subscriptions move to "Без категории" and keep
+     * The category goes; its operations and subscriptions move to "Без категории" and keep
      * its id and name. Its monthly limit goes with it. [positions] is the catalogue without it.
      */
     @Transaction
@@ -350,7 +350,7 @@ abstract class FinanceDao {
     @Query("UPDATE subscriptions SET categoryId = :target, lostId = NULL, lostName = NULL WHERE categoryId = :none AND lostId IN (:lostIds)")
     protected abstract suspend fun relinkSubscriptions(none: String, lostIds: List<String>, target: String)
 
-    /** A new category takes back what a deleted one of that name left (HANDOFF §12b, Привязать). */
+    /** A new category takes back what a deleted one of that name left (Привязать). */
     @Transaction
     open suspend fun saveCategoryRelinked(positions: List<CategoryEntity>, noneTx: String, noneSub: String, lostIds: List<String>, target: String) {
         upsertCategories(positions)
@@ -419,7 +419,7 @@ abstract class FinanceDao {
     protected abstract suspend fun clearTemplates()
 
     /**
-     * Удалить все данные (HANDOFF §12c): everything goes, monthly limits too; the catalogue starts
+     * Удалить все данные: everything goes, monthly limits too; the catalogue starts
      * over and one cash account remains.
      */
     @Transaction
@@ -453,7 +453,7 @@ class V3Migration : AutoMigrationSpec {
 }
 
 /**
- * v4: limits belong to categories instead of the seven ring places (HANDOFF §12). The existing seven
+ * v4: limits belong to categories instead of the seven ring places. The existing seven
  * keep their values and order; a ring category deleted before this drops its limit, as a deletion does now.
  */
 val MIGRATION_3_4 = object : Migration(3, 4) {

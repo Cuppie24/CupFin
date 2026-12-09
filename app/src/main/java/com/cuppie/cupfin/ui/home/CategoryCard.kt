@@ -46,7 +46,7 @@ import com.cuppie.cupfin.ui.theme.cupText
 import kotlin.math.roundToInt
 
 /**
- * The ring card (HANDOFF §8.3): a Расходы / Доходы switch, the ring of that direction and its
+ * The ring card: a Расходы / Доходы switch, the ring of that direction and its
  * single-column legend. The ring has a segment per category, except that several small ones share
  * the grey "Остальное"; the legend lists every category, the grouped ones with a grey icon.
  */
@@ -135,7 +135,7 @@ private fun LegendRow(name: String, icon: String, amount: Long, percent: Int, co
         CategoryTile(icon, 32.dp, 18.dp, color)
         Text(name, style = cupText(14, 700), modifier = Modifier.weight(1f))
         Text(groupDigits(amount), style = cupText(14, 700, tabular = true), color = CupFinColors.TextSecondary, maxLines = 1)
-        // HANDOFF §8.3: the share, right-aligned in a fixed column so the percents line up.
+        // The share, right-aligned in a fixed column so the percents line up.
         Text("$percent%", style = cupText(14, 700, tabular = true), maxLines = 1, textAlign = TextAlign.End, modifier = Modifier.width(40.dp))
         PathIcon(Glyphs.ChevronRight, size = 14.dp, strokeWidth = 2.8f, tint = CupFinColors.Disabled)
     }

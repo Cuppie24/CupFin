@@ -29,7 +29,7 @@ import com.cuppie.cupfin.ui.theme.cupText
 
 /**
  * "Все категории": search and a grid of every category of the current direction, on the shared
- * [BottomSheet] (swipe down, tap the dimmed form above it or back closes it; HANDOFF §5.2, §9). As tall as
+ * [BottomSheet] (swipe down, tap the dimmed form above it or back closes it). As tall as
  * its content, never above [top]; the grid scrolls past 520 dp and keeps the full list's height while
  * searching, so the sheet does not jump as tiles are filtered out. It stays composed while closed, so
  * opening it composes nothing.
@@ -84,7 +84,7 @@ fun CategorySheet(form: AddFormState, motion: SheetMotion, top: Dp, onManage: ()
                     }
                 }
             }
-            // HANDOFF §12: straight to Настройки → Категории; Back comes back here with the draft.
+            // Straight to Настройки → Категории; Back comes back here with the draft.
             ShortcutLink("Изменить категории", onManage, Modifier.padding(top = 6.dp))
         }
     }

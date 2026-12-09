@@ -37,7 +37,7 @@ import kotlinx.coroutines.android.awaitFrame
 /** Which of the two transfer fields has its list open. */
 enum class TransferList { None, From, To }
 
-/** Перевод (HANDOFF §10a): from the main account to the first other one, then the amount. */
+/** Перевод: from the main account to the first other one, then the amount. */
 @Stable
 class TransferDraft {
     var open by mutableStateOf(false)

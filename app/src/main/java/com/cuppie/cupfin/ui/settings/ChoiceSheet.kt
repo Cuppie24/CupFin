@@ -83,7 +83,7 @@ class SettingsChoice {
 }
 
 /**
- * HANDOFF §12, the Общие choice sheet: a list of options, the current one filled with the accent. A tap
+ * The Общие choice sheet: a list of options, the current one filled with the accent. A tap
  * applies at once and the sheet closes 140 ms later, so the change is seen before it goes. [onTheme]
  * gets the tap point in root coordinates, where the theme reveal starts.
  */

@@ -61,7 +61,7 @@ import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.cupText
 
 /**
- * Настройки (HANDOFF §12): Бюджет, three notification switches (kept; the notifications come later),
+ * Настройки: Бюджет, three notification switches (kept; the notifications come later),
  * Вход по биометрии, Общие (currency, week start, theme: each opens the choice sheet), Данные and the version.
  */
 @Composable
@@ -78,7 +78,7 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pagePadding()) {
         // The header's gear turns into this page's back button, so the title only leaves room for it.
         item { PageTitle("Настройки", "Назад", null) }
-        // HANDOFF §12 (roadmap 11): the two catalogues one tap away, side by side under the title.
+        // Roadmap 11: the two catalogues one tap away, side by side under the title.
         item {
             Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ShortcutTile(Glyphs.Categories, "Категории", "Расходов: ${Categories.expense.size} · доходов: ${Categories.income.size}", onCategories, Modifier.weight(1f))
@@ -92,7 +92,7 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
             NavRow("Месячные лимиты", if (n == 0) "Пока нет" else "$n ${plural(n, "лимит", "лимита", "лимитов")} · всего ${groupDigits(limits.sumOf { it.amount })}", onLimits)
         }
         item {
-            // HANDOFF §11.1: "<n> активных · <total> в месяц", or "Пока нет".
+            // "<n> активных · <total> в месяц", or "Пока нет".
             val s = subscriptionsSummary(subs, vm.today)
             NavRow(
                 "Подписки",
@@ -184,7 +184,7 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
         }
         item { Section("О приложении") }
         item {
-            // HANDOFF §12: the version, and updates from GitHub Releases. A tap checks, or installs a newer one.
+            // The version, and updates from GitHub Releases. A tap checks, or installs a newer one.
             val u = vm.updater
             val scope = rememberCoroutineScope()
             val next = u.available
@@ -311,7 +311,7 @@ private fun DataRow(icon: String, title: String, status: String, onClick: () -> 
 }
 
 /** A 68 dp white row that opens a sub-screen. */
-/** A large settings shortcut: icon in a grey square, name and a grey count (HANDOFF §12). */
+/** A large settings shortcut: icon in a grey square, name and a grey count. */
 @Composable
 private fun ShortcutTile(icon: String, title: String, subtitle: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(

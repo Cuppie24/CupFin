@@ -23,7 +23,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * The single source of truth (HANDOFF §13): one transaction list, newest first, plus subscriptions,
+ * The single source of truth: one transaction list, newest first, plus subscriptions,
  * limits, the category catalogue, the quick tiles, accounts, transfers and templates, kept in Room and
  * mirrored here as state.
  *
@@ -43,7 +43,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
     private val _subscriptions = MutableStateFlow<List<Subscription>>(emptyList())
     val subscriptions: StateFlow<List<Subscription>> = _subscriptions.asStateFlow()
 
-    /** Monthly limits in the order they were added (HANDOFF §12); the monthly budget is their sum. */
+    /** Monthly limits in the order they were added; the monthly budget is their sum. */
     private val _limits = MutableStateFlow(Categories.defaultLimits)
     val limits: StateFlow<List<Limit>> = _limits.asStateFlow()
 
@@ -122,11 +122,11 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
     /** The main account: new operations go to it, and so does anything whose account is gone. */
     val mainAccount: Account? get() = _accounts.value.let { list -> list.firstOrNull { it.main } ?: list.firstOrNull() }
 
-    /** [id] if that account exists, otherwise the main one (HANDOFF §10a). */
+    /** [id] if that account exists, otherwise the main one. */
     fun accountOf(id: Long): Account? = _accounts.value.firstOrNull { it.id == id } ?: mainAccount
 
     /**
-     * HANDOFF §11.2: records every subscription charge due by [today] and moves the next dates on, in
+     * Records every subscription charge due by [today] and moves the next dates on, in
      * the write queue (so after loading, and never twice for the same date). Returns the new expenses.
      */
     suspend fun chargeSubscriptions(today: LocalDate): List<Transaction> {
@@ -167,7 +167,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
         write { dao.stepLimit(categoryId, delta, min) }
     }
 
-    /** A new limit, at the end of the list (HANDOFF §12). */
+    /** A new limit, at the end of the list. */
     fun addLimit(l: Limit) {
         _limits.update { list -> list.filterNot { it.categoryId == l.categoryId } + l }
         write { dao.addLimit(l.categoryId, l.amount) }
@@ -189,7 +189,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
         write { dao.deleteSubscription(id) }
     }
 
-    /** HANDOFF §12a: saves an edited category, or adds a new one just before its direction's "Другое". */
+    /** Saves an edited category, or adds a new one just before its direction's "Другое". */
     fun saveCategory(c: Category) {
         val list = withCategory(c)
         Categories.replace(list)
@@ -207,7 +207,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
         }
 
     /**
-     * HANDOFF §12b: the category leaves the catalogue, the quick tiles and the last-used slot; its
+     * The category leaves the catalogue, the quick tiles and the last-used slot; its
      * operations and subscriptions show "Без категории" and keep its id and name.
      */
     fun deleteCategory(c: Category) {
@@ -218,7 +218,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
         fun Subscription.orphan() = if (categoryId == c.id) copy(categoryId = none, lostId = c.id, lostName = c.name) else this
         _transactions.update { l -> l?.map { it.orphan() } }
         _subscriptions.update { l -> l.map { it.orphan() } }
-        // HANDOFF §11a.3: templates of a deleted category fall back to "Другое".
+        // Templates of a deleted category fall back to "Другое".
         val other = Categories.pickable(c.id, c.direction)
         _templates.update { l -> l.map { if (it.categoryId == c.id) it.copy(categoryId = other) else it } }
         _limits.update { l -> l.filterNot { it.categoryId == c.id } }
@@ -243,7 +243,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
     }
 
     /**
-     * Привязать (HANDOFF §12b): saves the new category and moves to it what [match] found. If the
+     * Привязать: saves the new category and moves to it what [match] found. If the
      * deleted category was one of [Categories.coreIds], the new one gets its id back, and with it
      * its monthly limit.
      */
@@ -272,7 +272,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
         write { dao.upsertTemplate(t.toEntity()) }
     }
 
-    /** HANDOFF §11a.1: a template picked from the menu or the list moves to the front ("used" = a counter). */
+    /** A template picked from the menu or the list moves to the front ("used" = a counter). */
     fun useTemplate(id: Long) {
         val next = (_templates.value.maxOfOrNull { it.used } ?: 0L) + 1
         val t = _templates.value.firstOrNull { it.id == id } ?: return
@@ -285,7 +285,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
     }
 
     /**
-     * HANDOFF §10a: id 0 adds an account at the end. [Account.main] on makes it the main one; off on the
+     * An id of 0 adds an account at the end. [Account.main] on makes it the main one; off on the
      * current main hands the role to the first other account.
      */
     fun saveAccount(a: Account) {
@@ -304,7 +304,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
         write { dao.upsertAccounts(list.map { it.toEntity() }) }
     }
 
-    /** Перенести и удалить (HANDOFF §10a). */
+    /** Перенести и удалить. */
     fun mergeAccount(source: Account, target: Account) {
         val m = merge(source, target, _accounts.value, transactionsNow, _transfers.value)
         val moved = m.transactionIds.toHashSet()
@@ -317,7 +317,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
         write { dao.mergeAccount(source.id, target.id, m.accounts.map { it.toEntity() }) }
     }
 
-    /** Удалить навсегда (HANDOFF §10a). */
+    /** Удалить навсегда. */
     fun deleteAccountForever(source: Account) {
         val list = withoutAccount(source, _accounts.value)
         val main = (list.firstOrNull { it.main } ?: list.first()).id
@@ -340,7 +340,7 @@ class FinanceStore(private val dao: FinanceDao, scope: CoroutineScope, today: Lo
     }
 
     /**
-     * Удалить все данные (HANDOFF §12c): operations, transfers, subscriptions, templates and
+     * Удалить все данные: operations, transfers, subscriptions, templates and
      * monthly limits go; categories and quick tiles return to the defaults; one cash account remains. The screens empty on the
      * tap, the database follows.
      */

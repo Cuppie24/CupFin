@@ -93,7 +93,7 @@ internal fun FormContent(form: AddFormState, today: LocalDate, accounts: List<Ac
     Box(Modifier.fillMaxSize().onPlaced { tileEdit.root = it; root = it }) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(top = 2.dp)) {
             if (head) {
-                // Subscription and template mode (HANDOFF §11.3, §11a.3): a hero title, and a name field
+                // Subscription and template mode: a hero title, and a name field
                 // where the switch was; everything below moves down 48 dp. Templates have no date, so
                 // a compact Расход/Доход switch takes the date pill's place.
                 Text(
@@ -147,7 +147,7 @@ internal fun FormContent(form: AddFormState, today: LocalDate, accounts: List<Ac
                     // The editor draws these tiles itself while it is up.
                     .graphicsLayer { alpha = if (tileEdit.visible) 0f else 1f },
             )
-            // HANDOFF §10a / §11.3: with two or more accounts the comment button shrinks and the account
+            // With two or more accounts the comment button shrinks and the account
             // pill sits to its right; the subscription form has the pill alone, right-aligned.
             val picked = if (many) accounts.firstOrNull { it.id == form.account } ?: accounts.firstOrNull { it.main } ?: accounts.first() else null
             if (picked != null) {
@@ -257,7 +257,7 @@ private fun AmountLine(amount: String, income: Boolean, modifier: Modifier = Mod
     }
 }
 
-/** Seven quick tiles and "Ещё N", always two rows of four (HANDOFF §9). */
+/** Seven quick tiles and "Ещё N", always two rows of four. */
 @Composable
 private fun QuickTileGrid(form: AddFormState, modifier: Modifier = Modifier) {
     val tiles = form.visibleTiles

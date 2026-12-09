@@ -41,7 +41,7 @@ val LocalThemeReveal = staticCompositionLocalOf { ThemeReveal() }
 private val RevealEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 /**
- * HANDOFF §12, Тема: a switch made by a tap spreads the new theme as a circle from the finger over the
+ * Тема: a switch made by a tap spreads the new theme as a circle from the finger over the
  * old one (650 ms). Cost: one snapshot of the screen at the switch (the content is recorded into a layer
  * for that one frame only), then the old picture is drawn outside a growing circle; nothing runs
  * otherwise. A switch with no tap (the phone's theme changing under "Как в системе") is instant.

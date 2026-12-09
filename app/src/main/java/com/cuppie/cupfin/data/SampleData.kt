@@ -76,7 +76,7 @@ object SampleData {
     private const val DEPOSIT = 4L
 
     /**
-     * The whole demo set (HANDOFF §13): four accounts whose balances today are round numbers, the
+     * The whole demo set: four accounts whose balances today are round numbers, the
      * history spread over them, two monthly transfers and seven templates. Entries later today than
      * [now] would be in the future and are left out.
      */

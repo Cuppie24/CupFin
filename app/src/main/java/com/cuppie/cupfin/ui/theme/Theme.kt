@@ -14,7 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 
-/** HANDOFF §4.2: every colour is a role; light and dark are two values of the same roles. */
+/** Every colour is a role; light and dark are two values of the same roles. */
 @Immutable
 class Palette(
     val ink: Color,
@@ -65,7 +65,7 @@ val DarkPalette = Palette(
 /**
  * The colour roles under the app's own names. Each reads the current [palette], a snapshot state, so a
  * theme switch redraws exactly what uses a colour and nothing else; between switches a read costs a
- * field access. "Ink is the only accent" (HANDOFF §4.2): in dark the accent is the near-white ink.
+ * field access. "Ink is the only accent": in dark the accent is the near-white ink.
  */
 object CupFinColors {
     var palette by mutableStateOf(LightPalette)
@@ -104,14 +104,14 @@ object CupFinColors {
 
     val Destructive: Color get() = palette.red
 
-    /** HANDOFF §10: income amounts. */
+    /** Income amounts. */
     val Income: Color get() = palette.green
 
-    /** HANDOFF §8.1: green and red that stay readable on the accent (selected) row. */
+    /** Green and red that stay readable on the accent (selected) row. */
     val OnAccentGreen: Color get() = palette.onInkGreen
     val OnAccentRed: Color get() = palette.onInkRed
 
-    /** HANDOFF §5.2: weekends in both calendars. */
+    /** Weekends in both calendars. */
     val Weekend: Color get() = palette.wk
 
     /** The red alert box and the hold-to-delete button. */
@@ -126,7 +126,7 @@ object CupFinColors {
     val Shadow = Color(0xFF1B1B1F)
 }
 
-/** App theme. HANDOFF §5.1: the Expressive motion scheme is the base for all animation. */
+/** App theme. The Expressive motion scheme is the base for all animation. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun CupFinTheme(content: @Composable () -> Unit) {

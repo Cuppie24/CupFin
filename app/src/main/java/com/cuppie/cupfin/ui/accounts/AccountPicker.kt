@@ -39,7 +39,7 @@ import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
 
 /**
- * HANDOFF §10a / §11.3: the account pill of the add and subscription forms (172 × 48, grey like the
+ * The account pill of the add and subscription forms (172 × 48, grey like the
  * comment button): the account's icon and name. Shown only with two or more accounts.
  */
 @Composable

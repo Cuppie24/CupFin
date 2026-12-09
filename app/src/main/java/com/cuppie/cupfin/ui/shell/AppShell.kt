@@ -119,7 +119,7 @@ import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.Springs
 
-/** Where Back from a page opened by a shortcut returns to (HANDOFF §12). */
+/** Where Back from a page opened by a shortcut returns to. */
 private enum class ReturnTo { CategorySheet, TemplatesSheet }
 
 /** Padding every page uses: status bar on top, room for the floating bottom bar below. */
@@ -172,14 +172,14 @@ fun AppShell(vm: AppViewModel) {
     var categoriesOpen by rememberSaveable { mutableStateOf(false) }
     var templatesOpen by rememberSaveable { mutableStateOf(false) }
     val templatesMotion = remember { PageMotion() }
-    // HANDOFF §11a: the hold-"+" fan and the "Все шаблоны" sheet.
+    // The hold-"+" fan and the "Все шаблоны" sheet.
     var fanOpen by remember { mutableStateOf(false) }
     var driveOpen by remember { mutableStateOf(false) }
     var confirmRestore by remember { mutableStateOf(false) }
     val activity = LocalActivity.current
     var allTemplatesOpen by remember { mutableStateOf(false) }
     val fanTurn = animateFloatAsState(if (fanOpen) 1f else 0f, Springs.spatialFast(), label = "fanTurn")
-    // HANDOFF §12: a page opened by a shortcut slides in over its source, which stays open under it, so
+    // A page opened by a shortcut slides in over its source, which stays open under it, so
     // Back simply uncovers it. Without Настройки under the page. Reset when a page opens from Настройки.
     var returnTo by rememberSaveable { mutableStateOf<ReturnTo?>(null) }
     fun closeCategories() {
@@ -204,7 +204,7 @@ fun AppShell(vm: AppViewModel) {
     val systemDark = isSystemInDarkTheme()
     val settingsShown by remember { derivedStateOf { settingsMotion.slide.value > 0.003f } }
     val density = LocalDensity.current
-    // HANDOFF §5.2: the tab bar and "+" slide down out of view with the settings page.
+    // The tab bar and "+" slide down out of view with the settings page.
     val barDrop = Modifier.graphicsLayer { translationY = with(density) { 140.dp.toPx() } * settingsMotion.slide.value.coerceAtLeast(0f) }
 
     val barCover = remember { BottomBarCover() }
@@ -264,7 +264,7 @@ fun AppShell(vm: AppViewModel) {
         )
       }
 
-        // Настройки and its sub-screens cover the tabs; the bottom bar slides away under them (HANDOFF §5.2).
+        // Настройки and its sub-screens cover the tabs; the bottom bar slides away under them.
         SlidePage(
             open = settingsOpen,
             onClose = { settingsOpen = false },
@@ -308,7 +308,7 @@ fun AppShell(vm: AppViewModel) {
                 newLimit.show(Categories.expense.filter { c -> vm.store.limits.value.none { it.categoryId == c.id } })
             })
         }
-        // HANDOFF §11.1: Подписки is a settings page; its form opens over it.
+        // Подписки is a settings page; its form opens over it.
         SlidePage(
             open = subsOpen,
             onClose = { subsOpen = false },
@@ -422,7 +422,7 @@ fun AppShell(vm: AppViewModel) {
             },
             modifier = Modifier.zIndex(4f),
         )
-        // Импорт из файла (HANDOFF §12): the picked file is checked first; this asks before it replaces anything.
+        // Импорт из файла: the picked file is checked first; this asks before it replaces anything.
         ConfirmDialog(
             open = vm.files.pending != null,
             title = "Загрузить данные из файла?",
@@ -490,7 +490,7 @@ fun AppShell(vm: AppViewModel) {
                 } else {
                     periodOpen = false
                     filter.close()
-                    // HANDOFF §6: "+" always adds a transaction.
+                    // "+" always adds a transaction.
                     form.showTransaction()
                 }
             },
@@ -518,7 +518,7 @@ fun AppShell(vm: AppViewModel) {
                 if (formActive && settingsMotion.slide.value > 0.003f) {
                     formMotion.fade.value.coerceIn(0f, 1f)
                 } else if (formActive) {
-                    // HANDOFF §5.2, §9: hidden while "Все категории" or quick-tile edit mode is up; it fades
+                    // Hidden while "Все категории" or quick-tile edit mode is up; it fades
                     // as the sheet rises and as the editor's scrim darkens.
                     (1f - detailsMotion.progress * (1f - formMotion.fade.value.coerceIn(0f, 1f))) *
                         (1f - form.sheetMotion.progress) * (1f - form.tileMotion.fade.value.coerceIn(0f, 1f))
@@ -559,7 +559,7 @@ fun AppShell(vm: AppViewModel) {
                 if (it.id == 0L) vm.toasts.show("Счёт добавлен") else if (it != before) vm.toasts.show("Счёт сохранён")
             },
             onDelete = { a ->
-                // HANDOFF §10a: the account sheet goes first, then the delete sheet rises.
+                // The account sheet goes first, then the delete sheet rises.
                 accountDraft.close()
                 scope.launch {
                     delay(160)
@@ -697,8 +697,8 @@ fun AppShell(vm: AppViewModel) {
 }
 
 /**
- * The 72 dp rounded-square "+" (HANDOFF §6). While the form opens it stays in place, turns grey
- * and rotates 45° into the form's X (HANDOFF §9); all of that is drawn from the form's motion.
+ * The 72 dp rounded-square "+". While the form opens it stays in place, turns grey
+ * and rotates 45° into the form's X; all of that is drawn from the form's motion.
  */
 @Composable
 fun AddButton(
@@ -712,7 +712,7 @@ fun AddButton(
 ) {
     val shape = RoundedCornerShape(24.dp)
     val painter = rememberVectorPainter(PathIcons.vector(Glyphs.Plus, 2.6f))
-    // HANDOFF §11a.1: the hold that opens the templates fan is shorter than the system long press.
+    // The hold that opens the templates fan is shorter than the system long press.
     val base = LocalViewConfiguration.current
     val quickHold = remember(base) {
         object : ViewConfiguration by base {
@@ -744,7 +744,7 @@ private fun AddButtonBox(
                 castShadow(12.dp, shape)
             }
             .clip(shape)
-            // HANDOFF §11a.1: a hold opens the templates fan (haptic on); the release that ends it does nothing.
+            // A hold opens the templates fan (haptic on); the release that ends it does nothing.
             .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick)
             .semantics { contentDescription = label }
             .drawBehind {

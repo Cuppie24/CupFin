@@ -54,7 +54,7 @@ private val CELL = 36.dp
 private val TWO_LINES = 46.dp
 
 /**
- * HANDOFF §8.7: a fast entry, 4×2. The templates, most recently used first, two to a row, and "+" after
+ * A fast entry, 4×2. The templates, most recently used first, two to a row, and "+" after
  * them. A template opens the add form filled from it, as the "+" fan does; "+" opens the form as "+" does.
  * Nothing is saved from the widget itself.
  */

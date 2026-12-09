@@ -11,7 +11,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 /**
  * How far the bottom bar (tab pill and "+") is out of view right now, 0…1, for whatever sits just above
- * it (the toast, HANDOFF §5.4).
+ * it (the toast).
  *
  * Nobody lists the layers that hide the bar by hand: each layer reports its own motion while it is
  * composed, and this is the largest of them. [SlidePage] reports its slide (a full-screen page covers the

@@ -28,7 +28,7 @@
             </intent-filter>
         </activity>
 
-        <!-- HANDOFF §11.2: the daily subscription check, re-armed after a reboot or an update. -->
+        <!-- The daily subscription check, re-armed after a reboot or an update. -->
         <receiver
             android:name=".notify.ChargeReceiver"
             android:exported="true">
@@ -41,7 +41,7 @@
             android:name=".notify.ReminderReceiver"
             android:exported="false" />
 
-        <!-- HANDOFF §8.7: home-screen widgets. -->
+        <!-- Home-screen widgets. -->
         <receiver
             android:name=".widget.RingWidgetReceiver"
             android:exported="true"

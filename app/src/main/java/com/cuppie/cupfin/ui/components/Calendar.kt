@@ -56,7 +56,7 @@ import java.time.YearMonth
 import kotlin.math.abs
 
 /**
- * HANDOFF §5.2: a calendar that changes month by swiping, no arrow buttons. While dragging, the day grid
+ * A calendar that changes month by swiping, no arrow buttons. While dragging, the day grid
  * follows the finger with the neighbouring month beside it; releasing past about a fifth of the width,
  * or with a flick, completes the turn on the default spatial spring carrying the finger's velocity,
  * otherwise it springs back. Toward the future past the current month it rubber-bands. The height
@@ -174,7 +174,7 @@ fun MonthPager(
     }
 }
 
-/** Пн … Вс from the week start on; Saturday and Sunday in red (HANDOFF §5.2, §12). */
+/** Пн … Вс from the week start on; Saturday and Sunday in red. */
 @Composable
 fun WeekdayRow() {
     Row(Modifier.fillMaxWidth().height(24.dp), verticalAlignment = Alignment.CenterVertically) {

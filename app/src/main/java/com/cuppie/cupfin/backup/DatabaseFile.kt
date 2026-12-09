@@ -14,7 +14,7 @@ import java.io.File
 import kotlin.system.exitProcess
 
 /**
- * Everything the user has, as one file, shared by Google Drive and by export / import (HANDOFF §12):
+ * Everything the user has, as one file, shared by Google Drive and by export / import:
  * the Room database (operations, transfers, accounts, categories, limits, templates, subscriptions,
  * quick tiles) with the settings written into it as one extra table, so the file needs no format of
  * its own. What belongs to the phone stays out: the Google account link, the last export's time and

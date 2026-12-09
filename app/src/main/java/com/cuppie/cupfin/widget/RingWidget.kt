@@ -56,7 +56,7 @@ private val ROW = 26.dp
 private val LEGEND_MIN = 140.dp
 
 /**
- * HANDOFF §8.7: the expenses of the period last picked in the app, 4×2. The ring of Главная on the left (a tap opens the app), the
+ * The expenses of the period last picked in the app, 4×2. The ring of Главная on the left (a tap opens the app), the
  * largest categories on the right (a tap opens История filtered to one), and "+" for a new expense.
  * With the app lock on, no amounts are shown.
  */

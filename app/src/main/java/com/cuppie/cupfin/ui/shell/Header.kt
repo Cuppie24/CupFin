@@ -35,7 +35,7 @@ import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
 
 /**
- * The header row shared by the tabs (HANDOFF §7): period pill on the left, settings gear on the
+ * The header row shared by the tabs: period pill on the left, settings gear on the
  * right. It lies above the pages and does not slide with them. On Подписки the pill fades out and
  * the page shows its own title in its place.
  */
@@ -100,7 +100,7 @@ fun SharedHeader(
 }
 
 /**
- * HANDOFF §5.2, gear → back button: opening Настройки, the header's gear travels from the top right to the
+ * Gear → back button: opening Настройки, the header's gear travels from the top right to the
  * back button's place at the top left while its icon turns into the back arrow (pointing right, the way
  * the page leaves): the two icons cross-fade while turning together through 180°. Driven by the page's
  * own slide, so it follows the finger on a swipe back and reverses on close. Only drawn while the page

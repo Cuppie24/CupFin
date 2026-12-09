@@ -50,7 +50,7 @@ import java.time.LocalDate
 
 
 /**
- * A transaction's details (HANDOFF §10): opened by a tap on a row in История. The pencil opens the
+ * A transaction's details: opened by a tap on a row in История. The pencil opens the
  * form filled with it and the red bin asks to delete it; "Повторить" opens a new operation prefilled
  * from it. Either form grows from its button, with this sheet left underneath.
  */
@@ -131,7 +131,7 @@ fun TransactionSheet(
 }
 
 /**
- * A transfer's details (HANDOFF §10a): "From → To", the amount without a sign, the date, and only the
+ * A transfer's details: "From → To", the amount without a sign, the date, and only the
  * delete icon (a transfer has no "Изменить").
  */
 @Composable

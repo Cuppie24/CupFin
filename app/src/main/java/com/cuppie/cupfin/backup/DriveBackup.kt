@@ -30,7 +30,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
- * HANDOFF §14.12: a copy of the database in Google Drive's hidden app folder (appDataFolder: invisible
+ * A copy of the database in Google Drive's hidden app folder (appDataFolder: invisible
  * in Drive, only this app can read it). One file, replaced on each backup; daily if the data changed,
  * or on demand. Restoring replaces the phone's data and restarts the app.
  *

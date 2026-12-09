@@ -34,8 +34,8 @@ import com.cuppie.cupfin.ui.theme.cupText
 
 /**
  * 80 dp category tile (add form, "Ещё", Категории): selected is black and rounder. The icon is drawn in
- * the category's colour, white when selected (HANDOFF §4.2). Shape follows the
- * fast spatial spring and colour the effects spring (HANDOFF §9, §10); both are read only while drawing, and the label is
+ * the category's colour, white when selected. Shape follows the
+ * fast spatial spring and colour the effects spring; both are read only while drawing, and the label is
  * measured once per size, so a selection change redraws the tile without recomposing it.
  */
 @Composable
@@ -63,7 +63,7 @@ fun CategoryToggleTile(
                 if (onLongClick == null) {
                     Modifier.toggleable(value = selected, onValueChange = { onClick() }, role = role, interactionSource = null, indication = null)
                 } else {
-                    // A long press opens the quick-tile editor (HANDOFF §9).
+                    // A long press opens the quick-tile editor.
                     Modifier
                         .combinedClickable(interactionSource = null, indication = null, role = role, onLongClick = onLongClick, onClick = onClick)
                         .semantics { this.selected = selected }
