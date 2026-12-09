@@ -462,6 +462,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         selectTab(Tab.History)
     }
 
+    /** A tap on Главная's Расходы / Доходы bar or label opens История with only that direction, keeping the period. */
+    fun openDirInHistory(dir: DirFilter) {
+        _historyCategories.value = emptySet()
+        _historyDir.value = dir
+        historyQuery.clearText()
+        selectTab(Tab.History)
+    }
+
     /**
      * A tap on one of Главная's recent transactions: История, unfiltered so the row is
      * in its list (the period is shared, so it is near the top); История scrolls to the row and

@@ -1,7 +1,9 @@
 package com.cuppie.cupfin.ui.home
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +26,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -31,6 +34,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.data.Account
+import com.cuppie.cupfin.domain.DirFilter
 import com.cuppie.cupfin.domain.MINUS
 import com.cuppie.cupfin.domain.plural
 import com.cuppie.cupfin.domain.currencySign
@@ -54,10 +58,19 @@ fun accountsCaption(accounts: List<Account>): String {
 
 /**
  * "Баланс · 2 счёта ›" and the counting sum of the accounts that are not hidden (a tap opens Счета),
- * then this month's money out and in as one split bar with its two labels.
+ * then this month's money out and in as one split bar with its two labels. A tap on the black side
+ * or "Расходы" opens История filtered to expenses, on the green side or "Доходы" to income.
  */
 @Composable
-fun BalanceBlock(balance: Long, accounts: String, out: Long, inc: Long, caption: String, onOpenAccounts: () -> Unit) {
+fun BalanceBlock(
+    balance: Long,
+    accounts: String,
+    out: Long,
+    inc: Long,
+    caption: String,
+    onOpenDir: (DirFilter) -> Unit,
+    onOpenAccounts: () -> Unit,
+) {
     Column(
         Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 28.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -85,10 +98,62 @@ fun BalanceBlock(balance: Long, accounts: String, out: Long, inc: Long, caption:
             color = CupFinColors.TextSecondary,
             modifier = Modifier.padding(top = 10.dp),
         )
-        MoneyBar(out, inc)
+        MoneyFlow(out, inc, onOpenDir)
+    }
+}
+
+/**
+ * The bar and its two labels, one tap area: on the bar the side under the finger decides, on the
+ * labels the half. For TalkBack the two labels are the buttons; the bar itself is decoration.
+ */
+@Composable
+private fun MoneyFlow(out: Long, inc: Long, onOpenDir: (DirFilter) -> Unit) {
+    // The bar's share lives here so a tap can tell which side is under the finger mid-animation.
+    var settled by rememberSaveable { mutableFloatStateOf(0.5f) }
+    val share = remember { Animatable(settled) }
+    val outText = "Расходы ${shortSum(out)}"
+    val incText = "Доходы ${shortSum(inc)}"
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .pointerInput(out, inc) {
+                detectTapGestures { p ->
+                    val barH = 20.dp.toPx()
+                    val w = size.width.toFloat()
+                    val split = when {
+                        p.y > barH + 3.dp.toPx() -> w / 2f
+                        out + inc <= 0L -> w / 2f
+                        out <= 0L -> 0f
+                        inc <= 0L -> w
+                        else -> (w * share.value).coerceIn(barH, w - barH - 3.dp.toPx())
+                    }
+                    onOpenDir(if (p.x < split) DirFilter.Out else DirFilter.In)
+                }
+            },
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        MoneyBar(out, inc, share, { settled = it }, Modifier.clearAndSetSemantics { })
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Расходы ${shortSum(out)}", style = cupText(14, 800, tabular = true), color = CupFinColors.Accent)
-            Text("Доходы ${shortSum(inc)}", style = cupText(14, 800, tabular = true), color = CupFinColors.Income)
+            Text(
+                outText,
+                style = cupText(14, 800, tabular = true),
+                color = CupFinColors.Accent,
+                modifier = Modifier.clearAndSetSemantics {
+                    contentDescription = "$outText, открыть в истории"
+                    role = Role.Button
+                    onClick { onOpenDir(DirFilter.Out); true }
+                },
+            )
+            Text(
+                incText,
+                style = cupText(14, 800, tabular = true),
+                color = CupFinColors.Income,
+                modifier = Modifier.clearAndSetSemantics {
+                    contentDescription = "$incText, открыть в истории"
+                    role = Role.Button
+                    onClick { onOpenDir(DirFilter.In); true }
+                },
+            )
         }
     }
 }
@@ -127,18 +192,16 @@ private fun CountingTotal(target: Long) {
  * money either way both halves are grey. The share moves on the default spatial spring, drawn only.
  */
 @Composable
-private fun MoneyBar(out: Long, income: Long) {
+private fun MoneyBar(out: Long, income: Long, f: Animatable<Float, AnimationVector1D>, onSettled: (Float) -> Unit, modifier: Modifier = Modifier) {
     val sum = out + income
     val share = if (sum > 0) out.toFloat() / sum else 0.5f
-    var settled by rememberSaveable { mutableFloatStateOf(0.5f) }
-    val f = remember { Animatable(settled) }
     val spec = Springs.spatial<Float>()
     LaunchedEffect(share) {
         f.animateTo(share, spec)
-        settled = share
+        onSettled(share)
     }
     Spacer(
-        Modifier
+        modifier
             .fillMaxWidth()
             .height(20.dp)
             .drawBehind {
