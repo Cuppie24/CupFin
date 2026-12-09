@@ -156,7 +156,7 @@ fun AppShell(vm: AppViewModel) {
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     var limitsOpen by rememberSaveable { mutableStateOf(false) }
     val form = vm.form
-    val formMotion = rememberFormMotion(form.open)
+    val formMotion = rememberFormMotion(form)
     val formActive by remember { derivedStateOf { form.open || formMotion.active } }
     // While the form or a settings page covers the whole screen, the tabs and header under it are not
     // drawn at all (they stay composed and laid out).

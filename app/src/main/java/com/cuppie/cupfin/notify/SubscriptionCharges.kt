@@ -109,6 +109,8 @@ class ChargeReceiver : BroadcastReceiver() {
         app.scope.launch {
             try {
                 SubscriptionCharges.run(app)
+                // A new month (or an app update) changes the widgets with no new operation.
+                com.cuppie.cupfin.widget.Widgets.update(app)
                 // HANDOFF §14.12: the daily Drive backup rides on the same alarm.
                 app.drive.daily()
             } finally {

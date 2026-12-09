@@ -54,6 +54,10 @@ Gradle needs a JDK: on Windows use Android Studio's, e.g.
   - `components/`: reusable controls (`PillButton`, `CircleButton`, `RoundIconButton`, `TextInput`,
     `SegmentedSwitch`, `Toggle`, `CategoryToggleTile`, `TransactionRow`, `Calendar` pager and grid).
     Use these before hand-building a button or field.
+- `widget/`: the two Glance home-screen widgets (HANDOFF §8.7). The ring is drawn by `CategoryRing.kt`'s
+  shared `drawRingSegments` into a bitmap (`WidgetArt`, rims cut out with `BlendMode.Clear`). `Widgets.kt`
+  refreshes them only while the app is off screen; taps go through `WidgetLinks` to `MainActivity.openFrom`.
+  WorkManager (Glance needs it) starts on demand: its startup initializer is removed in the manifest.
 - `CupFinApp` owns the store and starts loading in `onCreate`; `MainActivity` holds the first frame until
   data is loaded.
 - Demo data: `BuildConfig.DEMO_DATA`, true for every build type except `release` (release starts empty;
@@ -69,12 +73,14 @@ Gradle needs a JDK: on Windows use Android Studio's, e.g.
 - To judge smoothness install `.\gradlew :app:installBenchmarkRelease` (optimised, with demo data). Debug
   builds stutter by design. Emulator frame times are not representative; use a real phone.
 - UiAutomator journeys: sleep ~1.2 s after each swipe; a tap during a Compose fling only stops the list.
+- Widgets: `adb shell am force-stop` cancels the app's PendingIntents, so widget taps then do nothing until
+  the widget is redrawn (looks like a bug, isn't). To test a cold start use `adb shell "am crash com.cuppie.cupfin; input tap X Y"`.
 
 ## Status
 
 **Done:** app shell and tab transitions; Главная (total, budget line, category ring, recent transactions);
 История with filters; add form; Подписки with add/edit/delete; Настройки and Месячные лимиты;
-Room persistence; baseline and startup profiles (emulator: cold start 628 → 539 ms); tab pages kept alive
+Room persistence; home-screen widgets (month ring, templates); baseline and startup profiles (emulator: cold start 628 → 539 ms); tab pages kept alive
 (`ui/shell/TabPages.kt`); back through layers and a loop-free tab history, with predictive back everywhere
 (`ui/layer/BackGesture.kt`); swipe between tabs; category colours and an editable catalogue (Категории,
 Room v2); filter bottom sheet with chips; transaction details sheet with edit, delete and comment;

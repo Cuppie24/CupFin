@@ -31,8 +31,8 @@ android {
         applicationId = "com.cuppie.cupfin"
         minSdk = 26
         targetSdk = 37
-        versionCode = 8
-        versionName = "0.5.0"
+        versionCode = 9
+        versionName = "0.6.0"
     }
 
     buildTypes {
@@ -78,6 +78,9 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     // Google Drive backup: sign-in and the Drive permission only; the Drive API itself is plain HTTPS.
     implementation(libs.play.services.auth)
+    // Home-screen widgets (HANDOFF §8.7). Glance runs on WorkManager, which starts on demand (CupFinApp).
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.work.runtime)
     ksp(libs.androidx.room.compiler)
 
     implementation(platform(libs.androidx.compose.bom))

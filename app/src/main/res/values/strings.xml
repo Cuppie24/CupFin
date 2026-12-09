@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">CupFin</string>
+    <string name="widget_ring">Расходы за месяц</string>
+    <string name="widget_ring_description">Кольцо категорий и крупнейшие расходы месяца</string>
+    <string name="widget_quick">Шаблоны</string>
+    <string name="widget_quick_description">Шаблоны и «+»: запись в одно касание</string>
 </resources>

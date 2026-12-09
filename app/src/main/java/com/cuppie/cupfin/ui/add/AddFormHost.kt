@@ -2,6 +2,8 @@ package com.cuppie.cupfin.ui.add
 
 import com.cuppie.cupfin.data.Account
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -42,8 +44,20 @@ import kotlin.math.min
 /** Open progress of the form: [grow] on the default spatial spring, [fade] on effects. Shared with "+". */
 @Stable
 class FormMotion {
-    val grow = Animatable(0f)
-    val fade = Animatable(0f)
+    // State holders, so [openNow] can swap them for finished ones without a coroutine.
+    var grow by mutableStateOf(Animatable(0f))
+        private set
+    var fade by mutableStateOf(Animatable(0f))
+        private set
+
+    /**
+     * HANDOFF §8.7: opened from a widget, the form is simply there, with no transform from "+". Not a
+     * suspend call, so it lands before the next frame (before the first one on a cold start).
+     */
+    fun openNow() {
+        grow = Animatable(1f)
+        fade = Animatable(1f)
+    }
 
     /** Predictive-back progress (0…1): the open form shrinks with the edge swipe. */
     val back = Animatable(0f)
@@ -54,8 +68,9 @@ class FormMotion {
 }
 
 @Composable
-fun rememberFormMotion(open: Boolean): FormMotion {
-    val motion = remember { FormMotion() }
+fun rememberFormMotion(form: AddFormState): FormMotion {
+    val motion = form.motion
+    val open = form.open
     val spatial = Springs.spatial<Float>()
     val effects = Springs.effects<Float>()
     LaunchedEffect(open) {

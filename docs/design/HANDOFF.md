@@ -233,6 +233,12 @@ Layout order **[USER]**: big total and budget line → category ring → recent 
 ### 8.6 Earlier home variants
 - Four static variants A–D are on the canvas. **[USER]** chose **B ("Крупная цифра")**; everything above evolved from it.
 
+### 8.7 Home-screen widgets
+- **[USER, 2026-12-09: "4x2 with legend and widget for fast expence add"]** Two widgets, both 4×2, resizable, white cards with 28 dp corners, colours from the app's theme:
+  - **«Расходы за месяц»**: this month's expenses (always the current month, whatever period Главная shows). Left: the ring of Главная, drawn by the same code (finished, no animation — widgets cannot animate), the month's total in its hole; no percentages (too small). Right: the month's name, a black "+" (opens the add form), and the largest categories, as many rows as fit (icon in its colour, name, amount). A tap on a row opens История filtered to that category; anywhere else opens Главная. With **Вход по биометрии** on, no amounts are shown (ring and names only). No expenses → "В этом месяце расходов нет".
+  - **«Шаблоны»** **[USER, 2026-12-09: "add new expense widget doesn't need categories. instead show templates and + button"]**: the templates, most recently used first (as the "+" fan), two to a row as many rows as fit, each like a fan pill (category icon in its colour, name, amount in grey if it has one); a black "+" takes the place after the last one. A template opens the add form filled from it, exactly as picking it in the fan; "+" opens the form as "+" does. No templates → "Шаблонов пока нет" and "+". **[ASSISTANT]** nothing is saved from the widget itself (a one-tap save would invite accidental entries). **[REJECTED]** the form's quick category tiles in two rows of four.
+- **[ASSISTANT] Refresh**: never while CupFin is on screen (performance first; the widgets are hidden behind it anyway). Leaving the app redraws them once; a change with the app closed (subscription charge) redraws them after 0.5 s; the daily alarm redraws them too (a new month). No timer. Widget text uses the system font (widgets cannot load Manrope); the ring's total is drawn into the ring image, so it keeps Manrope.
+
 ## 9. Add / edit form
 
 Opens by container transform from "+" (§5.2). Behind it the page darkens (~55%), which the user asked for after disliking the first version; the expanding container keeps rounded corners throughout (24 → 40) **[USER]**.

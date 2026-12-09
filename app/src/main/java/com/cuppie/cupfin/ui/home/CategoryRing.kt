@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
@@ -85,7 +86,7 @@ private const val BODY_FULL_DEG = 10f
 data class RingItem(val key: String, val name: String, val amount: Long, val color: Color, val icon: String)
 
 /** [share] follows the animation; [target] is the final share, which decides whether a badge or label fits. */
-private class Seg(val slot: Int, val start: Float, val end: Float, val share: Float, val target: Float)
+internal class Seg(val slot: Int, val start: Float, val end: Float, val share: Float, val target: Float)
 
 /**
  * Thick ring of one direction's categories, [items] largest first (the small ones grouped, see
@@ -201,76 +202,14 @@ fun CategoryRing(
         val k = size.width / BOX
         val segs = segments()
         if (sweep.value < 0.02f || segs.isEmpty()) return@Canvas
-        fun pt(angle: Float, r: Float) = Offset(
-            (C + r * cos(angle.rad())) * k,
-            (C + r * sin(angle.rad())) * k,
-        )
-        val ringBox = Size(2 * R * k, 2 * R * k)
-        val ringTopLeft = Offset((C - R) * k, (C - R) * k)
-        fun arc(color: Color, from: Float, to: Float, width: Float = 1f) {
-            if (to > from) drawArc(color, from, to - from, useCenter = false, topLeft = ringTopLeft, size = ringBox, style = Stroke(STROKE * k * width))
-        }
-        fun frontHalf(color: Color, at: Float, r: Float) {
-            val c = pt(at, R)
-            drawArc(color, at, 180f, useCenter = true, topLeft = c - Offset(r * k, r * k), size = Size(2 * r * k, 2 * r * k))
-        }
+        val cx = C * k
+        val cy = C * k
+        fun pt(angle: Float, r: Float) = ringPoint(angle, r, k, cx, cy)
         // The others fade towards the card while one is chosen.
         val card = CupFinColors.Card
         fun fade(s: Seg) = fades[items[s.slot].key]?.value ?: 0f
         fun colorOf(s: Seg) = fade(s).let { f -> if (f <= 0f) colors[s.slot] else lerp(colors[s.slot], card, 0.7f * f) }
-        val first = segs.first()
-        val last = segs.last()
-
-        // HANDOFF §8.3, the closing joint, piece 1: an underlay in the first segment's colour beneath
-        // everything in the zone of the last cap, so the corners around that cap are filled while small
-        // segments near the joint stay on top.
-        arc(colorOf(first), -90f - DG - 3f, -90f + HG + 0.6f)
-
-        // Back to front: each cap lies over the start of the next segment.
-        for (s in segs.asReversed()) {
-            val color = colorOf(s)
-            val capAt = s.end - DG
-            val cap = pt(capAt, R)
-            // Piece 3: the first segment's rim is only the front half; a full one would cut the underlay.
-            if (s === first) frontHalf(card, capAt, CAP_RIM) else drawCircle(card, CAP_RIM * k, cap)
-            // The first body starts at the top (just past the rim gap); the others start under the previous cap.
-            // A tiny segment's body narrows away (see BODY_MIN_DEG).
-            val width = if (s === first) 1f else ((s.end - s.start - BODY_MIN_DEG) / (BODY_FULL_DEG - BODY_MIN_DEG)).coerceIn(0f, 1f)
-            if (width > 0f) arc(color, if (s === first) s.start + HG else s.start - DG, capAt, width)
-            drawCircle(color, CAP * k, cap)
-        }
-
-        // Piece 2: the last cap redrawn over everything, since a small first segment's cap reaches back
-        // past the top. If the last segment is shorter than a cap, only the part its neighbour's cap
-        // does not cover (a crescent), or it would hide its small neighbours.
-        if (sweep.value > 0.985f && last !== first) {
-            val capAt = last.end - DG
-            val arcLen = (last.end - last.start) * PI.toFloat() / 180f * R
-            if (arcLen < CAP + CAP_RIM) {
-                val c1 = pt(capAt, R)
-                val c0 = pt(last.start - DG, R)
-                for ((r, color) in listOf(CAP_RIM to card, CAP to colorOf(last))) {
-                    // The rim only on the cap's front half, as everywhere else: a full one is drawn over
-                    // this segment's own body and cuts its cap off into a loose circle.
-                    val shape = if (r == CAP_RIM) Path().apply {
-                        moveTo(c1.x, c1.y)
-                        arcTo(Rect(c1, r * k), capAt, 180f, false)
-                        close()
-                    } else Path().apply { addOval(Rect(c1, r * k)) }
-                    val crescent = Path().apply {
-                        op(
-                            shape,
-                            Path().apply { addOval(Rect(c0, CAP_RIM * k)) },
-                            PathOperation.Difference,
-                        )
-                    }
-                    drawPath(crescent, color)
-                }
-            } else {
-                frontHalf(card, capAt, CAP_RIM)
-                frontHalf(colorOf(last), capAt, CAP)
-            }
-        }
+        drawRingSegments(segs, k, cx, cy, closed = sweep.value > 0.985f, rim = card, rimBlend = BlendMode.SrcOver, colorOf = ::colorOf)
 
         for (s in segs) {
             val sweepDeg = s.target * 360f
@@ -300,6 +239,114 @@ fun CategoryRing(
         drawCentre(measurer.measure(sum.unit, unitStyle), 136f, k)
     }
 }
+
+/** A point at [angle] degrees and [r] units from the ring's centre ([cx], [cy] in pixels; [k] pixels per unit). */
+private fun ringPoint(angle: Float, r: Float, k: Float, cx: Float, cy: Float) =
+    Offset(cx + r * k * cos(angle.rad()), cy + r * k * sin(angle.rad()))
+
+/**
+ * The ring's segments, caps and rims (HANDOFF §8.3), shared by Главная and the home-screen widget. [k] is
+ * pixels per unit of the 260 box and ([cx], [cy]) the centre in pixels. Rims are drawn in [rim] with
+ * [rimBlend]: the card's colour in the app, a cut-out ([BlendMode.Clear]) on the widget's transparent
+ * bitmap, which looks the same over the widget's card. [closed]: the reveal has (nearly) finished, so the
+ * closing joint's last cap is redrawn on top.
+ */
+internal fun DrawScope.drawRingSegments(
+    segs: List<Seg>,
+    k: Float,
+    cx: Float,
+    cy: Float,
+    closed: Boolean,
+    rim: Color,
+    rimBlend: BlendMode,
+    colorOf: (Seg) -> Color,
+) {
+    fun pt(angle: Float, r: Float) = ringPoint(angle, r, k, cx, cy)
+    val ringBox = Size(2 * R * k, 2 * R * k)
+    val ringTopLeft = Offset(cx - R * k, cy - R * k)
+    fun arc(color: Color, from: Float, to: Float, width: Float = 1f) {
+        if (to > from) drawArc(color, from, to - from, useCenter = false, topLeft = ringTopLeft, size = ringBox, style = Stroke(STROKE * k * width))
+    }
+    fun frontHalf(color: Color, at: Float, r: Float, blend: BlendMode = BlendMode.SrcOver) {
+        val c = pt(at, R)
+        drawArc(color, at, 180f, useCenter = true, topLeft = c - Offset(r * k, r * k), size = Size(2 * r * k, 2 * r * k), blendMode = blend)
+    }
+    val first = segs.first()
+    val last = segs.last()
+
+    // HANDOFF §8.3, the closing joint, piece 1: an underlay in the first segment's colour beneath
+    // everything in the zone of the last cap, so the corners around that cap are filled while small
+    // segments near the joint stay on top.
+    arc(colorOf(first), -90f - DG - 3f, -90f + HG + 0.6f)
+
+    // Back to front: each cap lies over the start of the next segment.
+    for (s in segs.asReversed()) {
+        val color = colorOf(s)
+        val capAt = s.end - DG
+        val cap = pt(capAt, R)
+        // Piece 3: the first segment's rim is only the front half; a full one would cut the underlay.
+        if (s === first) frontHalf(rim, capAt, CAP_RIM, rimBlend) else drawCircle(rim, CAP_RIM * k, cap, blendMode = rimBlend)
+        // The first body starts at the top (just past the rim gap); the others start under the previous cap.
+        // A tiny segment's body narrows away (see BODY_MIN_DEG).
+        val width = if (s === first) 1f else ((s.end - s.start - BODY_MIN_DEG) / (BODY_FULL_DEG - BODY_MIN_DEG)).coerceIn(0f, 1f)
+        if (width > 0f) arc(color, if (s === first) s.start + HG else s.start - DG, capAt, width)
+        drawCircle(color, CAP * k, cap)
+    }
+
+    // Piece 2: the last cap redrawn over everything, since a small first segment's cap reaches back
+    // past the top. If the last segment is shorter than a cap, only the part its neighbour's cap
+    // does not cover (a crescent), or it would hide its small neighbours.
+    if (closed && last !== first) {
+        val capAt = last.end - DG
+        val arcLen = (last.end - last.start) * PI.toFloat() / 180f * R
+        if (arcLen < CAP + CAP_RIM) {
+            val c1 = pt(capAt, R)
+            val c0 = pt(last.start - DG, R)
+            for ((r, color) in listOf(CAP_RIM to rim, CAP to colorOf(last))) {
+                // The rim only on the cap's front half, as everywhere else: a full one is drawn over
+                // this segment's own body and cuts its cap off into a loose circle.
+                val shape = if (r == CAP_RIM) Path().apply {
+                    moveTo(c1.x, c1.y)
+                    arcTo(Rect(c1, r * k), capAt, 180f, false)
+                    close()
+                } else Path().apply { addOval(Rect(c1, r * k)) }
+                val crescent = Path().apply {
+                    op(
+                        shape,
+                        Path().apply { addOval(Rect(c0, CAP_RIM * k)) },
+                        PathOperation.Difference,
+                    )
+                }
+                drawPath(crescent, color, blendMode = if (r == CAP_RIM) rimBlend else BlendMode.SrcOver)
+            }
+        } else {
+            frontHalf(rim, capAt, CAP_RIM, rimBlend)
+            frontHalf(colorOf(last), capAt, CAP)
+        }
+    }
+}
+
+/** How far the ring reaches from its centre (cap plus rim), in units: a box twice this wide holds it without its labels. */
+internal const val RING_REACH = R + CAP_RIM
+
+/** Segments of a finished ring for [amounts], largest first, clockwise from the top (the widget's ring). */
+internal fun finishedSegments(amounts: List<Long>): List<Seg> {
+    val sum = amounts.sum().toFloat().takeIf { it > 0f } ?: 1f
+    var ang = -90f
+    return amounts.mapIndexed { i, a ->
+        val st = ang
+        ang += a / sum * 360f
+        Seg(i, st, ang, a / sum, a / sum)
+    }
+}
+
+/** Where segment [s]'s icon badge goes, or null when the segment is too short to hold one (HANDOFF §8.3). */
+internal fun badgeCentre(s: Seg, k: Float, cx: Float, cy: Float): Offset? =
+    if (s.target * 360f >= ICON_MIN_DEG) ringPoint(s.end - DG, R, k, cx, cy) else null
+
+/** Badge and icon sizes in units, for the widget's own badges. */
+internal const val RING_BADGE = BADGE
+internal const val RING_ICON = ICON
 
 /** The segment under [at] (pixels in a ring [widthPx] wide): by angle, from the ring's hole out to its labels. */
 private fun hitSegment(at: Offset, widthPx: Int, segs: List<Seg>): Seg? {

@@ -61,6 +61,9 @@ class AddFormState(
     /** The "Все категории" sheet's position, also read by the "×" button, which hides while it is up. */
     val sheetMotion = SheetMotion()
 
+    /** The form's open transform, shared with "+" (HANDOFF §9); here so a widget can open it at once. */
+    val motion = FormMotion()
+
     /** Quick-tile edit mode's progress; the "×" button hides while it is up too (HANDOFF §9). */
     val tileMotion = TileEditMotion()
     val sheetQuery = TextFieldState()

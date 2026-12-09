@@ -116,8 +116,8 @@ fun CategoryCard(
 }
 
 /** The segment of several small categories: a neutral grey, apart from Без категории's darker one. */
-private val REST_COLOR = Color(0xFFB4B5C0)
-private const val REST_ICON = "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"
+internal val REST_COLOR = Color(0xFFB4B5C0)
+internal const val REST_ICON = "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"
 
 @Composable
 private fun LegendRow(name: String, icon: String, amount: Long, percent: Int, color: Color, onClick: () -> Unit) {

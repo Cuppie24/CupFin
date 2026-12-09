@@ -37,6 +37,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuppie.cupfin.ui.AppViewModel
+import com.cuppie.cupfin.ui.Tab
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import com.cuppie.cupfin.widget.WidgetLinks
+import com.cuppie.cupfin.widget.Widgets
 import com.cuppie.cupfin.ui.lock.LockScreen
 import com.cuppie.cupfin.ui.shell.AppShell
 import com.cuppie.cupfin.ui.theme.CupFinTheme
@@ -50,11 +56,14 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         vm.lock.onStart()
+        Widgets.onAppShown()
     }
 
     override fun onStop() {
         super.onStop()
         vm.lock.onStop(this)
+        // Theme, categories, the lock or new operations: the widgets catch up once the app is out of sight.
+        Widgets.onAppHidden(application as CupFinApp)
     }
 
     private val reveal = ThemeReveal()
@@ -71,6 +80,26 @@ class MainActivity : ComponentActivity() {
 
     /** A tap on a subscription notification (HANDOFF §11.2). */
     private fun openFrom(intent: Intent?) {
+        intent?.getStringExtra(WidgetLinks.EXTRA)?.let { target ->
+            intent.removeExtra(WidgetLinks.EXTRA)
+            when {
+                target == WidgetLinks.HOME -> vm.selectTab(Tab.Home)
+                // HANDOFF §8.7: the form is already open on the first frame, with no transform from "+".
+                target == WidgetLinks.ADD -> {
+                    vm.form.showTransaction()
+                    vm.form.motion.openNow()
+                }
+                // From a cold start the templates are not loaded yet: wait for the store.
+                target.startsWith(WidgetLinks.TEMPLATE) -> lifecycleScope.launch {
+                    vm.store.transactions.first()
+                    val id = target.removePrefix(WidgetLinks.TEMPLATE).toLongOrNull()
+                    vm.store.templates.value.firstOrNull { it.id == id }?.let { vm.useTemplate(it, null) }
+                    vm.form.motion.openNow()
+                }
+                target.startsWith(WidgetLinks.CATEGORY) -> vm.openCategoryInHistory(target.removePrefix(WidgetLinks.CATEGORY))
+            }
+            return
+        }
         if (intent?.getBooleanExtra(Notices.EXTRA_ADD, false) == true) {
             intent.removeExtra(Notices.EXTRA_ADD)
             vm.form.showTransaction()
