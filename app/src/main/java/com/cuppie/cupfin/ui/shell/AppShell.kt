@@ -85,6 +85,8 @@ import com.cuppie.cupfin.ui.Tab
 import com.cuppie.cupfin.ui.history.FilterDraft
 import com.cuppie.cupfin.ui.history.HistoryFilterSheet
 import com.cuppie.cupfin.ui.layer.ToastHost
+import com.cuppie.cupfin.ui.layer.BottomBarCover
+import com.cuppie.cupfin.ui.layer.LocalBottomBarCover
 import com.cuppie.cupfin.ui.layer.ToastKind
 import com.cuppie.cupfin.ui.history.TransactionSheet
 import com.cuppie.cupfin.ui.history.TransferDetailsSheet
@@ -205,7 +207,8 @@ fun AppShell(vm: AppViewModel) {
     // HANDOFF §5.2: the tab bar and "+" slide down out of view with the settings page.
     val barDrop = Modifier.graphicsLayer { translationY = with(density) { 140.dp.toPx() } * settingsMotion.slide.value.coerceAtLeast(0f) }
 
-    CompositionLocalProvider(LocalContentColor provides CupFinColors.Accent) {
+    val barCover = remember { BottomBarCover() }
+    CompositionLocalProvider(LocalContentColor provides CupFinColors.Accent, LocalBottomBarCover provides barCover) {
     // No background here: the window theme already paints the page colour.
     Box(Modifier.fillMaxSize()) {
       Box(Modifier.fillMaxSize().drawWithContent { if (!tabsCovered) drawContent() }) {
@@ -688,14 +691,7 @@ fun AppShell(vm: AppViewModel) {
             modifier = Modifier.zIndex(4f),
         )
         // Above every layer: a toast confirms what a sheet or dialog just did as it closes.
-        ToastHost(vm.toasts, Modifier.align(Alignment.BottomCenter).zIndex(5f), barHidden = {
-            // The bar slides away with Настройки, or a page opened by a shortcut covers it.
-            maxOf(
-                settingsMotion.slide.value,
-                if (returnTo == ReturnTo.CategorySheet) categoriesMotion.slide.value else 0f,
-                if (returnTo == ReturnTo.TemplatesSheet) templatesMotion.slide.value else 0f,
-            )
-        })
+        ToastHost(vm.toasts, Modifier.align(Alignment.BottomCenter).zIndex(5f))
     }
     }
 }
