@@ -31,8 +31,8 @@ android {
         applicationId = "com.cuppie.cupfin"
         minSdk = 26
         targetSdk = 37
-        versionCode = 20
-        versionName = "0.9.5"
+        versionCode = 21
+        versionName = "0.10.0"
     }
 
     buildTypes {
