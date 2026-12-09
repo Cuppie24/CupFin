@@ -25,3 +25,35 @@ theme), committed with this file. Markers as in HANDOFF.
   Success fades the cover out on the effects spring. Back on the cover leaves the app.
 - With it on, the recent-apps preview is blank (screenshots still work).
 - Dark theme: the cover uses the bg / ink / onInk roles.
+
+## 3. The form's × hides in quick-tile edit mode **[USER]** (§9)
+
+- The × (the shell's "+" turned into the form's close button) used to stay on top in quick-tile edit
+  mode and cover the white "Готово". Its alpha now follows the edit mode's fade: it goes out as the
+  70 % scrim comes in and returns as the mode closes. No motion of its own.
+
+## 4. Главная: «Сегодня» replaces «Последние операции» **[USER]** (§8.5)
+
+- Every operation dated today, newest first, whatever period the header pill shows; no limit, no date
+  in the rows. No operations today: no card.
+- Header like a day in История: "Сегодня" 17/800 (−0.3 px) left, the day's net (income − expenses)
+  13/700 tabular ink2 right ("−77 000", "+8 923 000", "0"); padding 10 top, 8 bottom, 4 sides.
+- Rows as in История: one white card, 28 dp corners, 64 dp rows. A tap opens История on that row.
+
+## 5. Shortcut pages slide over their source **[USER]** (§12, "Back returns to where you came from")
+
+- "Изменить категории ›" (form → "Все категории") and "Изменить шаблоны ›" ("Все шаблоны"): the
+  page slides in from the right **over the source, which stays open under it, unchanged**; Настройки
+  is not opened. Back (arrow, swipe, system back) just slides the page off: the source is already
+  there; no tab in between, no second open animation. Predictive back shows the source under the page.
+- Opened from Настройки → tile, the pages still go back to Настройки. A template form opened from the
+  Шаблоны page still opens over the page.
+
+## 6. The toast follows the tab bar **[USER]** (§5.4)
+
+- While the tab bar and "+" are out of view (Настройки and its pages; a page opened by a shortcut)
+  the toast drops 84 dp into the bar's place: 24 dp above the navigation inset instead of 108 dp.
+- The offset is tied to the bar's position frame by frame, so a toast shown while the bar is hidden
+  rises with the bar when it comes back.
+
+Mockups of §3–6 with the real sizes and colours: [app-changes-2026-12-09.html](app-changes-2026-12-09.html).
