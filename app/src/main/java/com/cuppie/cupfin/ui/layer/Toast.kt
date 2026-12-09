@@ -67,9 +67,12 @@ private const val SHOW_MS = 2_200L
  * 90 %, with the spring's small overshoot) while it fades in on the effects spring, stays [SHOW_MS],
  * then sinks away. A tap dismisses it. A toast that replaces a visible one swaps its text with a
  * quick pop instead of leaving and coming back. Animation is read in the draw phase only.
+ *
+ * [barHidden] (0…1) is how far the tab bar and "+" are out of view: the toast drops by as much into
+ * their place, following them while they move.
  */
 @Composable
-fun ToastHost(toasts: Toasts, modifier: Modifier = Modifier) {
+fun ToastHost(toasts: Toasts, modifier: Modifier = Modifier, barHidden: () -> Float = { 0f }) {
     val msg = toasts.current
     val reveal = rememberReveal(open = msg != null)
     // The last message, kept on screen while the pill rises away.
@@ -90,7 +93,15 @@ fun ToastHost(toasts: Toasts, modifier: Modifier = Modifier) {
     val m = shown ?: return
     if (!reveal.shown(msg != null)) return
     // 108 dp: just above the floating tab bar (24 dp margin + 72 dp bar + 12 dp gap).
-    Box(modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 108.dp, start = 20.dp, end = 20.dp), contentAlignment = Alignment.BottomCenter) {
+    // With the bar gone it sits where the bar was: 24 dp above the system navigation.
+    Box(
+        modifier
+            .graphicsLayer { translationY = barHidden().coerceIn(0f, 1f) * (108 - 24).dp.toPx() }
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(bottom = 108.dp, start = 20.dp, end = 20.dp),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
         Row(
             Modifier
                 .graphicsLayer {

@@ -688,7 +688,14 @@ fun AppShell(vm: AppViewModel) {
             modifier = Modifier.zIndex(4f),
         )
         // Above every layer: a toast confirms what a sheet or dialog just did as it closes.
-        ToastHost(vm.toasts, Modifier.align(Alignment.BottomCenter).zIndex(5f))
+        ToastHost(vm.toasts, Modifier.align(Alignment.BottomCenter).zIndex(5f), barHidden = {
+            // The bar slides away with Настройки, or a page opened by a shortcut covers it.
+            maxOf(
+                settingsMotion.slide.value,
+                if (returnTo == ReturnTo.CategorySheet) categoriesMotion.slide.value else 0f,
+                if (returnTo == ReturnTo.TemplatesSheet) templatesMotion.slide.value else 0f,
+            )
+        })
     }
     }
 }
