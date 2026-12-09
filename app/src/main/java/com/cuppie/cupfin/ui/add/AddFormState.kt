@@ -83,6 +83,10 @@ class AddFormState(
     /** Closing an edit without saving leaves edited values behind: the next "+" starts clean. */
     private var stale = false
 
+    /** A new operation started by "Повторить" on a details sheet: saving it closes that sheet. */
+    var repeating by mutableStateOf(false)
+        private set
+
     /** HANDOFF §9: the optional comment and its floating field. */
     val comment = TextFieldState()
     var noteOpen by mutableStateOf(false)
@@ -102,7 +106,7 @@ class AddFormState(
     var origin by mutableStateOf<Rect?>(null)
         private set
 
-    /** The black "Изменить" button grows into the form; rows grow from white. */
+    /** The black "Повторить" button grows into the form; rows and the pencil grow from white. */
     var originDark by mutableStateOf(false)
         private set
 
@@ -155,7 +159,7 @@ class AddFormState(
         open = true
     }
 
-    /** "Изменить" on a transaction's details sheet: the form, filled, grows from that button. */
+    /** The pencil on a transaction's details sheet: the form, filled, grows from that button. */
     fun showEditTransaction(t: Transaction, from: Rect?) {
         mode = FormMode.Transaction
         editingTx = t
@@ -168,7 +172,7 @@ class AddFormState(
         amount = t.amount.toString().take(MAX_DIGITS)
         comment.setTextAndPlaceCursorAtEnd(t.comment)
         origin = from
-        originDark = from != null
+        originDark = false // the pencil sits on the white sheet
         open = true
     }
 
@@ -235,6 +239,29 @@ class AddFormState(
     }
 
     /**
+     * "Повторить" on a transaction's details sheet: a new operation with its direction, category,
+     * amount, account and comment, dated today; everything can be changed. Grows from that black button.
+     */
+    fun showRepeat(t: Transaction, from: Rect?) {
+        mode = FormMode.Transaction
+        editingTx = null
+        editing = null
+        editingTemplate = null
+        dir = t.direction
+        account = t.accountId.takeIf { it != 0L } ?: mainAccount()
+        val cat = Categories.pickable(t.categoryId, t.direction)
+        selected[t.direction] = cat
+        useCategory(t.direction, cat)
+        amount = t.amount.toString().take(MAX_DIGITS)
+        date = today
+        comment.setTextAndPlaceCursorAtEnd(t.comment)
+        repeating = true
+        origin = from
+        originDark = from != null
+        open = true
+    }
+
+    /**
      * HANDOFF §12 back-return rule: a shortcut to a settings page puts the form away with its draft and
      * edit target intact; [restore] brings it back, as it was, with the category sheet on top.
      */
@@ -262,6 +289,11 @@ class AddFormState(
         editTiles = false
         if (editingTx != null) {
             editingTx = null
+            stale = true
+        }
+        if (repeating) {
+            // An abandoned repeat leaves its prefill behind: the next "+" starts clean.
+            repeating = false
             stale = true
         }
     }

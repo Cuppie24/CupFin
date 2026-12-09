@@ -320,6 +320,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val f = form
         val sum = f.amount.toLongOrNull() ?: 0L
         val edited = f.editingTx
+        val repeat = f.repeating
         val note = f.comment.text.toString().trim().take(com.cuppie.cupfin.data.COMMENT_MAX)
         val account = f.account.takeIf { id -> store.accounts.value.any { it.id == id } } ?: store.mainAccount?.id ?: 0L
         f.close()
@@ -370,6 +371,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { justSaved = store.add(t) }
         LimitWarnings.check(getApplication(), before, before + t)
         toasts.show(if (f.dir == Direction.Out) "Расход добавлен" else "Доход добавлен")
+        // A repeat from a details sheet is done with that sheet too.
+        if (repeat) closeDetails()
         f.reset()
     }
 

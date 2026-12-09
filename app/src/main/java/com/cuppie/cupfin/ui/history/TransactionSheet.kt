@@ -50,9 +50,9 @@ import java.time.LocalDate
 
 
 /**
- * A transaction's details (HANDOFF §10): opened by a tap on a row in История. The red bin asks to
- * delete it; "Изменить" opens the form filled with it, growing from that button, with this sheet
- * left underneath.
+ * A transaction's details (HANDOFF §10): opened by a tap on a row in История. The pencil opens the
+ * form filled with it and the red bin asks to delete it; "Повторить" opens a new operation prefilled
+ * from it. Either form grows from its button, with this sheet left underneath.
  */
 @Composable
 fun TransactionSheet(
@@ -62,10 +62,12 @@ fun TransactionSheet(
     onDismiss: () -> Unit,
     onDelete: () -> Unit,
     onEdit: (Transaction, Rect?) -> Unit,
+    onRepeat: (Transaction, Rect?) -> Unit,
     motion: SheetMotion = remember { SheetMotion() },
     account: String? = null,
 ) {
-    val editBounds = remember { arrayOfNulls<Rect>(1) }
+    // [0] the pencil, [1] "Повторить": where the form grows from.
+    val bounds = remember { arrayOfNulls<Rect>(2) }
     BottomSheet(open = open && t != null, onDismiss = onDismiss, motion = motion) {
         if (t == null) return@BottomSheet
         val c = Categories[t.categoryId]
@@ -82,7 +84,13 @@ fun TransactionSheet(
                         color = CupFinColors.TextSecondary,
                     )
                 }
-                CircleButton(Glyphs.Trash, "Удалить операцию", onDelete, Modifier.offset(x = 3.dp), tint = CupFinColors.Destructive)
+                Row(Modifier.offset(x = 3.dp)) {
+                    CircleButton(
+                        Glyphs.Pencil, "Изменить операцию", { onEdit(t, bounds[0]) },
+                        Modifier.onGloballyPositioned { bounds[0] = it.boundsInRoot() },
+                    )
+                    CircleButton(Glyphs.Trash, "Удалить операцию", onDelete, tint = CupFinColors.Destructive)
+                }
             }
             val sign = if (t.direction == Direction.In) '+' else MINUS
             Text(
@@ -114,8 +122,8 @@ fun TransactionSheet(
                 }
             }
             PillButton(
-                "Изменить", { onEdit(t, editBounds[0]) },
-                Modifier.padding(top = 16.dp).fillMaxWidth().onGloballyPositioned { editBounds[0] = it.boundsInRoot() },
+                "Повторить", { onRepeat(t, bounds[1]) },
+                Modifier.padding(top = 16.dp).fillMaxWidth().onGloballyPositioned { bounds[1] = it.boundsInRoot() },
                 height = 52.dp, style = cupText(16, 700),
             )
         }

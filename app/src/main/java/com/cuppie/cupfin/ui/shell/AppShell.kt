@@ -643,7 +643,7 @@ fun AppShell(vm: AppViewModel) {
             filter.close()
         })
 
-        // Under the form: "Изменить" grows the form over it, and it is still there when the form closes.
+        // Under the form: the pencil and "Повторить" grow the form over it, and it is still there when the form closes.
         TransactionSheet(
             open = vm.detailsId != null,
             t = vm.detailsShown,
@@ -651,6 +651,7 @@ fun AppShell(vm: AppViewModel) {
             onDismiss = vm::closeDetails,
             onDelete = { vm.confirmTxDelete = true },
             onEdit = form::showEditTransaction,
+            onRepeat = form::showRepeat,
             motion = detailsMotion,
             account = vm.detailsShown?.takeIf { accountList.size > 1 }?.let { d ->
                 (accountList.firstOrNull { it.id == d.accountId } ?: accountList.firstOrNull { it.main })?.name
