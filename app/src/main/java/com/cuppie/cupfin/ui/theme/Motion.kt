@@ -34,6 +34,9 @@ object Springs {
     /** The category ring's sweep and segment values: slower on purpose (HANDOFF §5.1, "make the ring animation slower"). */
     fun <T> ring(): FiniteAnimationSpec<T> = spring(dampingRatio = 0.9f, stiffness = 90f)
 
+    /** A highlight that lingers as it fades (История's row from Главная): no bounce, ≈1 s, slower than [effectsSlow] on purpose. */
+    fun <T> fadeAway(): FiniteAnimationSpec<T> = spring(dampingRatio = 1f, stiffness = 25f)
+
     /** Colour and opacity. */
     @Composable @ReadOnlyComposable
     fun <T> effects(): FiniteAnimationSpec<T> = MaterialTheme.motionScheme.defaultEffectsSpec()

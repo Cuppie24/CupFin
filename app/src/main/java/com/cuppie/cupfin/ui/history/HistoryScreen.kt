@@ -110,8 +110,6 @@ fun HistoryScreen(vm: AppViewModel, list: LazyListState, onOpenFilter: () -> Uni
     val glow = remember { Animatable(0f) }
     var glowId by remember { mutableStateOf<Long?>(null) }
     val scope = rememberCoroutineScope()
-    val fadeIn = Springs.effects<Float>()
-    val fadeOut = Springs.effectsSlow<Float>()
     LaunchedEffect(vm.historyFlash, r) {
         val id = vm.historyFlash ?: return@LaunchedEffect
         val at = r.list.indexOfFirst { it is Transaction && it.id == id }
@@ -120,7 +118,7 @@ fun HistoryScreen(vm: AppViewModel, list: LazyListState, onOpenFilter: () -> Uni
         vm.flashPlayed() // ends this effect; the work runs in [scope]
         scope.launch {
             glowId = id
-            glow.snapTo(0f)
+            glow.snapTo(1f) // already lit when the page arrives: a fade-in would play behind the tab slide
             withFrameNanos { } // the row is laid out before it is looked for
             val days = r.list.subList(0, at + 1).map { it.date }.distinct().size
             val row = HEAD_ITEMS + at + days
@@ -128,9 +126,8 @@ fun HistoryScreen(vm: AppViewModel, list: LazyListState, onOpenFilter: () -> Uni
             val shown = info.visibleItemsInfo.firstOrNull { it.index == row }
             val inView = shown != null && shown.offset >= 0 && shown.offset + shown.size <= info.viewportEndOffset - info.afterContentPadding
             launch { if (!inView) list.animateScrollToItem((row - 1).coerceAtLeast(0)) }
-            glow.animateTo(1f, fadeIn)
             delay(1_200)
-            glow.animateTo(0f, fadeOut)
+            glow.animateTo(0f, Springs.fadeAway())
             glowId = null
         }
     }
