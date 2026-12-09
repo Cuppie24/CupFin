@@ -25,7 +25,7 @@ import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
 
 /**
- * A delete confirmation (HANDOFF §11.3, the user's exact wording): the dialog grows slightly on the
+ * A delete confirmation (the user's exact wording): the dialog grows slightly on the
  * fast spatial spring while the page behind darkens to 50 %. A tap outside or back cancels.
  */
 @Composable

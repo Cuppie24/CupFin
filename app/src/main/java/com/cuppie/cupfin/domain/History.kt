@@ -8,7 +8,7 @@ import com.cuppie.cupfin.data.Transaction
 import java.time.LocalDate
 import kotlin.math.abs
 
-/** История's Все / Расходы / Доходы switch (HANDOFF §10). */
+/** История's Все / Расходы / Доходы switch. */
 enum class DirFilter(val label: String) { All("Все"), Out("Расходы"), In("Доходы") }
 
 data class HistoryFilter(
@@ -22,7 +22,7 @@ data class HistoryFilter(
 class HistoryResult(val filter: HistoryFilter, val list: List<Operation>, val dayNet: Map<LocalDate, Long>)
 
 /**
- * HANDOFF §10, §10a: transfers are listed only without a direction or category filter; search finds
+ * Transfers are listed only without a direction or category filter; search finds
  * them by "Перевод", either account name or the comment. They add nothing to a day's net.
  */
 fun filterHistory(
@@ -80,7 +80,7 @@ fun dayHeader(date: LocalDate, today: LocalDate): String = when (date) {
 /** A day's net always carries its sign: `−184 000`, `+9 000 000`. */
 fun netLabel(net: Long): String = (if (net < 0) MINUS else '+') + groupDigits(abs(net))
 
-/** HANDOFF §10: of the selected categories, only those of the current direction apply. */
+/** Of the selected categories, only those of the current direction apply. */
 fun effectiveCategories(dir: DirFilter, categories: Set<String>): Set<String> = when (dir) {
     DirFilter.All -> categories
     DirFilter.Out -> categories.filterTo(LinkedHashSet()) { Categories[it].direction == Direction.Out }

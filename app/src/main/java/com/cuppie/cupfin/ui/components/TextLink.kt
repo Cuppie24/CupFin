@@ -19,7 +19,7 @@ import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.cupText
 
-/** A small grey "… ›" link, centred, that jumps to a settings page (HANDOFF §12). */
+/** A small grey "… ›" link, centred, that jumps to a settings page. */
 @Composable
 fun ShortcutLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

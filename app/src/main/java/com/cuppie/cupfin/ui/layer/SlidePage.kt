@@ -53,7 +53,7 @@ class PageMotion {
 }
 
 /**
- * HANDOFF §5.2, sub-screens: the page slides in from the right edge across the full width and leaves the
+ * Sub-screens: the page slides in from the right edge across the full width and leaves the
  * same way, a pure slide on the default spatial spring. Swiping right anywhere on it drags it with the
  * finger; release past 120 dp or faster than 700 dp/s closes it, otherwise it springs back. The edge
  * back gesture shrinks it (Material predictive back). Only composed while open or moving.
@@ -143,8 +143,7 @@ fun SlidePage(
 }
 
 /**
- * 48 dp title row. Pages inside Настройки have a round back button whose arrow points left (HANDOFF
- * §5.2); only Настройки itself points right, and there the header's gear becomes that button, so the
+ * 48 dp title row. Pages inside Настройки have a round back button whose arrow points left; only Настройки itself points right, and there the header's gear becomes that button, so the
  * row only leaves room for it ([onBack] = null). [trailing] sits at the right end.
  */
 @Composable

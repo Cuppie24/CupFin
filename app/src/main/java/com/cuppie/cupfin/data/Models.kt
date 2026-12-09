@@ -11,10 +11,10 @@ sealed interface Operation {
 }
 
 /**
- * One expense or income. Every screen is derived from the list of these (HANDOFF §13). [amount] is
+ * One expense or income. Every screen is derived from the list of these. [amount] is
  * always positive. [accountId] 0 or an account that no longer exists counts as the main account.
  * A deleted category leaves the operation on "Без категории" with [lostId] and [lostName] kept, so a
- * new category of that name can take it back (HANDOFF §12a).
+ * new category of that name can take it back.
  */
 data class Transaction(
     override val id: Long,
@@ -23,7 +23,7 @@ data class Transaction(
     val categoryId: String,
     val amount: Long,
     val direction: Direction,
-    /** HANDOFF §9: optional, at most [COMMENT_MAX] characters; empty when there is none. */
+    /** Optional, at most [COMMENT_MAX] characters; empty when there is none. */
     val comment: String = "",
     val accountId: Long = 0,
     val lostId: String? = null,
@@ -33,7 +33,7 @@ data class Transaction(
 const val COMMENT_MAX = 80
 
 /**
- * HANDOFF §11. [dayOfMonth] is the charge day; a paused subscription ([active] = false) is left out of
+ * A subscription. [dayOfMonth] is the charge day; a paused subscription ([active] = false) is left out of
  * the monthly total and records nothing. [nextDate] is the next day it records an expense (null until
  * the store works it out).
  */
@@ -50,7 +50,7 @@ data class Subscription(
     val lostName: String? = null,
 )
 
-/** HANDOFF §10a, Счета. [start] is the balance before any operation; [icon] is an [AccountIcons] key. */
+/** Счета. [start] is the balance before any operation; [icon] is an [AccountIcons] key. */
 data class Account(val id: Long, val name: String, val icon: String, val start: Long, val main: Boolean)
 
 /** Money moved between two accounts; not an expense or an income anywhere in the statistics. */
@@ -65,7 +65,7 @@ data class Transfer(
 ) : Operation
 
 /**
- * HANDOFF §11a, Шаблоны: a ready-made operation. [amount] 0 = no amount; [used] grows each time the
+ * Шаблоны: a ready-made operation. [amount] 0 = no amount; [used] grows each time the
  * template is picked, so the most used come first.
  */
 data class Template(
@@ -80,7 +80,7 @@ data class Template(
 )
 
 /**
- * HANDOFF §9: the quick category tiles of one direction. Slot 1 shows [lastId], the last category used
+ * The quick category tiles of one direction. Slot 1 shows [lastId], the last category used
  * that is not pinned, while [lastOn]; the other slots are the user's [pins], in order.
  */
 data class QuickTiles(val pins: List<String>, val lastId: String?, val lastOn: Boolean) {
@@ -99,5 +99,5 @@ data class QuickTiles(val pins: List<String>, val lastId: String?, val lastOn: B
     }
 }
 
-/** HANDOFF §12, Месячные лимиты: a monthly limit on one expense category, counting exactly its expenses. */
+/** Месячные лимиты: a monthly limit on one expense category, counting exactly its expenses. */
 data class Limit(val categoryId: String, val amount: Long)

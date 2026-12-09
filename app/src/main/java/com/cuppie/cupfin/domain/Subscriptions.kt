@@ -21,7 +21,7 @@ fun shortDate(date: LocalDate): String = "${date.dayOfMonth} ${Ru.monthShort[dat
 
 class SubscriptionsSummary(val monthlyTotal: Long, val soonest: Subscription?, val activeCount: Int)
 
-/** Paused subscriptions are left out of the total and of "Ближайшее" (HANDOFF §11.1). */
+/** Paused subscriptions are left out of the total and of "Ближайшее". */
 fun subscriptionsSummary(list: List<Subscription>, today: LocalDate): SubscriptionsSummary {
     val active = list.filter { it.active }
     return SubscriptionsSummary(
@@ -40,7 +40,7 @@ fun followingCharge(date: LocalDate, dayOfMonth: Int): LocalDate {
 /** What [subscriptionCharges] found: the expenses to record and the subscriptions with their next dates moved. */
 class ChargePlan(val charges: List<Transaction>, val changed: List<Subscription>)
 
-/** Every charge is recorded at 09:00 (HANDOFF §11.2). */
+/** Every charge is recorded at 09:00. */
 val CHARGE_TIME: LocalTime = LocalTime.of(9, 0)
 
 private const val CHARGE_PREFIX = "Подписка: "
@@ -50,7 +50,7 @@ fun chargeComment(name: String): String = CHARGE_PREFIX + name
 fun chargeName(comment: String): String = comment.removePrefix(CHARGE_PREFIX)
 
 /**
- * HANDOFF §11.2: every active subscription whose next date has come records an ordinary expense on
+ * Every active subscription whose next date has come records an ordinary expense on
  * that date at 09:00, with "Подписка: <name>" as the comment, on its own account and category; missed months are
  * all caught up, each on its own date. A subscription without a next date (older data) only gets one,
  * the next future day, and records nothing. Paused ones are skipped.

@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.cuppie.cupfin.ui.layer.ConfirmDialog
 
-/** Delete confirmation for the subscription or template open in the form (HANDOFF §11.3, §11a.3). */
+/** Delete confirmation for the subscription or template open in the form. */
 @Composable
 fun DeleteConfirm(form: AddFormState, onConfirm: () -> Unit, modifier: Modifier = Modifier) {
     // The dialog keeps its own text while it fades out after the item is gone.

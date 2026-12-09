@@ -56,12 +56,12 @@ fun formDateLabel(date: LocalDate, today: LocalDate): String = when (date) {
     else -> "${Ru.weekdayShort[date.dayOfWeek.value - 1]}, ${date.dayOfMonth} ${Ru.monthShort[date.monthValue - 1]}"
 }
 
-/** HANDOFF §11.3: always the day of the month ("10-го числа"), never a relative word. */
+/** Always the day of the month ("10-го числа"), never a relative word. */
 fun subDayLabel(day: Int): String = "$day-го числа"
 
 /**
  * The date pill in the form's top-right corner. It grows in place into a month calendar over a
- * 40 % scrim (HANDOFF §9): size on the default spatial spring, contents cross-fading on effects,
+ * 40 % scrim: size on the default spatial spring, contents cross-fading on effects,
  * with the pill's own row hidden while open. Picking a day closes it.
  */
 @Composable
@@ -154,7 +154,7 @@ private fun FormCalendar(form: AddFormState, today: LocalDate, monthsBack: Int, 
     }
 }
 
-/** Subscription mode: any day of the month, 1–31 (HANDOFF §11.3). */
+/** Subscription mode: any day of the month, 1–31. */
 @Composable
 private fun DayOfMonthGrid(form: AddFormState) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {

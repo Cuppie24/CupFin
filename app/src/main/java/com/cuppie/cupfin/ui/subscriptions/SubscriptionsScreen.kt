@@ -59,7 +59,7 @@ import com.cuppie.cupfin.ui.theme.cupText
 import java.time.LocalDate
 
 /**
- * Подписки (HANDOFF §11): black summary card, then the subscriptions with a pause switch each.
+ * Подписки: black summary card, then the subscriptions with a pause switch each.
  * Tapping a row opens it in the form, which grows out of that row.
  */
 @Composable
@@ -74,7 +74,7 @@ fun SubscriptionsScreen(vm: AppViewModel, onBack: () -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = pagePadding()) {
         item(key = "header") {
             PageTitle("Подписки", "Назад к настройкам", onBack) {
-                // HANDOFF §11.1: adding is occasional, so a small "+" in the title row; the form grows from it.
+                // Adding is occasional, so a small "+" in the title row; the form grows from it.
                 RoundIconButton(
                     Glyphs.Plus, "Новая подписка", { vm.form.showSubscription(null, plus) },
                     Modifier.onGloballyPositioned { plus = it.boundsInRoot() },

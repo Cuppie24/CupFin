@@ -42,7 +42,7 @@ import com.cuppie.cupfin.ui.theme.cupText
 fun signedDigits(v: Long): String = if (v < 0) "−" + groupDigits(-v) else groupDigits(v)
 
 /**
- * Счета (HANDOFF §10a): the total of every account, the accounts with their balances (tap one to edit
+ * Счета: the total of every account, the accounts with their balances (tap one to edit
  * it), "Добавить счёт", and with two or more accounts "Перевести между счетами".
  */
 @Composable
@@ -70,7 +70,7 @@ fun AccountsScreen(vm: AppViewModel, list: LazyListState, onOpen: (Account?) -> 
             ) {
                 val soft = CupFinColors.OnAccent.copy(alpha = 0.9f)
                 Text("Всего на счетах", style = cupText(14, 600), color = soft)
-                // A negative total is red, in the red that reads on the black card (HANDOFF §10a).
+                // A negative total is red, in the red that reads on the black card.
                 val minus = total < 0
                 Row {
                     Text(

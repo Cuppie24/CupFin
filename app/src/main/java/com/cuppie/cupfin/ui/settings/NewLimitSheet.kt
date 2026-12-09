@@ -61,7 +61,7 @@ import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.cupText
 import kotlinx.coroutines.android.awaitFrame
 
-/** The "Новый лимит" draft (HANDOFF §12): an expense category without a limit and an amount. */
+/** The "Новый лимит" draft: an expense category without a limit and an amount. */
 @Stable
 class NewLimit {
     var open by mutableStateOf(false)
@@ -84,7 +84,7 @@ class NewLimit {
 }
 
 /**
- * HANDOFF §12, Новый лимит: КАТЕГОРИЯ, a grid of the expense categories that have no limit (the chosen
+ * Новый лимит: КАТЕГОРИЯ, a grid of the expense categories that have no limit (the chosen
  * one black), ЛИМИТ НА МЕСЯЦ with the keyboard up at once, and "Добавить", inactive until a category
  * and at least 1 000 are set. The new limit goes to the end of the list.
  */

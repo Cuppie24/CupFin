@@ -1,6 +1,6 @@
 package com.cuppie.cupfin.data
 
-/** HANDOFF §10a: the eight account icons, in the editor's order. Accounts store the key. */
+/** The eight account icons, in the editor's order. Accounts store the key. */
 object AccountIcons {
     val paths: Map<String, String> = linkedMapOf(
         "wallet" to "M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01",
@@ -16,8 +16,8 @@ object AccountIcons {
     operator fun get(key: String): String = paths[key] ?: paths.getValue("wallet")
 }
 
-/** Fresh install and Удалить все данные: one cash account, the main one (HANDOFF §12c). */
+/** Fresh install and Удалить все данные: one cash account, the main one. */
 const val CASH_NAME = "Наличные"
 
-/** HANDOFF §10a: what a transfer shows for an account deleted for good. */
+/** What a transfer shows for an account deleted for good. */
 const val DELETED_ACCOUNT = "Удалённый счёт"

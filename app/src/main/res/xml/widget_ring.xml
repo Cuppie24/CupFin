@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- HANDOFF §8.7: 4×2; narrower, only the ring. Refreshed by the app (Widgets.kt), never on a timer. -->
+<!-- 4×2; narrower, only the ring. Refreshed by the app (Widgets.kt), never on a timer. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_ring_description"
     android:initialLayout="@layout/glance_default_loading_layout"

@@ -2,14 +2,40 @@
 
 Personal expense tracker for Android, one user, Russian UI, amounts in Uzbek sum.
 
-## Read first
+## Design
 
-- [docs/design/HANDOFF.md](docs/design/HANDOFF.md): every product, design and motion decision, with
-  `[USER]` / `[ASSISTANT]` / `[REJECTED]` / `[OPEN]` markers. `[USER]` items don't change without asking;
-  `[REJECTED]` items never come back.
-- [docs/design/prototype-reference.dc.html](docs/design/prototype-reference.dc.html): the interactive
-  prototype, source of truth for exact values, copy and logic. Read it as a spec; it doesn't run outside
-  the design canvas it was made in.
+Design comes from a **Claude canvas artifact**: the task gives its link, read it directly. There is no
+design document in the repo; the decisions already built live in the code. The rules below came from the
+user over many rounds and hold for every new screen: change one only when the user asks.
+
+- **Colour**: every colour is a theme role (light and dark). Ink (black, near-white in dark) is the only
+  accent: selected things are ink with onInk content. A category's colour shows only on its icon and on
+  the ring; backgrounds stay grey. Delete is red; income is green and keeps its "+". Amounts: space
+  between thousands, minus is U+2212.
+- **Motion**: position, size, shape on spatial springs; colour and opacity on effects springs, never on
+  the same spring as a size change; counting numbers on effects springs. Press shows at once, release
+  springs back. Every animation can be interrupted and takes over the finger's velocity. Nothing still on
+  screen may pop when an animation ends: whatever a layer covers fades with it. No blur.
+- **Layers**: back closes the layer opened last; predictive back shrinks it by up to 5 % towards its
+  anchor. Sheets and pages close by a swipe anywhere on them (touch slop tells a tap from a swipe), and
+  every drag ends cleanly wherever the finger is let go. Dropdown-like controls open over the content,
+  dim it, and an outside tap closes them without reaching what is under it.
+- **Back returns to the source**: a page opened by a shortcut ("Изменить категории ›") slides over its
+  source, which stays open as it was; Back uncovers it. The normal path (Настройки → tile) goes back to
+  Настройки (the `ReturnTo` rule in `AppShell`).
+- **Taps on rows**: a press is a tap only if the finger moved ≤ 10 px, no list scrolled under it and no
+  swipe ended in the last 350 ms.
+- **Toasts** (`ui/layer/Toast.kt`): one at a time, just above the tab bar. Shown when a form, sheet or
+  dialog closes with a save or delete; not for changes the screen already shows in place, nor for an edit
+  saved with no change. While the bar is out of view the toast takes its place, 24 dp above the
+  navigation inset, and moves with the bar (`BottomBarCover`; never a hand-kept list of layers).
+- **Copy**: the app never takes money, it records an expense: "Записали в расходы", never "Списано".
+- **Rejected, don't bring back**: a pinned header; a fade-through tab transition; "connected button
+  group" styling; the five-mode period picker; arrow buttons on calendars; a name or title for an
+  operation (it has a category and a comment); live filtering while the filter sheet is open; a profile
+  card or user name; a muted chart palette.
+- **Still open**: reduced motion (system animation scale); if the scrolling header proves janky, ask
+  whether pinning it is acceptable now.
 
 ## Working with the user
 
@@ -56,7 +82,7 @@ Gradle needs a JDK: on Windows use Android Studio's, e.g.
   - `components/`: reusable controls (`PillButton`, `CircleButton`, `RoundIconButton`, `TextInput`,
     `SegmentedSwitch`, `Toggle`, `CategoryToggleTile`, `TransactionRow`, `Calendar` pager and grid).
     Use these before hand-building a button or field.
-- `widget/`: the two Glance home-screen widgets (HANDOFF §8.7). The ring is drawn by `CategoryRing.kt`'s
+- `widget/`: the two Glance home-screen widgets. The ring is drawn by `CategoryRing.kt`'s
   shared `drawRingSegments` into a bitmap (`WidgetArt`, rims cut out with `BlendMode.Clear`). `Widgets.kt`
   refreshes them only while the app is off screen; taps go through `WidgetLinks` to `MainActivity.openFrom`.
   WorkManager (Glance needs it) starts on demand: its startup initializer is removed in the manifest.
@@ -106,4 +132,4 @@ commands". The phone is reached over wireless debugging; it blocks `adb shell in
 
 **Not done:** finding the remaining hitches; regenerating the baseline profile for the new shell code;
 persisting the two notification switches; reduced motion (system animation scale); checking the new
-gestures (tile drag, tab swipe) on the phone; plus the `[OPEN]` items in HANDOFF §14.
+gestures (tile drag, tab swipe) on the phone.

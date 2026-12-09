@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.cuppie.cupfin.R
 
-/** HANDOFF §4.1: Manrope 500–800, from one bundled variable font. */
+/** Manrope 500–800, from one bundled variable font. */
 @OptIn(ExperimentalTextApi::class)
 val Manrope = FontFamily(
     listOf(500, 600, 700, 800).map { w ->

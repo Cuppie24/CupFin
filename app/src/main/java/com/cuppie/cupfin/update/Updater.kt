@@ -25,7 +25,7 @@ import java.net.URL
 data class Release(val version: String, val apkUrl: String, val size: Long)
 
 /**
- * Updates from GitHub Releases (HANDOFF §12, Настройки → Версия): no store, no account. On start, at most
+ * Updates from GitHub Releases (Настройки → Версия): no store, no account. On start, at most
  * once a day, the app asks GitHub for the latest release; a newer one shows in Настройки and as a dot on
  * the gear. A tap downloads the APK into the app's cache and hands it to Android's installer, which asks
  * the user to confirm (always: an app from outside a store cannot update itself silently). The data

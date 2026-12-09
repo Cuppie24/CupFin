@@ -3,7 +3,7 @@ package com.cuppie.cupfin.domain
 import java.time.LocalDate
 import java.time.YearMonth
 
-/** A period selected in the header pill (HANDOFF §8.1). Shared by Главная and История. */
+/** A period selected in the header pill. Shared by Главная and История. */
 sealed interface Period {
     data class Day(val date: LocalDate) : Period
     data class Week(val start: LocalDate) : Period
@@ -45,7 +45,7 @@ fun periodShortcuts(today: LocalDate): List<Pair<String, Period>> = listOf(
 fun defaultPeriod(today: LocalDate): Period = Period.Month(YearMonth.from(today))
 
 /**
- * A period as one line of text, to keep between launches (the ring widget reads it, HANDOFF §8.7). A
+ * A period as one line of text, to keep between launches (the ring widget reads it). A
  * shortcut is kept as the shortcut ("Этот месяц" stays this month next month); anything else as dates.
  */
 fun Period.encode(today: LocalDate): String {

@@ -55,7 +55,7 @@ import com.cuppie.cupfin.ui.theme.cupText
 private val SHADOW_ROOM = 24.dp
 
 /**
- * HANDOFF §10a: the grey account field of the transfer and delete sheets: icon disc, optional caption
+ * The grey account field of the transfer and delete sheets: icon disc, optional caption
  * ("Откуда"), name, balance and a chevron that turns over while the list is open. A tap opens a white
  * list of [accounts] under the field, or above it when there is no room below; the selected one is black.
  */
@@ -122,7 +122,7 @@ private fun AccountList(
     val density = LocalDensity.current
     val room = with(density) { SHADOW_ROOM.roundToPx() }
     val gap = with(density) { 8.dp.roundToPx() }
-    // HANDOFF §10a: up when the list (54 per account + padding) does not fit below.
+    // Up when the list (54 per account + padding) does not fit below.
     val listHeight = with(density) { (accounts.size * 54 + 12 + 16).dp.roundToPx() }
     var up by remember { mutableIntStateOf(0) }
     val provider = remember(room, gap, listHeight) {
@@ -186,7 +186,7 @@ fun AccountRows(accounts: List<Account>, balances: Map<Long, Long>, selectedId: 
     }
 }
 
-/** Dims a sheet's content while one of its lists is open (HANDOFF §10a: scrim 0.3 over the sheet). */
+/** Dims a sheet's content while one of its lists is open (scrim 0.3 over the sheet). */
 @Composable
 fun dimWhile(open: Boolean): () -> Float {
     val a by animateFloatAsState(if (open) 0.3f else 0f, Springs.effects(), label = "sheetDim")

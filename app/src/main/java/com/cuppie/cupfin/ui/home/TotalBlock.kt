@@ -44,7 +44,7 @@ import java.time.LocalDate
 import kotlin.math.abs
 
 /**
- * HANDOFF §8.2: "Баланс ›" and the counting sum of all accounts (a tap opens Счета), then this month's
+ * "Баланс ›" and the counting sum of all accounts (a tap opens Счета), then this month's
  * money out and in as one split bar with its two labels.
  */
 @Composable
@@ -86,8 +86,8 @@ fun BalanceBlock(balance: Long, out: Long, inc: Long, caption: String, onOpenAcc
 
 /**
  * The number counts on a slow effects spring: on a spatial spring it would overshoot and come
- * back (HANDOFF §5.1). Only this row recomposes while it counts. A negative balance gets a "−" and
- * turns red (HANDOFF §8.2), the colour changing on the effects spring.
+ * back. Only this row recomposes while it counts. A negative balance gets a "−" and
+ * turns red, the colour changing on the effects spring.
  */
 @Composable
 private fun CountingTotal(target: Long) {

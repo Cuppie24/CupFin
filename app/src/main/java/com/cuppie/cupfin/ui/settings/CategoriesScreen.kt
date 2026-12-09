@@ -38,7 +38,7 @@ import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.cupText
 
 /**
- * Категории (HANDOFF §12a): a small "+" in the title row, then Расходы and Доходы as 4-column grids of
+ * Категории: a small "+" in the title row, then Расходы and Доходы as 4-column grids of
  * 80 dp tiles (the category's icon in its colour over its name). A tap opens the editor sheet.
  */
 @Composable

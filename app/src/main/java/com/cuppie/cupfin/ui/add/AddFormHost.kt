@@ -51,7 +51,7 @@ class FormMotion {
         private set
 
     /**
-     * HANDOFF §8.7: opened from a widget, the form is simply there, with no transform from "+". Not a
+     * Opened from a widget, the form is simply there, with no transform from "+". Not a
      * suspend call, so it lands before the next frame (before the first one on a cold start).
      */
     fun openNow() {
@@ -84,7 +84,7 @@ fun rememberFormMotion(form: AddFormState): FormMotion {
 }
 
 /**
- * The add form, opened by a container transform from "+" (HANDOFF §5.2, §9): the black square grows
+ * The add form, opened by a container transform from "+": the black square grows
  * into the full page, keeping rounded corners (24 → 40), and turns page-coloured while the page
  * behind darkens to 55 %. The form is laid out full-screen once and only clipped to the growing
  * rectangle, so the transform never re-measures it.

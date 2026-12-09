@@ -7,7 +7,7 @@ data class RingPart(val key: String, val ids: List<String>, val amount: Long)
 const val REST_KEY = "rest"
 
 /**
- * HANDOFF §8.3: below this share a segment is too small for its own body, percentage or badge
+ * Below this share a segment is too small for its own body, percentage or badge
  * (about 11° of the ring).
  */
 const val RING_SMALL_SHARE = 0.03
@@ -20,7 +20,7 @@ fun categoryShares(amounts: Map<String, Long>, rank: (String) -> Int): List<Pair
     amounts.filter { it.value > 0 }.toList().sortedWith(compareByDescending<Pair<String, Long>> { it.second }.thenBy { rank(it.first) })
 
 /**
- * HANDOFF §8.3: every category is its own ring segment. Only when two or more are each under
+ * Every category is its own ring segment. Only when two or more are each under
  * [RING_SMALL_SHARE] of the total do those share one segment, last on the ring; a single small one
  * keeps its own. [shares] comes from [categoryShares].
  */

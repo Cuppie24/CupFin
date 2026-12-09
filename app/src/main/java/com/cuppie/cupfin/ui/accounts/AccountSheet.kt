@@ -70,7 +70,7 @@ import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
 import kotlinx.coroutines.android.awaitFrame
 
-/** The account being edited or created in the account sheet (HANDOFF §10a). */
+/** The account being edited or created in the account sheet. */
 @Stable
 class AccountDraft {
     var open by mutableStateOf(false)
@@ -161,7 +161,7 @@ class AccountDraft {
 private const val NAME_MAX = 24
 
 /**
- * Счёт / Новый счёт (HANDOFF §10a): name with the icon beside it, a row of eight icons, the main-account
+ * Счёт / Новый счёт: name with the icon beside it, a row of eight icons, the main-account
  * switch, the balance (the pencil corrects it after a warning; a new account takes a starting balance)
  * and Сохранить. The trash, for an existing account when there are two or more, starts the delete.
  */

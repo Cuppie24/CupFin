@@ -7,7 +7,7 @@ import androidx.compose.runtime.setValue
 import java.time.DayOfWeek
 
 /**
- * HANDOFF §12, Валюта: only the sign changes, amounts are never converted. [sign] follows numbers
+ * Валюта: only the sign changes, amounts are never converted. [sign] follows numbers
  * ("1 240 000 $", "1,24 млн $"); [short] names it in the settings row ("Сум (UZS)").
  */
 data class Currency(val name: String, val code: String, val sign: String, val short: String) {
@@ -72,7 +72,7 @@ val currencySign: String get() = Currencies.current.sign
 fun LocalDate.isWeekend(): Boolean = dayOfWeek == DayOfWeek.SATURDAY || dayOfWeek == DayOfWeek.SUNDAY
 
 /**
- * HANDOFF §12, Начало недели. Read by the period and calendar code; the screens that depend on it
+ * Начало недели. Read by the period and calendar code; the screens that depend on it
  * recompute when the setting changes.
  */
 object WeekStart {

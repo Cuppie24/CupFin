@@ -27,7 +27,7 @@ class CupFinApp : Application(), Configuration.Provider {
 
     val store: FinanceStore by lazy { FinanceStore(database.dao(), scope, LocalDate.now()) }
 
-    /** Google Drive backup (HANDOFF §14.12); touches nothing until the user connects. */
+    /** Google Drive backup; touches nothing until the user connects. */
     val drive: DriveBackup by lazy { DriveBackup(this) }
     val files: com.cuppie.cupfin.backup.FileBackup by lazy { com.cuppie.cupfin.backup.FileBackup(this) }
 
@@ -37,7 +37,7 @@ class CupFinApp : Application(), Configuration.Provider {
     /** Theme, currency, week start, notification switches (the same preferences file). */
     val settings: AppSettings by lazy { AppSettings(this) }
 
-    /** Updates from GitHub Releases (HANDOFF §12). */
+    /** Updates from GitHub Releases. */
     val updater: Updater by lazy { Updater(this) }
 
     /** WorkManager (used by the widgets) starts on first use, not with every app start (manifest). */
@@ -48,7 +48,7 @@ class CupFinApp : Application(), Configuration.Provider {
         // Start loading the database now, while the activity is still being created.
         store
         Widgets.watch(this)
-        // HANDOFF §11.2: record subscription charges that came due, and keep the daily check set.
+        // Record subscription charges that came due, and keep the daily check set.
         scope.launch {
             SubscriptionCharges.schedule(this@CupFinApp)
             EveningReminder.schedule(this@CupFinApp)

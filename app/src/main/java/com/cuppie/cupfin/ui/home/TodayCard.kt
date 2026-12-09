@@ -26,7 +26,7 @@ import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
 
 /**
- * Today's transactions (HANDOFF §8.5), headed like a day in История: "Сегодня" and the day's net on the
+ * Today's transactions, headed like a day in История: "Сегодня" and the day's net on the
  * right; rows as in История: one card, 28 dp outer corners. A tap opens История, which scrolls to that row
  * and highlights it. The row just saved ([justSaved]) pops from 90 % on the fast spatial spring, once.
  */

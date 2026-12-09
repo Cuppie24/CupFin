@@ -55,10 +55,10 @@ object WidgetData {
         return if (paletteDark(app.settings.theme, systemDark)) DarkPalette else LightPalette
     }
 
-    /** The period last picked in the app (HANDOFF §8.7). */
+    /** The period last picked in the app. */
     fun period(app: CupFinApp, today: LocalDate = LocalDate.now()) = decodePeriod(app.settings.lastPeriod, today) ?: defaultPeriod(today)
 
-    /** The expenses of the period last picked in the app (HANDOFF §8.7): the ring's parts and the legend, largest first. */
+    /** The expenses of the period last picked in the app: the ring's parts and the legend, largest first. */
     suspend fun ring(app: CupFinApp): RingData {
         app.settings // sets the chosen currency
         val today = LocalDate.now()
@@ -78,7 +78,7 @@ object WidgetData {
         return RingData(palette(app), periodLabel(period, today), shares.sumOf { it.second }, slices, legend, hidden = app.lock.enabled)
     }
 
-    /** The templates, most recently used first (as the "+" fan orders them, HANDOFF §11a.1). */
+    /** The templates, most recently used first (as the "+" fan orders them). */
     suspend fun templates(app: CupFinApp): QuickData {
         app.settings // sets the chosen currency
         app.store.transactions.first() // templates are loaded just before the transactions

@@ -20,7 +20,7 @@ import com.cuppie.cupfin.domain.periodCaption
 import com.cuppie.cupfin.ui.Tab
 import com.cuppie.cupfin.ui.shell.pagePadding
 
-/** Главная, in the user's order (HANDOFF §8): balance and this month's money → category ring → today's transactions. */
+/** Главная, in the user's order: balance and this month's money → category ring → today's transactions. */
 @Composable
 fun HomeScreen(vm: AppViewModel, list: LazyListState) {
     val stats by vm.home.collectAsStateWithLifecycle()

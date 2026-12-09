@@ -58,7 +58,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/** The delete sheet's state (HANDOFF §10a). It always opens on the merge path. */
+/** The delete sheet's state. It always opens on the merge path. */
 @Stable
 class AccountDelete {
     var open by mutableStateOf(false)
@@ -95,7 +95,7 @@ fun operationsText(n: Int): String = "$n ${plural(n, "операция", "опе
 private const val HOLD_MS = 1600
 
 /**
- * Удалить «…»? (HANDOFF §10a): the merge field ("Перенести операции и баланс в") with "Перенести и
+ * Удалить «…»?: the merge field ("Перенести операции и баланс в") with "Перенести и
  * удалить", and the small red "Удалить навсегда", which springs the field away for a red alert and a
  * hold-to-delete button (1.6 s; letting go early drains it).
  */

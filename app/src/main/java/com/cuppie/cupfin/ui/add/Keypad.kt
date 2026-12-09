@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
 private val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("000", "0"))
 
 /**
- * Custom keypad (HANDOFF §9): 1–9, 000, 0 and backspace. Keys have no background; pressing shows a
+ * Custom keypad: 1–9, 000, 0 and backspace. Keys have no background; pressing shows a
  * soft grey rounded square at once, which springs out to a pill while fading. Holding backspace
  * deletes on touch-down, then after 400 ms one digit every 90 ms.
  */

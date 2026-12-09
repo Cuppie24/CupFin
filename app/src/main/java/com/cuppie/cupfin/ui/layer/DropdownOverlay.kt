@@ -23,7 +23,7 @@ import com.cuppie.cupfin.ui.theme.Springs
 import kotlin.math.roundToInt
 
 /**
- * The app's dropdown-like overlay (HANDOFF §5.2, asked for three times): it opens above the
+ * The app's dropdown-like overlay (asked for three times): it opens above the
  * content, darkens the background to 40 % black, and closes on an outside tap that never reaches
  * what is underneath. The panel grows to its content's height on the default spatial spring and
  * follows later height changes (e.g. list ↔ calendar); its content fades on the effects spring.

@@ -54,7 +54,7 @@ sealed interface FanPick {
 }
 
 /**
- * HANDOFF §11a.1: holding "+" dims the page and fans pills out upward, right-aligned with the button: the
+ * Holding "+" dims the page and fans pills out upward, right-aligned with the button: the
  * three most recently used templates (nearest = most recent), and "Все шаблоны" on top. With no templates
  * a single "Создать шаблон". Pills spring in one after another (35 ms apart, fast spring) from 26 dp lower,
  * scaling 0.86 → 1 from their right edge; closing, they all fade together.

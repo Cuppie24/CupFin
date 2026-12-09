@@ -4,17 +4,17 @@ import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.data.Transaction
 import java.time.LocalDate
 
-/** Everything Главная shows for a period. Income never counts as spending (HANDOFF §9). */
+/** Everything Главная shows for a period. Income never counts as spending. */
 data class HomeStats(
     /** The period's expenses. */
     val total: Long,
     /** The period's income. */
     val income: Long,
-    /** Expenses per category id: the ring's Расходы side and the monthly limits (HANDOFF §12: a limit counts exactly its category). */
+    /** Expenses per category id: the ring's Расходы side and the monthly limits (a limit counts exactly its category). */
     val spentBy: Map<String, Long>,
     /** Income per category id (the ring's Доходы side). */
     val incomeBy: Map<String, Long>,
-    /** Today's transactions of either direction, newest first, whatever the period (HANDOFF §8.5). */
+    /** Today's transactions of either direction, newest first, whatever the period. */
     val today: List<Transaction>,
     /** Today's net: income − spending. */
     val todayNet: Long,
@@ -61,6 +61,6 @@ fun homeStats(transactions: List<Transaction>, period: Period, today: LocalDate)
     )
 }
 
-/** Monthly spending against limits always refers to the current month (HANDOFF §12). */
+/** Monthly spending against limits always refers to the current month. */
 fun monthSpending(transactions: List<Transaction>, today: LocalDate): HomeStats =
     homeStats(transactions, defaultPeriod(today), today)

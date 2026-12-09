@@ -49,7 +49,7 @@ import java.time.YearMonth
 private const val MAX_MONTHS_BACK = 143
 
 /**
- * The period picker, "option 2" (HANDOFF §8.1): a list of shortcuts with their totals, and below a
+ * The period picker, "option 2": a list of shortcuts with their totals, and below a
  * divider "Свой период…", which turns the same panel into a month calendar for a custom range.
  */
 @Composable
@@ -79,7 +79,7 @@ private fun ShortcutList(current: Period, today: LocalDate, totals: List<Long>, 
         shortcuts.forEachIndexed { i, (name, p) ->
             val selected = p == current
             PanelRow(name, selected = selected, onClick = { onPick(p) }) { fg2 ->
-                // HANDOFF §8.1: the period's net, income minus expenses; lighter tones on the black row.
+                // The period's net, income minus expenses; lighter tones on the black row.
                 val net = totals.getOrElse(i) { 0 }
                 val color = when {
                     net > 0 -> if (selected) CupFinColors.OnAccentGreen else CupFinColors.Income

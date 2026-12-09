@@ -97,7 +97,7 @@ private class TabMotion(initial: Tab, private val scope: CoroutineScope) {
 /**
  * The three tab pages, kept composed once built, so a switch only moves layers and never builds a
  * page from scratch (История's first frame used to eat most of the slide). Shared axis X
- * (HANDOFF §5.2): the new page enters from the side it lies on, the old one leaves the other way,
+ *: the new page enters from the side it lies on, the old one leaves the other way,
  * 72 dp with a cross-fade. Every page has its own springs, so a switch made mid-animation continues
  * from where each page is. A page that has faded out is measured but not placed: not drawn, not
  * touchable.

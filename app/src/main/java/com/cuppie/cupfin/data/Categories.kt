@@ -6,21 +6,20 @@ import androidx.compose.runtime.mutableStateOf
 
 /**
  * A spending or income category. [icon] is SVG path data on a 24×24 grid, drawn as a 2.2 px stroke;
- * [color] is ARGB, one of [Categories.palette], and tints the icon wherever the category appears
- * (HANDOFF §4.2).
+ * [color] is ARGB, one of [Categories.palette], and tints the icon wherever the category appears.
  */
 data class Category(val id: String, val name: String, val icon: String, val direction: Direction, val color: Int)
 
 enum class Direction { Out, In }
 
 /**
- * The category catalogue (HANDOFF §13, §12a). The user can rename, recolour and add categories, so the
+ * The category catalogue. The user can rename, recolour and add categories, so the
  * list is state: the store loads it from the database and every screen that reads it follows changes.
  * Order is the order of the "Ещё" grid and the Категории page.
  */
 object Categories {
     /**
-     * HANDOFF §4.2: the category colours (also the ring's), two rows of seven in the editor. The first
+     * The category colours (also the ring's), two rows of seven in the editor. The first
      * seven are the original ones that a fresh install's categories use; the second row came later.
      */
     val palette: List<Int> = listOf(
@@ -60,7 +59,7 @@ object Categories {
         ).map { it to Direction.In }).mapIndexed { i, (t, dir) -> Category(t.first, t.second, t.third, dir, palette[ringColour[t.first] ?: (i % 7)]) }
     }
 
-    /** HANDOFF §12a: the editor's 30 icons (6 × 5); the last row: pets (paw, fish) and health (pill, first aid, tooth, pulse). */
+    /** The editor's 30 icons (6 × 5); the last row: pets (paw, fish) and health (pill, first aid, tooth, pulse). */
     val editorIcons: List<String> = defaults.filter { it.direction == Direction.Out }.map { it.icon } +
         listOf("salary", "freelance", "refund", "interest", "sale", "cashback", "debt_in").map { id -> defaults.first { it.id == id }.icon } +
         listOf("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2", "M4 20V10M10 20V4M16 20v-7M22 20H2") +
@@ -93,7 +92,7 @@ object Categories {
     val income: List<Category> get() = catalog.income
 
     /**
-     * HANDOFF §12b: where a deleted category's operations go, one per direction so filters keep the
+     * Where a deleted category's operations go, one per direction so filters keep the
      * direction. Never in the lists; [get] finds them.
      */
     const val NONE_OUT = "none_out"
@@ -130,12 +129,12 @@ object Categories {
     }
 
     /**
-     * The seven expense categories of a fresh install that have a default monthly limit (HANDOFF §13).
+     * The seven expense categories of a fresh install that have a default monthly limit.
      * A new category relinked to one of them after it was deleted gets its id back, and with it the limit.
      */
     val coreIds: List<String> = listOf("food", "taxi", "cafe", "home", "net", "other", "fun")
 
-    /** HANDOFF §13: the limits of a fresh install, total 6 000 000 (Удалить все данные leaves none). */
+    /** The limits of a fresh install, total 6 000 000 (Удалить все данные leaves none). */
     val defaultLimits: List<Limit> = listOf(
         Limit("food", 2_000_000), Limit("taxi", 700_000), Limit("cafe", 800_000), Limit("home", 600_000),
         Limit("net", 350_000), Limit("other", 1_150_000), Limit("fun", 400_000),

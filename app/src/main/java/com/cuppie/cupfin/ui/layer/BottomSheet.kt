@@ -58,7 +58,7 @@ class SheetMotion {
 val SheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
 
 /**
- * HANDOFF §5.2, swipe-to-dismiss: the sheet follows a downward drag that starts anywhere on it. A touch
+ * Swipe-to-dismiss: the sheet follows a downward drag that starts anywhere on it. A touch
  * that moves less than the touch slop stays a tap for the control under it; past it the sheet takes
  * the gesture and that control does not fire. A scrolled list inside scrolls back to its top first
  * and only then moves the sheet (nested scroll). Release past 120 dp or faster than 900 dp/s closes,
@@ -119,7 +119,7 @@ fun Modifier.sheetDrag(motion: SheetMotion, enabled: Boolean, onDismiss: () -> U
 }
 
 /**
- * The bottom sheet ("mini app", HANDOFF §5.2, §10, §12a): slides up over a 40 % scrim on the default
+ * The bottom sheet ("mini app"): slides up over a 40 % scrim on the default
  * spatial spring; a tap outside closes it without reaching what is underneath; a swipe down anywhere
  * on it closes it; the back gesture shrinks it a little and closes it on release.
  *
