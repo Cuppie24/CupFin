@@ -164,14 +164,19 @@ internal fun FormContent(form: AddFormState, today: LocalDate, accounts: List<Ac
                 val keyHeight = ((maxHeight - 30.dp) / 4).coerceIn(if (head && many) 50.dp else 52.dp, 80.dp)
                 Keypad(keyHeight, onKey = form::type, onDelete = { form.backspace() }, modifier = Modifier.padding(horizontal = 16.dp))
             }
-            // Room for Сохранить: 28 dp gap, the 72 dp button, 24 dp to the edge.
+            // Room for Создать / Сохранить: 28 dp gap, the 72 dp button, 24 dp to the edge.
             Spacer(Modifier.height(124.dp))
         }
         // Above the date pill, which is composed last so its calendar can darken the whole form; the two
         // are never open together.
         CategorySheet(form, sheet, top = top + 40.dp, onManage = onManageCategories, modifier = Modifier.zIndex(1f))
+        // "Создать" for something new, "Сохранить" for an edit. Fixed while the form is open: closing an
+        // edit clears it, and the label must not flip during the collapse.
+        val label = remember { mutableStateOf("Создать") }
+        val want = if (form.creating) "Создать" else "Сохранить"
+        if (form.open && label.value != want) label.value = want
         SaveButton(
-            onSave, sheet, enabled = !form.sheetOpen,
+            label.value, onSave, sheet, enabled = !form.sheetOpen,
             modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 16.dp, bottom = 24.dp),
         )
         if (sub && form.editing != null || tpl && form.editingTemplate != null) {
@@ -299,7 +304,7 @@ private fun MoreTile(count: Int, onClick: () -> Unit, onLongClick: () -> Unit, m
 
 /** Where the navigation pill was. Fades and drops while the category sheet is up. */
 @Composable
-private fun SaveButton(onSave: () -> Unit, sheet: SheetMotion, enabled: Boolean, modifier: Modifier) {
+private fun SaveButton(label: String, onSave: () -> Unit, sheet: SheetMotion, enabled: Boolean, modifier: Modifier) {
     val shape = RoundedCornerShape(36.dp)
     Box(
         modifier
@@ -314,7 +319,7 @@ private fun SaveButton(onSave: () -> Unit, sheet: SheetMotion, enabled: Boolean,
             .clip(shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onSave),
         contentAlignment = Alignment.Center,
-    ) { Text("Сохранить", style = cupText(18, 800), color = CupFinColors.OnAccent) }
+    ) { Text(label, style = cupText(18, 800), color = CupFinColors.OnAccent) }
 }
 
 @Composable

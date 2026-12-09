@@ -74,6 +74,13 @@ class AddFormState(
     /** Template mode (HANDOFF §11a.3): the template being edited (null = new) and its name. */
     var editingTemplate by mutableStateOf<Template?>(null)
         private set
+
+    /** Something new (not an edit) is being filled in: the button says "Создать", not "Сохранить". */
+    val creating: Boolean get() = when (mode) {
+        FormMode.Transaction -> editingTx == null
+        FormMode.Subscription -> editing == null
+        FormMode.Template -> editingTemplate == null
+    }
     val templateName = TextFieldState()
 
     /** Transaction mode: the transaction being edited from its details sheet (null = new). */

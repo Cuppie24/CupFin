@@ -237,7 +237,7 @@ Layout order **[USER]**: big total and budget line → category ring → recent 
 
 Opens by container transform from "+" (§5.2). Behind it the page darkens (~55%), which the user asked for after disliking the first version; the expanding container keeps rounded corners throughout (24 → 40) **[USER]**.
 
-- **[USER]** The **close button is exactly where "+" was**: the plus rotates 45° into an X in place. **Сохранить** sits to its left, where the navigation pill was.
+- **[USER]** The **close button is exactly where "+" was**: the plus rotates 45° into an X in place. **Создать** (anything new: operation, subscription, template) or **Сохранить** (an edit) [USER, 2026-12-09: "better to name button create not save"] sits to its left, where the navigation pill was.
 - **Top row:** Расход / Доход switch (left) **[USER]**; date pill (right).
 - **Amount:** large number on the page background with "сум"; income shows a leading "+". **[USER bug report]** it must never wrap: font steps down 64 → 56 → 49 → 43 px for 7, 8, 9 digits (max 9 digits), animated.
 - **Categories:** always two rows of four — seven quick tiles plus **"Ещё N"** **[USER: "think through many categories"]**. "Ещё" raises a bottom sheet with search and a scrollable grid; a category picked there moves to the front of the quick tiles. **[USER]** The sheet closes by swiping down **anywhere on it** (velocity-aware; see the swipe-to-dismiss rule in §5 — earlier only the header was draggable), and **Сохранить hides while it is open**. Tiles have icons **[USER]**; selected tile is black and rounder.
