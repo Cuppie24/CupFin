@@ -175,7 +175,7 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
                     .heightIn(min = 60.dp)
                     .clip(RoundedCornerShape(28.dp))
                     .background(CupFinColors.Card)
-                    .clickable(role = Role.Button) { vm.confirmWipe = true }
+                    .clickable(role = Role.Button) { vm.askWipe() }
                     .padding(horizontal = 18.dp, vertical = 10.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {

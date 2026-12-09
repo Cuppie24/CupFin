@@ -146,7 +146,7 @@ full-width settings pages with swipe back and the gear morph; calendar pager; do
 hidden accounts (the eye in Счета: out of the balance, the statistics, История and the limits; "Баланс · 2 счёта · 1 скрыт" on Главная, Room v5);
 Главная shows the total balance and the selected period's money in and out; monthly limits for any expense category.
 Subscriptions record their charges on the charge date and notify (`notify/`, AlarmManager, no WorkManager).
-Export and import of all data to a file (`backup/FileBackup.kt`). Шаблоны (`ui/templates/`): hold "+" for the last three, the "Все шаблоны" sheet, Настройки → Шаблоны with the
+Export and import of all data to a file (`backup/FileBackup.kt`). Удалить все данные is the account's hold-to-delete sheet, held 3 s, with what the Drive copy can and can't save (`ui/settings/WipeAllSheet.kt`, 0.11.0; shared `components/HoldDelete.kt`). Шаблоны (`ui/templates/`): hold "+" for the last three, the "Все шаблоны" sheet, Настройки → Шаблоны with the
 template form; Настройки has Категории and Шаблоны tiles; "Изменить категории ›" / "Изменить шаблоны ›" shortcuts
 whose Back returns to the source (the `ReturnTo` rule in `AppShell`).
 

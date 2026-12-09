@@ -1,5 +1,6 @@
 package com.cuppie.cupfin.ui
 
+import com.cuppie.cupfin.ui.settings.WipeCounts
 import com.cuppie.cupfin.data.Account
 import com.cuppie.cupfin.data.DELETED_ACCOUNT
 import com.cuppie.cupfin.data.Transfer
@@ -294,6 +295,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** "Удалить все данные?" in Настройки. */
     var confirmWipe by mutableStateOf(false)
+
+    /** What the wipe sheet lists, counted as it opens so the closing sheet keeps its text. */
+    var wipeCounts by mutableStateOf(WipeCounts(0, 0, 0, 0))
+        private set
+
+    fun askWipe() {
+        wipeCounts = WipeCounts(
+            operations = store.transactionsNow.size + store.transfers.value.size,
+            accounts = store.accounts.value.size,
+            subscriptions = store.subscriptions.value.size,
+            templates = store.templates.value.size,
+        )
+        confirmWipe = true
+    }
 
     /** Confirmed wipe: the history and its filters are cleared; the page stays on Настройки. */
     fun wipeAll() {
