@@ -13,6 +13,8 @@ import com.cuppie.cupfin.CupFinApp
 import com.google.android.gms.auth.GoogleAuthUtil
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
+import com.google.android.gms.auth.api.identity.ClearTokenRequest
+import com.google.android.gms.auth.api.identity.RevokeAccessRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Scope
@@ -101,9 +103,13 @@ class DriveBackup(private val app: CupFinApp) {
     /** Marks Drive connected only after a real Drive call worked, so "Подключено" is never shown for a token Drive refuses. */
     private suspend fun finishConnect(r: AuthorizationResult) {
         val token = r.accessToken ?: return fail(IllegalStateException("Google не выдал доступ к Диску"))
+        r.toGoogleSignInAccount()?.account?.name?.let { prefs.edit { putString(KEY_ACCOUNT, it) } }
         try {
             remoteTime = withDrive(token) { find(it) }?.modified ?: 0L
         } catch (e: Exception) {
+            // Drive refused even a fresh token: drop the whole grant, so the next "Подключить" goes through
+            // Google's consent again and gets a token minted for the app's current OAuth client.
+            if (e is DriveError && (e.code == 401 || e.code == 403)) revoke()
             return fail(e)
         }
         connected = true
@@ -112,6 +118,7 @@ class DriveBackup(private val app: CupFinApp) {
     }
 
     fun disconnect() {
+        revoke()
         connected = false
         remoteTime = 0L
         error = null
@@ -223,12 +230,27 @@ class DriveBackup(private val app: CupFinApp) {
         } catch (e: DriveError) {
             if (e.code != 401 && e.code != 403) throw e
             android.util.Log.w("CupFinDrive", "Drive refused the token, retrying with a fresh one: ${e.message}")
+            runCatching { Identity.getAuthorizationClient(app).clearToken(ClearTokenRequest.builder().setToken(token).build()).await() }
             runCatching { GoogleAuthUtil.clearToken(app, token) }
             val fresh = runCatching { Identity.getAuthorizationClient(app).authorize(request).await() }.getOrNull()
                 ?.takeUnless { it.hasResolution() }?.accessToken
             if (fresh == null || fresh == token) throw e
             block(fresh)
         }
+    }
+
+    /**
+     * Takes back the app's Drive grant and every cached token for the account (Google's revokeAccess), as
+     * removing CupFin at myaccount.google.com/permissions would. Fire and forget: nothing waits on it.
+     */
+    private fun revoke() {
+        val name = prefs.getString(KEY_ACCOUNT, null) ?: return
+        val req = RevokeAccessRequest.builder()
+            .setAccount(android.accounts.Account(name, "com.google"))
+            .setScopes(listOf(Scope(SCOPE)))
+            .build()
+        Identity.getAuthorizationClient(app).revokeAccess(req)
+            .addOnFailureListener { android.util.Log.w("CupFinDrive", "revoke failed", it) }
     }
 
     private class RemoteFile(val id: String, val modified: Long)
@@ -303,6 +325,8 @@ class DriveBackup(private val app: CupFinApp) {
             e is DriveError && (e.reason == "SERVICE_DISABLED" || e.reason == "accessNotConfigured") ->
                 "В Google Cloud${e.project?.let { " (проект $it)" }.orEmpty()} выключен Google Drive API. " +
                     "Если его только что включили, подождите несколько минут. (${e.label})"
+            e is DriveError && e.reason == "CONSUMER_INVALID" ->
+                "Google выдал ключ от удалённого проекта Google Cloud (${e.label}). Доступ сброшен: подключите Google Drive ещё раз."
             e is DriveError && (e.code == 401 || e.code == 403) -> "Google Drive не дал доступ (${e.label}). Подключите его ещё раз."
             e is DriveError -> "Google Drive ответил ошибкой ${e.label}. Попробуйте позже."
             e is java.io.IOException -> "Нет связи с Google Drive. Проверьте интернет."
@@ -325,6 +349,7 @@ class DriveBackup(private val app: CupFinApp) {
         private const val KEY_CONNECTED = "connected"
         private const val KEY_LAST = "last_backup"
         private const val KEY_HASH = "last_hash"
+        private const val KEY_ACCOUNT = "account"
     }
 }
 
