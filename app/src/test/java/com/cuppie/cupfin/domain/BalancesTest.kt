@@ -5,6 +5,7 @@ import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.data.Transaction
 import com.cuppie.cupfin.data.Transfer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalTime
@@ -54,5 +55,23 @@ class BalancesTest {
         assertEquals(listOf(2L, 3L), rest.map { it.id })
         assertEquals(true, rest[0].main)
         assertEquals(false, withoutAccount(card, accounts).first { it.id == 3L }.main)
+    }
+
+    @Test fun hiddenAccountsLeaveTheBalanceAndTheirOperationsGo() {
+        val hidden = listOf(cash, card.copy(hidden = true), payme)
+        val b = accountBalances(hidden, txs, transfers)
+        assertEquals(b.getValue(1) + b.getValue(3), visibleBalance(hidden, b))
+        assertEquals(listOf(1L, 4L), visibleTransactions(hidden, txs).map { it.id }) // 4: gone account → main
+        assertEquals(emptyList<Transfer>(), visibleTransfers(hidden, transfers))
+    }
+
+    @Test fun aHiddenMainAccountTakesTheOperationsOfGoneAccounts() {
+        val hidden = listOf(cash.copy(hidden = true), card, payme)
+        assertEquals(listOf(2L, 3L), visibleTransactions(hidden, txs).map { it.id })
+        assertEquals(listOf(2L), visibleTransfers(hidden, transfers).map { it.id })
+    }
+
+    @Test fun nothingHiddenKeepsTheSameList() {
+        assertSame(txs, visibleTransactions(accounts, txs))
     }
 }

@@ -15,6 +15,7 @@ import com.cuppie.cupfin.domain.defaultPeriod
 import com.cuppie.cupfin.domain.homeStats
 import com.cuppie.cupfin.domain.periodLabel
 import com.cuppie.cupfin.domain.ringParts
+import com.cuppie.cupfin.domain.visibleTransactions
 import com.cuppie.cupfin.ui.components.tint
 import com.cuppie.cupfin.ui.home.REST_COLOR
 import com.cuppie.cupfin.ui.home.REST_ICON
@@ -63,7 +64,8 @@ object WidgetData {
         app.settings // sets the chosen currency
         val today = LocalDate.now()
         val period = period(app, today)
-        val spent = homeStats(app.store.transactions.first(), period, today).spentBy
+        val list = app.store.transactions.first() // the accounts are loaded before the transactions
+        val spent = homeStats(visibleTransactions(app.store.accounts.value, list), period, today).spentBy
         val shares = categoryShares(spent, Categories::rank)
         val parts = ringParts(shares)
         val grouped = parts.lastOrNull()?.takeIf { it.key == REST_KEY }?.ids.orEmpty().toSet()

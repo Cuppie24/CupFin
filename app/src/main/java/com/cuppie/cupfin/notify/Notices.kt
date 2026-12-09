@@ -21,6 +21,7 @@ import com.cuppie.cupfin.data.Transaction
 import com.cuppie.cupfin.domain.currencySign
 import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.domain.inMonthCaption
+import com.cuppie.cupfin.domain.visibleTransactions
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -112,7 +113,9 @@ object LimitWarnings {
     fun check(app: CupFinApp, before: List<Transaction>, after: List<Transaction>) {
         if (!app.settings.warnLimit) return
         val today = LocalDate.now()
-        for ((limit, spent) in limitsCrossed(before, after, app.store.limits.value, today)) {
+        // A hidden account's expenses don't count towards the limits.
+        val acc = app.store.accounts.value
+        for ((limit, spent) in limitsCrossed(visibleTransactions(acc, before), visibleTransactions(acc, after), app.store.limits.value, today)) {
             val cat = Categories[limit.categoryId]
             Notices.post(
                 app, "limits", "Лимиты", 1000 + Math.floorMod(cat.id.hashCode(), 1000),

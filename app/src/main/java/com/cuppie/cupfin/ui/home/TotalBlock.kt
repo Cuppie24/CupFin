@@ -30,7 +30,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
+import com.cuppie.cupfin.data.Account
 import com.cuppie.cupfin.domain.MINUS
+import com.cuppie.cupfin.domain.plural
 import com.cuppie.cupfin.domain.currencySign
 import com.cuppie.cupfin.domain.groupDigits
 import com.cuppie.cupfin.domain.headline
@@ -43,17 +45,24 @@ import com.cuppie.cupfin.ui.theme.cupText
 import java.time.LocalDate
 import kotlin.math.abs
 
+/** "2 счёта · 1 скрыт": the accounts the balance counts, and how many are hidden (if any). */
+fun accountsCaption(accounts: List<Account>): String {
+    val hidden = accounts.count { it.hidden }
+    val shown = accounts.size - hidden
+    return "$shown ${plural(shown, "счёт", "счёта", "счетов")}" + if (hidden > 0) " · $hidden ${plural(hidden, "скрыт", "скрыто", "скрыто")}" else ""
+}
+
 /**
- * "Баланс ›" and the counting sum of all accounts (a tap opens Счета), then this month's
- * money out and in as one split bar with its two labels.
+ * "Баланс · 2 счёта ›" and the counting sum of the accounts that are not hidden (a tap opens Счета),
+ * then this month's money out and in as one split bar with its two labels.
  */
 @Composable
-fun BalanceBlock(balance: Long, out: Long, inc: Long, caption: String, onOpenAccounts: () -> Unit) {
+fun BalanceBlock(balance: Long, accounts: String, out: Long, inc: Long, caption: String, onOpenAccounts: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 28.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        val aria = "Баланс ${groupDigits(balance)} $currencySign, открыть счета"
+        val aria = "Баланс ${groupDigits(balance)} $currencySign, ${accounts.replace(" · ", ", ")}, открыть счета"
         Column(
             Modifier
                 .clickable(interactionSource = null, indication = null, onClick = onOpenAccounts)
@@ -65,7 +74,7 @@ fun BalanceBlock(balance: Long, out: Long, inc: Long, caption: String, onOpenAcc
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Баланс", style = cupText(15, 700), color = CupFinColors.TextSecondary)
+                Text("Баланс · $accounts", style = cupText(15, 700), color = CupFinColors.TextSecondary)
                 PathIcon(Glyphs.ChevronRight, size = 14.dp, strokeWidth = 2.8f, tint = CupFinColors.TextSecondary)
             }
             CountingTotal(balance)

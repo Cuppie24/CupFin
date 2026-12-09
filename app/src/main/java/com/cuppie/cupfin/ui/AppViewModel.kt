@@ -1,8 +1,11 @@
 package com.cuppie.cupfin.ui
 
+import com.cuppie.cupfin.data.Account
 import com.cuppie.cupfin.data.DELETED_ACCOUNT
 import com.cuppie.cupfin.data.Transfer
 import com.cuppie.cupfin.domain.accountBalances
+import com.cuppie.cupfin.domain.visibleTransactions
+import com.cuppie.cupfin.domain.visibleTransfers
 import com.cuppie.cupfin.data.Category
 import com.cuppie.cupfin.data.FinanceStore
 import java.time.DayOfWeek
@@ -92,8 +95,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _period = MutableStateFlow(defaultPeriod(today))
     val period: StateFlow<Period> = _period.asStateFlow()
 
+    /** The operations every statistic counts: none of a hidden account. */
+    private val visible = combine(store.transactions, store.accounts) { t, a -> visibleTransactions(a, t) }
+
     /** Recomputed off the main thread whenever the history, the period or the week start changes. */
-    val home: StateFlow<HomeStats?> = combine(store.transactions, _period, snapshotFlow { settings.weekStart }) { list, p, _ ->
+    val home: StateFlow<HomeStats?> = combine(visible, _period, snapshotFlow { settings.weekStart }) { list, p, _ ->
         homeStats(list, p, today)
     }
         .flowOn(Dispatchers.Default)
@@ -117,7 +123,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** The search field's text; owned here so a ring tap can clear it. */
     val historyQuery = TextFieldState()
 
-    private val operations = combine(store.transactions, store.transfers, store.accounts) { t, tr, a -> Triple(t, tr, a) }
+    private val operations = combine(store.transactions, store.transfers, store.accounts) { t, tr, a ->
+        Triple(visibleTransactions(a, t), visibleTransfers(a, tr), a)
+    }
 
     val history: StateFlow<HistoryResult?> = combine(
         operations, _period, _historyDir, _historyCategories, snapshotFlow { historyQuery.text.toString() },
@@ -129,7 +137,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** Categories offered by the filter: only those that occur in the history, in catalogue order. */
-    val historyCategoryIds: StateFlow<List<String>> = store.transactions
+    val historyCategoryIds: StateFlow<List<String>> = visible
         .map { list ->
             val used = list.mapTo(HashSet()) { it.categoryId }
             // Без категории closes its direction's group.
@@ -140,7 +148,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Net result (income minus expenses) of each period shortcut, for the period list. */
     fun shortcutTotals(): List<Long> {
-        val list = store.transactionsNow
+        val list = visibleTransactions(store.accounts.value, store.transactionsNow)
         return periodShortcuts(today).map { (_, p) ->
             val r = p.range(today)
             list.sumOf { if (it.date !in r) 0L else if (it.direction == Direction.In) it.amount else -it.amount }
@@ -148,7 +156,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** This month's spending per category, for Месячные лимиты. */
-    val monthSpent: StateFlow<Map<String, Long>?> = store.transactions
+    val monthSpent: StateFlow<Map<String, Long>?> = visible
         .map { monthSpending(it, today).spentBy }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -379,6 +387,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun popPlayed() { justSaved = null }
+
+    /** The eye in Счета. */
+    fun toggleHidden(a: Account) {
+        store.toggleHidden(a.id)
+        toasts.show(if (a.hidden) "Счёт снова учитывается" else "Счёт скрыт из баланса и истории")
+    }
 
     /** Confirmed delete of the subscription or template open in the form. */
     fun deleteEdited() {

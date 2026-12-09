@@ -60,3 +60,26 @@ fun withoutAccount(source: Account, accounts: List<Account>): List<Account> {
     val rest = accounts.filter { it.id != source.id }
     return if (source.main && rest.isNotEmpty()) rest.mapIndexed { i, a -> if (i == 0) a.copy(main = true) else a } else rest
 }
+
+/** The balance shown on Главная and Счета: every account but the hidden ones. */
+fun visibleBalance(accounts: List<Account>, balances: Map<Long, Long>): Long =
+    accounts.sumOf { if (it.hidden) 0L else balances[it.id] ?: it.start }
+
+/**
+ * The operations the statistics, История and the limits count: none of a hidden account. An operation
+ * whose account is gone counts as the main account's. With nothing hidden the list is returned as it is.
+ */
+fun visibleTransactions(accounts: List<Account>, transactions: List<Transaction>): List<Transaction> {
+    if (accounts.none { it.hidden }) return transactions
+    val hidden = accounts.filter { it.hidden }.mapTo(HashSet()) { it.id }
+    val mainHidden = (accounts.firstOrNull { it.main } ?: accounts.firstOrNull())?.hidden == true
+    val ids = accounts.mapTo(HashSet()) { it.id }
+    return transactions.filter { if (it.accountId in ids) it.accountId !in hidden else !mainHidden }
+}
+
+/** Transfers shown in История: none to or from a hidden account. */
+fun visibleTransfers(accounts: List<Account>, transfers: List<Transfer>): List<Transfer> {
+    if (accounts.none { it.hidden }) return transfers
+    val hidden = accounts.filter { it.hidden }.mapTo(HashSet()) { it.id }
+    return transfers.filter { it.from !in hidden && it.to !in hidden }
+}

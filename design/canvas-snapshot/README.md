@@ -6,7 +6,8 @@ document: the decisions already built live in the code, and the rules in `CLAUDE
 
 - Canvas: https://claude.ai/artifact/RchNXVAahdE7kCufgvrAe9 ("Трекер расходов — главный экран")
 - Synced canvas version: `1796837028-f34a`
-- Synced on: 2026-12-09 (after the swipe-down-to-close form and the toast that follows the bar)
+- Synced on: 2026-12-09 (after the swipe-down-to-close form and the toast that follows the bar). Re-checked the
+  same day: the canvas was unchanged, but its hidden accounts had never been built; they are now (0.9.0).
 - Files: the canvas's own files under `project/`, byte for byte (`sha256sum project/*`):
   - `project/HomeHeroLive.dc.html` `6db633e8f4c16596a7fab891f2e03667356c5c8185100942af5f2c42f8750555`
   - `project/canvas.json` `449e86be75301368494ce34e60525c1dc45c31c04281671c1f08cac20c465d3c`

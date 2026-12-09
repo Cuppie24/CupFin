@@ -143,6 +143,7 @@ quick-category edit mode (`ui/add/QuickTileEditor.kt`); swipe-anywhere sheets (`
 full-width settings pages with swipe back and the gear morph; calendar pager; dollar app icon;
 Вход по биометрии (`ui/lock/`: platform BiometricPrompt with PIN fallback, no extra library). Счета tab (`ui/accounts/`): accounts with balances, the account sheet
 (icon, main switch, balance fix), transfers, delete or merge an account, the account picker in both forms;
+hidden accounts (the eye in Счета: out of the balance, the statistics, История and the limits; "Баланс · 2 счёта · 1 скрыт" on Главная, Room v5);
 Главная shows the total balance and the selected period's money in and out; monthly limits for any expense category.
 Subscriptions record their charges on the charge date and notify (`notify/`, AlarmManager, no WorkManager).
 Export and import of all data to a file (`backup/FileBackup.kt`). Шаблоны (`ui/templates/`): hold "+" for the last three, the "Все шаблоны" sheet, Настройки → Шаблоны with the
