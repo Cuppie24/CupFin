@@ -19,6 +19,9 @@ Personal expense tracker for Android, one user, Russian UI, amounts in Uzbek sum
 - Simplest control, shortest copy. Small, reversible changes.
 - **Commit and push after every step** (standing request). Conventional commit prefixes (`feat(area):`,
   `perf:`, `docs:`). No Claude attribution in commits.
+- **Bump the version with every change that ships an APK** (standing request, `app/build.gradle.kts`):
+  `versionCode` +1; `versionName` is semver: a `feat` raises the minor (0.2.0 → 0.3.0), a `fix`/`perf`
+  the patch (0.2.0 → 0.2.1). Docs-only commits leave it. Send the APK in chat after each change.
 
 ## Stack
 
