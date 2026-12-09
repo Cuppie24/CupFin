@@ -165,5 +165,3 @@ private fun Modifier.foldBy(fraction: () -> Float): Modifier = clipToBounds().la
     val h = (p.height * fraction().coerceIn(0f, 1f)).roundToInt()
     layout(p.width, h) { p.place(0, 0) }
 }
-
-}

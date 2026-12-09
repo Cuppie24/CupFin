@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,6 +45,9 @@ fun WipeAllSheet(
     onWipe: () -> Unit,
 ) {
     var holding by remember { mutableStateOf(false) }
+    // A new button for each opening, so one reopened mid-close never starts full; closing keeps it as it was.
+    val opened = remember { IntArray(1) }
+    val generation = remember(open) { if (open) opened[0]++; opened[0] }
     LaunchedEffect(open) { if (!open) holding = false }
     BottomSheet(open = open, onDismiss = onDismiss, dragEnabled = !holding) {
         Column(
@@ -65,17 +69,19 @@ fun WipeAllSheet(
                 driveNote(drive, today),
                 modifier = Modifier.padding(top = 12.dp),
             )
-            HoldDeleteButton(
-                forever = true,
-                mode = { 1f },
-                mergeLabel = "",
-                onMerge = {},
-                holdMs = WIPE_HOLD_MS,
-                description = "Удерживайте, чтобы удалить все данные",
-                onHold = { holding = it },
-                onDone = onWipe,
-                modifier = Modifier.padding(top = 20.dp),
-            )
+            key(generation) {
+                HoldDeleteButton(
+                    forever = true,
+                    mode = { 1f },
+                    mergeLabel = "",
+                    onMerge = {},
+                    holdMs = WIPE_HOLD_MS,
+                    description = "Удерживайте, чтобы удалить все данные",
+                    onHold = { holding = it },
+                    onDone = onWipe,
+                    modifier = Modifier.padding(top = 20.dp),
+                )
+            }
             SheetTextButton("Отмена", CupFinColors.TextSecondary, onDismiss, Modifier.padding(top = 8.dp))
         }
     }

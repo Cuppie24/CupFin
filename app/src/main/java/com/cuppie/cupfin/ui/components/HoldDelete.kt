@@ -89,6 +89,7 @@ private fun Modifier.wrapCenter(): Modifier = layout { measurable, constraints -
     val p = measurable.measure(constraints.copy(minHeight = 0))
     val h = constraints.maxHeight.takeIf { it != Int.MAX_VALUE } ?: p.height
     layout(p.width, h) { p.place(0, (h - p.height) / 2) }
+}
 
 /**
  * Black [mergeLabel] in merge mode; in delete mode a pale red "Удерживайте, чтобы удалить"
