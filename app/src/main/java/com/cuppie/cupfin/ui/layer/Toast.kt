@@ -68,11 +68,12 @@ private const val SHOW_MS = 2_200L
  * then sinks away. A tap dismisses it. A toast that replaces a visible one swaps its text with a
  * quick pop instead of leaving and coming back. Animation is read in the draw phase only.
  *
- * [barHidden] (0…1) is how far the tab bar and "+" are out of view: the toast drops by as much into
- * their place, following them while they move.
+ * Its height follows the bottom bar actually on screen ([LocalBottomBarCover]): while a page or a sheet
+ * hides the tab bar and "+", the toast drops by as much into their place, moving with that layer.
  */
 @Composable
-fun ToastHost(toasts: Toasts, modifier: Modifier = Modifier, barHidden: () -> Float = { 0f }) {
+fun ToastHost(toasts: Toasts, modifier: Modifier = Modifier) {
+    val bar = LocalBottomBarCover.current
     val msg = toasts.current
     val reveal = rememberReveal(open = msg != null)
     // The last message, kept on screen while the pill rises away.
@@ -96,7 +97,7 @@ fun ToastHost(toasts: Toasts, modifier: Modifier = Modifier, barHidden: () -> Fl
     // With the bar gone it sits where the bar was: 24 dp above the system navigation.
     Box(
         modifier
-            .graphicsLayer { translationY = barHidden().coerceIn(0f, 1f) * (108 - 24).dp.toPx() }
+            .graphicsLayer { translationY = bar.hidden * (108 - 24).dp.toPx() }
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(bottom = 108.dp, start = 20.dp, end = 20.dp),

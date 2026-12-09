@@ -49,6 +49,8 @@ Gradle needs a JDK: on Windows use Android Studio's, e.g.
     `Scrim`, `consumeTaps`, `backShrink`); then `BackGesture`, `BottomSheet`, `ConfirmDialog`,
     `DropdownOverlay`, `SlidePage`. Every layer registers `BackGesture` only while open, so the one
     opened last takes back first. New sheets go on `BottomSheet`, new floating layers on `Reveal` + `Scrim`.
+    Every `SlidePage` and `BottomSheet` reports how far it hides the bottom bar (`BottomBarCover`); the toast
+    follows that, so never hand it a list of layers. A hand-built layer that hides the bar calls `HidesBottomBar`.
     Shadows use `castShadow` inside the element's own `graphicsLayer`, never `Modifier.shadow` under a
     fading layer (the fade's off-screen buffer cuts the shadow off at a square edge).
   - `components/`: reusable controls (`PillButton`, `CircleButton`, `RoundIconButton`, `TextInput`,

@@ -88,6 +88,8 @@ fun SlidePage(
         motion.flingVelocity = 0f
         slide.animateTo(if (open) 1f else 0f, spatial, initialVelocity = v)
     }
+    // A page covers the whole screen, bottom bar included (or, for Настройки, slides it away).
+    HidesBottomBar { slide.value }
     val visible by remember { derivedStateOf { slide.value > 0.003f } }
     if (!open && !visible) return
     // Edge swipe: the page shrinks and moves a little right, the tabs showing around it.

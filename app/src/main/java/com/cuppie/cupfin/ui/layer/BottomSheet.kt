@@ -163,6 +163,8 @@ fun BottomSheet(
         motion.offset.animateTo(if (open) 0f else motion.closed, spatial, initialVelocity = v)
     }
     BackGesture(open, back, onDismiss)
+    // A sheet covers the bottom bar's strip: the toast drops into the bar's place while it is up.
+    HidesBottomBar { motion.progress }
 
     val visible by remember { derivedStateOf { motion.progress > 0.001f } }
     if (!open && !visible && !keepComposed) return
