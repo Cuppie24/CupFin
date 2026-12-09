@@ -1,0 +1,29 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "HomeHeroLive.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 40,
+      "title": "B · Интерактивный",
+      "w": 390,
+      "x": 470,
+      "y": 964
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-05T12:36:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {},
+  "order": [
+    "HomeHeroLive.dc.html"
+  ],
+  "pages": [],
+  "title": "Трекер расходов — главный экран"
+}

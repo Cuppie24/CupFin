@@ -4,9 +4,23 @@ Personal expense tracker for Android, one user, Russian UI, amounts in Uzbek sum
 
 ## Design
 
-Design comes from a **Claude canvas artifact**: the task gives its link, read it directly. There is no
-design document in the repo; the decisions already built live in the code. The rules below came from the
-user over many rounds and hold for every new screen: change one only when the user asks.
+Design comes from the **Claude canvas artifact** https://claude.ai/artifact/RchNXVAahdE7kCufgvrAe9 (read it
+with the claude-artifacts tools). There is no design document in the repo; the decisions already built
+live in the code. `design/canvas-snapshot/` is only a **sync baseline**: a byte-for-byte copy of the
+canvas's own files (`project/…`) at the last sync, with the synced version id in its `README.md`.
+
+**Canvas-to-app sync**, every time:
+1. `list_files` on the canvas; note its live `version`. If it equals the version in
+   `design/canvas-snapshot/README.md`, nothing changed: stop.
+2. Fetch the canvas's own files (`read_file` with `paths`, never the `of_type` files) and diff each
+   against the snapshot (`git diff --no-index design/canvas-snapshot/project <fetched dir>`).
+3. Change the app **only for what differs**. Anything in the canvas that already matched the snapshot is
+   already built; don't re-port it.
+4. Replace the snapshot files with the fetched ones and update the version id, date and hashes in its
+   `README.md`. Commit that with the app change (or alone, as `docs:`, if the diff needed no app change).
+
+The rules below came from the user over many rounds and hold for every new screen: change one only when
+the user asks.
 
 - **Colour**: every colour is a theme role (light and dark). Ink (black, near-white in dark) is the only
   accent: selected things are ink with onInk content. A category's colour shows only on its icon and on
