@@ -67,6 +67,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val settings = (app as CupFinApp).settings
     val drive = (app as CupFinApp).drive
     val files = (app as CupFinApp).files
+    val updater = (app as CupFinApp).updater
 
     /** Toasts that confirm a save or a delete (HANDOFF §5.4). */
     val toasts = Toasts()

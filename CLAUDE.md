@@ -22,6 +22,11 @@ Personal expense tracker for Android, one user, Russian UI, amounts in Uzbek sum
 - **Bump the version with every change that ships an APK** (standing request, `app/build.gradle.kts`):
   `versionCode` +1; `versionName` is semver: a `feat` raises the minor (0.2.0 → 0.3.0), a `fix`/`perf`
   the patch (0.2.0 → 0.2.1). Docs-only commits leave it. Send the APK in chat after each change.
+- **Every version is a GitHub release**: after the bump commit is pushed, push the tag `v<versionName>`;
+  `.github/workflows/release.yml` builds the `release` APK, signs it with the `SIGNING_KEYSTORE` secret
+  (base64 of `~/.android/debug.keystore`, the key every CupFin build is signed with) and publishes it.
+  The in-app updater (`update/Updater.kt`) reads the latest release. Never lose that key: an update signed
+  with another one will not install over the app.
 
 ## Stack
 

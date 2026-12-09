@@ -39,6 +39,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import com.cuppie.cupfin.backup.FileBackup
 import kotlinx.coroutines.launch
+import com.cuppie.cupfin.update.Updater
+import kotlin.math.roundToInt
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -181,7 +183,30 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
             }
         }
         item { Section("О приложении") }
-        item { Card { ValueRow("Версия", version) } }
+        item {
+            // HANDOFF §12: the version, and updates from GitHub Releases. A tap checks, or installs a newer one.
+            val u = vm.updater
+            val scope = rememberCoroutineScope()
+            val next = u.available
+            val status = when {
+                u.state == Updater.State.Downloading -> "Загрузка… ${(u.progress * 100).roundToInt()} %"
+                u.state == Updater.State.Checking -> "Проверяю обновления…"
+                u.error != null -> u.error.orEmpty()
+                next != null && u.needsPermission -> "Разрешите CupFin установку приложений и нажмите ещё раз"
+                next != null -> "Доступна версия ${next.version} · нажмите, чтобы обновить"
+                u.lastCheck > 0 -> "Последняя версия · проверено ${driveTime(u.lastCheck, vm.today)}"
+                else -> "Нажмите, чтобы проверить обновления"
+            }
+            DataRow(
+                Glyphs.Import, "Версия $version", status,
+                { scope.launch { if (next != null) u.install() else u.check() } },
+                statusColor = when {
+                    u.error != null -> CupFinColors.Destructive
+                    next != null -> CupFinColors.Income
+                    else -> CupFinColors.TextSecondary
+                },
+            )
+        }
     }
 }
 

@@ -45,6 +45,8 @@ fun SharedHeader(
     showPeriod: Boolean,
     periodOpen: Boolean,
     gearHidden: () -> Boolean,
+    /** A green dot on the gear: an update is waiting in Настройки. */
+    badge: Boolean,
     onPeriodClick: () -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -92,6 +94,7 @@ fun SharedHeader(
             contentAlignment = Alignment.Center,
         ) {
             PathIcon(Glyphs.Gear, size = 24.dp, strokeWidth = 2f)
+            if (badge) Box(Modifier.align(Alignment.TopEnd).padding(top = 9.dp, end = 9.dp).size(10.dp).background(CupFinColors.Income, CircleShape))
         }
     }
 }

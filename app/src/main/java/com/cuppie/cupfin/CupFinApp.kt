@@ -13,6 +13,8 @@ import com.cuppie.cupfin.notify.SubscriptionCharges
 import com.cuppie.cupfin.backup.DriveBackup
 import com.cuppie.cupfin.notify.EveningReminder
 import java.time.LocalDate
+import com.cuppie.cupfin.update.Updater
+import kotlinx.coroutines.delay
 
 /** Owns the database and the store for the whole process, so writes finish even if a screen goes away. */
 class CupFinApp : Application() {
@@ -33,6 +35,9 @@ class CupFinApp : Application() {
     /** Theme, currency, week start, notification switches (the same preferences file). */
     val settings: AppSettings by lazy { AppSettings(this) }
 
+    /** Updates from GitHub Releases (HANDOFF §12). */
+    val updater: Updater by lazy { Updater(this) }
+
     override fun onCreate() {
         super.onCreate()
         // Start loading the database now, while the activity is still being created.
@@ -42,6 +47,9 @@ class CupFinApp : Application() {
             SubscriptionCharges.schedule(this@CupFinApp)
             EveningReminder.schedule(this@CupFinApp)
             SubscriptionCharges.run(this@CupFinApp)
+            // Once a day at most, and well after the first frame: one small request to GitHub.
+            delay(5_000)
+            updater.checkDaily()
         }
     }
 }

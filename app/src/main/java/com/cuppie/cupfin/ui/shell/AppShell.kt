@@ -261,6 +261,7 @@ fun AppShell(vm: AppViewModel) {
             showPeriod = tab != Tab.Accounts,
             periodOpen = periodOpen,
             gearHidden = { settingsMotion.slide.value > 0.003f },
+            badge = vm.updater.available != null,
             onPeriodClick = {
                 // The panel is anchored to the top of the screen, so bring the page back to its start first.
                 scope.launch { lists[tab.ordinal].scrollToItem(0) }
