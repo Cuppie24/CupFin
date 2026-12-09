@@ -19,6 +19,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -63,11 +65,16 @@ fun CategoryCard(
     val shares = remember(amounts, catalog) { categoryShares(amounts, Categories::rank) }
     val parts = remember(shares) { ringParts(shares) }
     val total = shares.sumOf { it.second }
+    // The tapped segment; a new period or direction, or leaving Главная ([selectionKey]), starts with none.
+    var selected by remember(replayKey, dir, selectionKey) { mutableStateOf<String?>(null) }
     Column(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(32.dp))
             .background(CupFinColors.Card)
+            // A tap anywhere on the card that nothing else takes (around the ring, the padding, between
+            // rows) clears the selection; segments, the switch and the rows handle their own taps first.
+            .pointerInput(Unit) { detectTapGestures { selected = null } }
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -88,8 +95,6 @@ fun CategoryCard(
                 else Categories[p.key].let { RingItem(p.key, it.name, p.amount, it.tint, it.icon) }
             }
         }
-        // The tapped segment; a new period or direction, or leaving Главная ([selectionKey]), starts with none.
-        var selected by remember(replayKey, dir, selectionKey) { mutableStateOf<String?>(null) }
         val grouped = parts.lastOrNull()?.takeIf { it.key == REST_KEY }?.ids.orEmpty().toSet()
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             // A new direction draws the ring in again, like a new period.
