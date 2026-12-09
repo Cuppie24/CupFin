@@ -727,7 +727,7 @@ fun AddButton(
     CompositionLocalProvider(LocalViewConfiguration provides quickHold) { AddButtonBox(motion, label, onClick, modifier, onLongClick, turn, alpha, shape, painter) }
 }
 
-private const val TEMPLATE_HOLD_MS = 250L
+private const val TEMPLATE_HOLD_MS = 180L
 
 @Composable
 private fun AddButtonBox(
