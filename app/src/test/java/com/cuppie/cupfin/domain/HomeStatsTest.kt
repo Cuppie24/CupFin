@@ -28,7 +28,8 @@ class HomeStatsTest {
         assertEquals(449_000, s.total)
         assertEquals(124_000L, s.spentBy["food"])
         assertEquals(95_000L, s.spentBy["health"]) // a limit counts exactly its category
-        assertEquals(listOf(124_000L, 95_000L, 9_000_000L, 230_000L), s.recent.map { it.amount })
+        assertEquals(listOf(124_000L), s.today.map { it.amount })
+        assertEquals(-124_000L, s.todayNet)
         assertEquals(5, s.days)
     }
 
@@ -53,12 +54,18 @@ class HomeStatsTest {
         assertEquals("операция", plural(101, "операция", "операции", "операций"))
     }
 
-    @Test fun recentIsTheNewestFiveOfThePeriod() {
-        val more = list + (1..4).map { tx2(it, 11, "food", 1_000) } + listOf(tx(1, "food", 7), tx(1, "food", 8))
-        val s = homeStats(more.sortedByDescending { it.date }, Period.Month(YearMonth.of(2026, 12)), today)
-        assertEquals(RECENT, s.recent.size)
-        assertTrue(s.recent.all { it.date.monthValue == 12 })
-        assertEquals(124_000L, s.recent.first().amount)
+    @Test fun todayListsEveryOperationOfTodayWithItsNet() {
+        val more = listOf(tx(5, "salary", 500_000, Direction.In), tx(5, "food", 20_000)) + list
+        val s = homeStats(more, Period.Month(YearMonth.of(2026, 12)), today)
+        assertEquals(listOf(500_000L, 20_000L, 124_000L), s.today.map { it.amount })
+        assertTrue(s.today.all { it.date == today })
+        assertEquals(500_000L - 20_000L - 124_000L, s.todayNet)
+    }
+
+    @Test fun todayDoesNotDependOnThePeriod() {
+        val s = homeStats(list, Period.Month(YearMonth.of(2026, 11)), today)
+        assertEquals(listOf(124_000L), s.today.map { it.amount })
+        assertEquals(0L, s.total)
     }
 
     private fun tx2(day: Int, month: Int, cat: String, amount: Long) =

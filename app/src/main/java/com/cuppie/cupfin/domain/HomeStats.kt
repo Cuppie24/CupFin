@@ -14,15 +14,14 @@ data class HomeStats(
     val spentBy: Map<String, Long>,
     /** Income per category id (the ring's Доходы side). */
     val incomeBy: Map<String, Long>,
-    /** The period's newest transactions of either direction, at most [RECENT], newest first (HANDOFF §8.5). */
-    val recent: List<Transaction>,
+    /** Today's transactions of either direction, newest first, whatever the period (HANDOFF §8.5). */
+    val today: List<Transaction>,
+    /** Today's net: income − spending. */
+    val todayNet: Long,
     /** Days elapsed in the period, counting up to today, at least 1 (for "в среднем N в день"). */
     val days: Int,
     val isMonth: Boolean,
 )
-
-/** How many recent transactions Главная lists. */
-const val RECENT = 5
 
 /**
  * [transactions] must be sorted newest first (date, then time), as the store keeps them.
@@ -33,10 +32,14 @@ fun homeStats(transactions: List<Transaction>, period: Period, today: LocalDate)
     val incomeBy = HashMap<String, Long>()
     var income = 0L
     var total = 0L
-    val recent = ArrayList<Transaction>(RECENT)
+    val todays = ArrayList<Transaction>()
+    var todayNet = 0L
     for (t in transactions) {
+        if (t.date == today) {
+            todays += t
+            todayNet += if (t.direction == Direction.In) t.amount else -t.amount
+        }
         if (t.date !in range) continue
-        if (recent.size < RECENT) recent += t
         if (t.direction == Direction.In) {
             income += t.amount
             incomeBy[t.categoryId] = (incomeBy[t.categoryId] ?: 0L) + t.amount
@@ -51,7 +54,8 @@ fun homeStats(transactions: List<Transaction>, period: Period, today: LocalDate)
         income = income,
         spentBy = spentBy,
         incomeBy = incomeBy,
-        recent = recent,
+        today = todays,
+        todayNet = todayNet,
         days = (end.toEpochDay() - range.start.toEpochDay()).toInt().coerceAtLeast(1),
         isMonth = period is Period.Month,
     )

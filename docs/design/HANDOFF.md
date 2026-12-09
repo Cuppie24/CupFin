@@ -227,7 +227,7 @@ Layout order **[USER]**: big total and budget line → category ring → recent 
 - Tap a bar to select it: it widens slightly and tightens its corners (spatial) and darkens to black (effects). Default selection: the bucket containing today, else the last.
 
 ### 8.5 Recent transactions
-- **[USER, 2026-12-09: "show the last operations not one"]** "Последние операции": the period's five newest transactions, rows as in История (one card, 28 dp corners). The row just saved pops slightly.
+- **[USER, 2026-12-09: "instead of showing last operations show today's operations with income - expenses next to title like history page does"]** "Сегодня": **all of today's transactions**, whatever period is selected, headed like a day in История — "Сегодня" on the left, the day's net (income − spending, always signed: `+9 000`, `−184 000`) in grey on the right. Rows as in История (one card, 28 dp corners). No operations today → the block is absent. Transfers are not listed (they add nothing to the net). The row just saved pops slightly. **[REJECTED]** "Последние операции", the period's five newest transactions (the earlier [USER, 2026-12-09: "show the last operations not one"] version).
 - **[USER, 2026-12-09: "instead opening details just go to history page and highlight row for a while"]** A tap opens История (filters and search cleared, so the row is in its list), scrolls to the row if it is not in view, and highlights it: the row is already grey when История arrives (no fade-in: it would play behind the tab slide), holds ≈1.2 s, then fades out slowly (`Springs.fadeAway`, ≈1 s, no bounce) [USER, 2026-12-09: the first fade-out was too fast]. No details sheet.
 
 ### 8.6 Earlier home variants
