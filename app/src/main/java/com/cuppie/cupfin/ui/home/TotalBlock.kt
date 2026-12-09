@@ -24,6 +24,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -31,6 +34,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.data.Account
+import com.cuppie.cupfin.domain.DirFilter
 import com.cuppie.cupfin.domain.MINUS
 import com.cuppie.cupfin.domain.plural
 import com.cuppie.cupfin.domain.currencySign
@@ -54,10 +58,11 @@ fun accountsCaption(accounts: List<Account>): String {
 
 /**
  * "Баланс · 2 счёта ›" and the counting sum of the accounts that are not hidden (a tap opens Счета),
- * then this month's money out and in as one split bar with its two labels.
+ * then this month's money out and in as one split bar with its two labels. A tap on either half or
+ * its label opens История with that direction only ([onOpenDirection]).
  */
 @Composable
-fun BalanceBlock(balance: Long, accounts: String, out: Long, inc: Long, caption: String, onOpenAccounts: () -> Unit) {
+fun BalanceBlock(balance: Long, accounts: String, out: Long, inc: Long, caption: String, onOpenAccounts: () -> Unit, onOpenDirection: (DirFilter) -> Unit) {
     Column(
         Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 28.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -85,10 +90,41 @@ fun BalanceBlock(balance: Long, accounts: String, out: Long, inc: Long, caption:
             color = CupFinColors.TextSecondary,
             modifier = Modifier.padding(top = 10.dp),
         )
-        MoneyBar(out, inc)
+        // A tap on the bar opens the half under the finger; each label opens its own side.
+        val open by rememberUpdatedState(onOpenDirection)
+        val outShare by rememberUpdatedState(
+            when {
+                out + inc <= 0L -> 0.5f
+                out <= 0L -> 0f
+                inc <= 0L -> 1f
+                else -> out.toFloat() / (out + inc)
+            },
+        )
+        val outLabel = "Расходы ${shortSum(out)}"
+        val inLabel = "Доходы ${shortSum(inc)}"
+        MoneyBar(
+            out, inc,
+            Modifier.pointerInput(Unit) {
+                detectTapGestures { p -> open(if (p.x < size.width * outShare) DirFilter.Out else DirFilter.In) }
+            },
+        )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Расходы ${shortSum(out)}", style = cupText(14, 800, tabular = true), color = CupFinColors.Accent)
-            Text("Доходы ${shortSum(inc)}", style = cupText(14, 800, tabular = true), color = CupFinColors.Income)
+            Text(
+                outLabel, style = cupText(14, 800, tabular = true), color = CupFinColors.Accent,
+                modifier = Modifier.clickable(interactionSource = null, indication = null) { open(DirFilter.Out) }.clearAndSetSemantics {
+                    contentDescription = "$outLabel, открыть в истории"
+                    role = Role.Button
+                    onClick { open(DirFilter.Out); true }
+                },
+            )
+            Text(
+                inLabel, style = cupText(14, 800, tabular = true), color = CupFinColors.Income,
+                modifier = Modifier.clickable(interactionSource = null, indication = null) { open(DirFilter.In) }.clearAndSetSemantics {
+                    contentDescription = "$inLabel, открыть в истории"
+                    role = Role.Button
+                    onClick { open(DirFilter.In); true }
+                },
+            )
         }
     }
 }
@@ -127,7 +163,7 @@ private fun CountingTotal(target: Long) {
  * money either way both halves are grey. The share moves on the default spatial spring, drawn only.
  */
 @Composable
-private fun MoneyBar(out: Long, income: Long) {
+private fun MoneyBar(out: Long, income: Long, modifier: Modifier = Modifier) {
     val sum = out + income
     val share = if (sum > 0) out.toFloat() / sum else 0.5f
     var settled by rememberSaveable { mutableFloatStateOf(0.5f) }
@@ -138,7 +174,7 @@ private fun MoneyBar(out: Long, income: Long) {
         settled = share
     }
     Spacer(
-        Modifier
+        modifier
             .fillMaxWidth()
             .height(20.dp)
             .drawBehind {
