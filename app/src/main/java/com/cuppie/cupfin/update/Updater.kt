@@ -24,6 +24,9 @@ import java.net.URL
 /** A newer version published on GitHub Releases. */
 data class Release(val version: String, val apkUrl: String, val size: Long)
 
+/** GitHub refused the API call: too many requests from this IP. [resetAt] is when it allows them again (epoch ms; 0 = unknown). */
+class RateLimited(val resetAt: Long) : java.io.IOException("rate limited")
+
 /**
  * Updates from GitHub Releases (Настройки → Версия): no store, no account. On start, at most
  * once a day, the app asks GitHub for the latest release; a newer one shows in Настройки and as a dot on
@@ -88,9 +91,24 @@ class Updater(private val context: Context) {
             available = r?.takeIf { newer(it.version, BuildConfig.VERSION_NAME) }
             state = State.Idle
         } catch (e: Exception) {
+            if (e is RateLimited) prefs.edit { putLong(KEY_LIMITED, e.resetAt) }
             state = if (quiet) State.Idle else State.Failed
-            if (!quiet) error = "Не удалось проверить обновления"
+            if (!quiet) error = checkError(e)
         }
+    }
+
+    /** Why the check failed, in words: the old row said only "Не удалось проверить обновления". */
+    private fun checkError(e: Exception): String = when (e) {
+        is RateLimited -> if (e.resetAt > System.currentTimeMillis()) {
+            val t = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(e.resetAt))
+            "Слишком много попыток, попробуйте после $t"
+        } else {
+            "Слишком много попыток, попробуйте позже"
+        }
+        is java.net.UnknownHostException, is java.net.ConnectException -> "Нет соединения с GitHub"
+        is java.net.SocketTimeoutException -> "GitHub не ответил, попробуйте позже"
+        is HttpError -> "Не удалось проверить обновления (код ${e.code})"
+        else -> "Не удалось проверить обновления"
     }
 
     /** Downloads [available] and opens Android's installer for it. */
@@ -125,15 +143,49 @@ class Updater(private val context: Context) {
         }
     }
 
+    /**
+     * The latest release. The API (60 requests an hour per IP, shared by everyone behind a mobile carrier's
+     * address) comes first; when it refuses or fails, github.com's own /releases/latest redirect, which has
+     * no such limit, names the tag, and the APK's address follows from the name the release workflow gives it.
+     */
     private fun latest(): Release? {
+        val limitedUntil = prefs.getLong(KEY_LIMITED, 0L)
+        val api = if (System.currentTimeMillis() < limitedUntil) {
+            RateLimited(limitedUntil) // don't ask the API again before GitHub said it would answer
+        } else {
+            try {
+                return fromApi()
+            } catch (e: Exception) {
+                e
+            }
+        }
+        return try {
+            fromWeb()
+        } catch (_: Exception) {
+            throw api
+        }
+    }
+
+    private fun fromApi(): Release? {
         val c = URL(LATEST_URL).openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 10_000
             c.readTimeout = 10_000
             c.setRequestProperty("Accept", "application/vnd.github+json")
             c.setRequestProperty("User-Agent", "CupFin-Android")
-            if (c.responseCode == 404) return null // no release yet
-            if (c.responseCode != 200) throw java.io.IOException("HTTP ${c.responseCode}")
+            val code = c.responseCode
+            if (code == 404) return null // no release yet
+            if (code == 403 || code == 429) {
+                val remaining = c.getHeaderField("X-RateLimit-Remaining")
+                if (code == 429 || remaining == "0") {
+                    val reset = c.getHeaderField("X-RateLimit-Reset")?.toLongOrNull()?.times(1000)
+                        ?: c.getHeaderField("Retry-After")?.toLongOrNull()?.let { System.currentTimeMillis() + it * 1000 }
+                        ?: 0L
+                    throw RateLimited(reset)
+                }
+            }
+            if (code != 200) throw HttpError(code)
+            prefs.edit { remove(KEY_LIMITED) }
             val json = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
             val version = json.getString("tag_name").removePrefix("v")
             val assets = json.getJSONArray("assets")
@@ -144,6 +196,26 @@ class Updater(private val context: Context) {
                 }
             }
             return null
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    private fun fromWeb(): Release? {
+        val c = URL(WEB_LATEST_URL).openConnection() as HttpURLConnection
+        try {
+            c.instanceFollowRedirects = false
+            c.connectTimeout = 10_000
+            c.readTimeout = 10_000
+            c.setRequestProperty("User-Agent", "CupFin-Android")
+            val code = c.responseCode
+            if (code == 404) return null
+            if (code !in 300..399) throw HttpError(code)
+            // …/releases/tag/v0.9.1; with no release yet GitHub sends …/releases instead.
+            val tag = c.getHeaderField("Location")?.substringAfter("/releases/tag/", "")?.takeIf { it.isNotEmpty() }
+                ?: return null
+            val version = tag.removePrefix("v")
+            return Release(version, "$DOWNLOAD_URL/$tag/CupFin-$version.apk", 0L)
         } finally {
             c.disconnect()
         }
@@ -181,12 +253,15 @@ class Updater(private val context: Context) {
 
     companion object {
         private const val LATEST_URL = "https://api.github.com/repos/Cuppie24/CupFin/releases/latest"
+        private const val WEB_LATEST_URL = "https://github.com/Cuppie24/CupFin/releases/latest"
+        private const val DOWNLOAD_URL = "https://github.com/Cuppie24/CupFin/releases/download"
         private const val APK_MIME = "application/vnd.android.package-archive"
         private const val DAY_MS = 24L * 60 * 60 * 1000
         private const val KEY_CHECKED = "checked"
         private const val KEY_VERSION = "version"
         private const val KEY_URL = "url"
         private const val KEY_SIZE = "size"
+        private const val KEY_LIMITED = "limitedUntil"
 
         /** Whether [a] ("0.4.1") is a later version than [b]: compared number by number. */
         fun newer(a: String, b: String): Boolean {
@@ -200,3 +275,6 @@ class Updater(private val context: Context) {
         }
     }
 }
+
+/** GitHub answered with something other than a release. */
+private class HttpError(val code: Int) : java.io.IOException("HTTP $code")
