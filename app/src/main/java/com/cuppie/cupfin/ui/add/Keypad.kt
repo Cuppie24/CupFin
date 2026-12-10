@@ -46,8 +46,11 @@ private class Cell(val col: Float, val row: Int, val cols: Float = 1f, val rows:
 
 private val GAP = 10.dp
 
+/** The right column (C, backspace, ",") is this much of a digit column's width. */
+private const val SIDE = 0.6f
+
 /**
- * Custom keypad, four columns like a calculator: 1–9 on the left with 0 and 000 sharing the row
+ * Custom keypad, four columns like a calculator, the last one narrower ([SIDE]): 1–9 on the left with 0 and 000 sharing the row
  * under them; on the right C (clears the whole amount), a tall backspace and ",". Keys sit on a light
  * grey rounded square; pressing darkens it at once, which springs out to a pill while fading. Holding backspace deletes on
  * touch-down, then after 400 ms one digit every 90 ms.
@@ -74,12 +77,12 @@ fun Keypad(keyHeight: Dp, onKey: (String) -> Unit, onDelete: () -> Unit, onClear
         val gap = GAP.roundToPx()
         val h = keyHeight.roundToPx()
         val width = constraints.maxWidth
-        val w = (width - 3 * gap) / 4f
+        val w = (width - 3 * gap) / (3 + SIDE) // a digit column
         fun x(col: Float) = (col * (w + gap)).roundToInt()
         fun y(row: Int) = row * (h + gap)
         val placeables = measurables.mapIndexed { i, m ->
             val c = cells[i]
-            val cw = x(c.col + c.cols) - gap - x(c.col)
+            val cw = if (c.col >= 3f) width - x(3f) else x(c.col + c.cols) - gap - x(c.col)
             val ch = c.rows * h + (c.rows - 1) * gap
             m.measure(Constraints.fixed(cw, ch))
         }
