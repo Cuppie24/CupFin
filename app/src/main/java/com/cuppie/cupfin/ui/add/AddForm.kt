@@ -162,7 +162,7 @@ internal fun FormContent(form: AddFormState, today: LocalDate, accounts: List<Ac
             // comment line in the prototype's 844 dp frame) instead of leaving a hole above it.
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp), contentAlignment = Alignment.BottomCenter) {
                 val keyHeight = ((maxHeight - 30.dp) / 4).coerceIn(if (head && many) 50.dp else 52.dp, 80.dp)
-                Keypad(keyHeight, onKey = form::type, onDelete = { form.backspace() }, modifier = Modifier.padding(horizontal = 16.dp))
+                Keypad(keyHeight, onKey = form::type, onDelete = { form.backspace() }, onClear = form::clearAmount, modifier = Modifier.padding(horizontal = 16.dp))
             }
             // Room for Создать / Сохранить: 28 dp gap, the 72 dp button, 24 dp to the edge.
             Spacer(Modifier.height(124.dp))
