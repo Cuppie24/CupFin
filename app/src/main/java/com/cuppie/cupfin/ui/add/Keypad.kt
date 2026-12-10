@@ -36,36 +36,38 @@ import kotlinx.coroutines.launch
 
 /** Grid cell of each key, in the order the keys are written: column, row, column span, row span. */
 private val cells = listOf(
-    Cell(0, 0), Cell(1, 0), Cell(2, 0), Cell(3, 0, rows = 2), // 1 2 3 Стереть
-    Cell(0, 1), Cell(1, 1), Cell(2, 1), //                       4 5 6
-    Cell(0, 2), Cell(1, 2), Cell(2, 2), Cell(3, 2), //           7 8 9 ,
-    Cell(0, 3, cols = 3), Cell(3, 3), //                         0 (wide) 000
+    Cell(0f, 0), Cell(1f, 0), Cell(2f, 0), Cell(3f, 0), //  1 2 3 C
+    Cell(0f, 1), Cell(1f, 1), Cell(2f, 1), Cell(3f, 1, rows = 2), // 4 5 6 Стереть (tall)
+    Cell(0f, 2), Cell(1f, 2), Cell(2f, 2), //               7 8 9
+    Cell(0f, 3, 1.5f), Cell(1.5f, 3, 1.5f), Cell(3f, 3), // 0 and 000 share three columns, ","
 )
 
-private class Cell(val col: Int, val row: Int, val cols: Int = 1, val rows: Int = 1)
+private class Cell(val col: Float, val row: Int, val cols: Float = 1f, val rows: Int = 1)
 
 private val GAP = 10.dp
 
 /**
- * Custom keypad, four columns like a calculator: 1–9 on the left, a tall backspace on the right with
- * "," under it, a wide 0 and 000 at the bottom. Keys have no background; pressing shows a soft grey
- * rounded square at once, which springs out to a pill while fading. Holding backspace deletes on
+ * Custom keypad, four columns like a calculator: 1–9 on the left with 0 and 000 sharing the row
+ * under them; on the right C (clears the whole amount), a tall backspace and ",". Keys have no
+ * background; pressing shows a soft grey rounded square at once, which springs out to a pill while fading. Holding backspace deletes on
  * touch-down, then after 400 ms one digit every 90 ms.
  */
 @Composable
-fun Keypad(keyHeight: Dp, onKey: (String) -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+fun Keypad(keyHeight: Dp, onKey: (String) -> Unit, onDelete: () -> Unit, onClear: () -> Unit, modifier: Modifier = Modifier) {
     Layout(
         content = {
             for (k in listOf("1", "2", "3")) DigitKey(k, keyHeight, onKey, Modifier)
+            Key("Очистить", keyHeight, repeat = false, onFire = onClear, modifier = Modifier) {
+                Text("C", style = cupText(28, 700))
+            }
+            for (k in listOf("4", "5", "6")) DigitKey(k, keyHeight, onKey, Modifier)
             Key("Стереть", keyHeight * 2 + GAP, repeat = true, onFire = onDelete, modifier = Modifier) {
                 PathIcon(Glyphs.Backspace, size = 26.dp)
             }
-            for (k in listOf("4", "5", "6", "7", "8", "9")) DigitKey(k, keyHeight, onKey, Modifier)
+            for (k in listOf("7", "8", "9", "0", "000")) DigitKey(k, keyHeight, onKey, Modifier)
             Key("Запятая", keyHeight, repeat = false, onFire = { onKey(",") }, modifier = Modifier) {
                 Text(",", style = cupText(28, 700, tabular = true))
             }
-            DigitKey("0", keyHeight, onKey, Modifier)
-            DigitKey("000", keyHeight, onKey, Modifier)
         },
         modifier = modifier,
     ) { measurables, constraints ->
@@ -73,7 +75,7 @@ fun Keypad(keyHeight: Dp, onKey: (String) -> Unit, onDelete: () -> Unit, modifie
         val h = keyHeight.roundToPx()
         val width = constraints.maxWidth
         val w = (width - 3 * gap) / 4f
-        fun x(col: Int) = (col * (w + gap)).roundToInt()
+        fun x(col: Float) = (col * (w + gap)).roundToInt()
         fun y(row: Int) = row * (h + gap)
         val placeables = measurables.mapIndexed { i, m ->
             val c = cells[i]

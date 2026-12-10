@@ -327,6 +327,11 @@ class AddFormState(
         return true
     }
 
+    /** C on the keypad: the whole amount goes. */
+    fun clearAmount() {
+        amount = ""
+    }
+
     fun pick(id: String) {
         selected[dir] = id
     }
