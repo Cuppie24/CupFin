@@ -481,14 +481,29 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
     }
 }
 
+/**
+ * v6: amounts in hundredths of a sum (two decimals after ","), so every stored amount is multiplied
+ * by 100. A backup from an older version goes through this too when it is opened.
+ */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("UPDATE transactions SET amount = amount * 100")
+        connection.execSQL("UPDATE subscriptions SET amount = amount * 100")
+        connection.execSQL("UPDATE budget_limits SET value = value * 100")
+        connection.execSQL("UPDATE accounts SET start = start * 100")
+        connection.execSQL("UPDATE transfers SET amount = amount * 100")
+        connection.execSQL("UPDATE templates SET amount = amount * 100")
+    }
+}
+
 @Database(
     entities = [
         TransactionEntity::class, SubscriptionEntity::class, LimitEntity::class, CategoryEntity::class, QuickTilesEntity::class,
         AccountEntity::class, TransferEntity::class, TemplateEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
-    // v2: transaction comments, editable categories, quick tiles. v3: see V3Migration. v4: MIGRATION_3_4. v5: MIGRATION_4_5.
+    // v2: transaction comments, editable categories, quick tiles. v3: see V3Migration. v4: MIGRATION_3_4. v5: MIGRATION_4_5. v6: MIGRATION_5_6.
     autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3, spec = V3Migration::class)],
 )
 abstract class CupFinDatabase : RoomDatabase() {
@@ -496,6 +511,6 @@ abstract class CupFinDatabase : RoomDatabase() {
 
     companion object {
         fun create(context: Context): CupFinDatabase =
-            Room.databaseBuilder(context, CupFinDatabase::class.java, "cupfin.db").addMigrations(MIGRATION_3_4, MIGRATION_4_5).build()
+            Room.databaseBuilder(context, CupFinDatabase::class.java, "cupfin.db").addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build()
     }
 }

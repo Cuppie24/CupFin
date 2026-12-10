@@ -43,7 +43,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.cuppie.cupfin.CupFinApp
 import com.cuppie.cupfin.domain.currencySign
-import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.money
 import com.cuppie.cupfin.domain.headline
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.Palette
@@ -109,7 +109,7 @@ private fun RingContent(d: RingData) {
         val bitmap = remember(px, d) {
             WidgetArt.ring(context, px, d.slices, p, if (d.hidden) null else headline(total.toDouble(), total))
         }
-        val label = if (d.hidden) "Доли категорий в расходах" else "Расходы, ${d.title}: ${groupDigits(total)} $currencySign"
+        val label = if (d.hidden) "Доли категорий в расходах" else "Расходы, ${d.title}: ${money(total)} $currencySign"
         if (ringOnly) {
             Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Image(ImageProvider(bitmap), contentDescription = label, modifier = GlanceModifier.size(ring))
@@ -168,7 +168,7 @@ private fun LegendRow(l: LegendLine, p: Palette, hidden: Boolean) {
         Image(ImageProvider(icon), contentDescription = null, modifier = GlanceModifier.size(iconDp))
         Spacer(GlanceModifier.width(8.dp))
         Text(l.name, style = text(p, 13, weight = FontWeight.Bold), maxLines = 1, modifier = GlanceModifier.defaultWeight())
-        if (!hidden) Text(groupDigits(l.amount), style = text(p, 13, secondary = true), maxLines = 1)
+        if (!hidden) Text(money(l.amount), style = text(p, 13, secondary = true), maxLines = 1)
     }
 }
 

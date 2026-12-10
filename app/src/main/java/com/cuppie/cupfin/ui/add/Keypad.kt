@@ -34,30 +34,41 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-private val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("000", "0"))
+private val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"))
 
 /**
- * Custom keypad: 1–9, 000, 0 and backspace. Keys have no background; pressing shows a
- * soft grey rounded square at once, which springs out to a pill while fading. Holding backspace
+ * Custom keypad: 1–9; then 000 and the "," separator sharing the first column, 0 and backspace.
+ * Keys have no background; pressing shows a soft grey rounded square at once, which springs out to a pill while fading. Holding backspace
  * deletes on touch-down, then after 400 ms one digit every 90 ms.
  */
 @Composable
 fun Keypad(keyHeight: Dp, onKey: (String) -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        rows.forEachIndexed { r, row ->
+        rows.forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { k ->
-                    Key(k, keyHeight, repeat = false, onFire = { onKey(k) }, modifier = Modifier.weight(1f)) {
-                        Text(k, style = cupText(28, 700, tabular = true))
-                    }
-                }
-                if (r == rows.lastIndex) {
-                    Key("Стереть", keyHeight, repeat = true, onFire = onDelete, modifier = Modifier.weight(1f)) {
-                        PathIcon(Glyphs.Backspace, size = 26.dp)
-                    }
-                }
+                row.forEach { k -> DigitKey(k, keyHeight, onKey, Modifier.weight(1f)) }
             }
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // 000 and "," split the first column, so the 0 and backspace stay under 8 and 9.
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                DigitKey("000", keyHeight, onKey, Modifier.weight(1f), size = 22)
+                Key("Запятая", keyHeight, repeat = false, onFire = { onKey(",") }, modifier = Modifier.weight(1f)) {
+                    Text(",", style = cupText(28, 700, tabular = true))
+                }
+            }
+            DigitKey("0", keyHeight, onKey, Modifier.weight(1f))
+            Key("Стереть", keyHeight, repeat = true, onFire = onDelete, modifier = Modifier.weight(1f)) {
+                PathIcon(Glyphs.Backspace, size = 26.dp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DigitKey(k: String, height: Dp, onKey: (String) -> Unit, modifier: Modifier, size: Int = 28) {
+    Key(k, height, repeat = false, onFire = { onKey(k) }, modifier = modifier) {
+        Text(k, style = cupText(size, 700, tabular = true))
     }
 }
 

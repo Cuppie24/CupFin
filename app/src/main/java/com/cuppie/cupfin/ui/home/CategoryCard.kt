@@ -38,7 +38,7 @@ import androidx.compose.runtime.setValue
 import com.cuppie.cupfin.ui.components.CategoryTile
 import androidx.compose.ui.graphics.Color
 import com.cuppie.cupfin.data.Categories
-import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.money
 import com.cuppie.cupfin.ui.theme.CupFinColors
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.PathIcon
@@ -127,14 +127,14 @@ private fun LegendRow(name: String, icon: String, amount: Long, percent: Int, co
             .height(48.dp)
             .clip(RoundedCornerShape(12.dp))
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "$name: ${groupDigits(amount)} $currencySign, $percent%, открыть в истории" },
+            .semantics { contentDescription = "$name: ${money(amount)} $currencySign, $percent%, открыть в истории" },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         // The category's icon in its ring colour (grey when it is grouped into Остальное).
         CategoryTile(icon, 32.dp, 18.dp, color)
         Text(name, style = cupText(14, 700), modifier = Modifier.weight(1f))
-        Text(groupDigits(amount), style = cupText(14, 700, tabular = true), color = CupFinColors.TextSecondary, maxLines = 1)
+        Text(money(amount), style = cupText(14, 700, tabular = true), color = CupFinColors.TextSecondary, maxLines = 1)
         // The share, right-aligned in a fixed column so the percents line up.
         Text("$percent%", style = cupText(14, 700, tabular = true), maxLines = 1, textAlign = TextAlign.End, modifier = Modifier.width(40.dp))
         PathIcon(Glyphs.ChevronRight, size = 14.dp, strokeWidth = 2.8f, tint = CupFinColors.Disabled)

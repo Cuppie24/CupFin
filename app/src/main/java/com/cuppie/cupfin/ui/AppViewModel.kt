@@ -63,7 +63,7 @@ import java.time.LocalDate
 
 enum class Tab { Home, History, Accounts }
 
-const val LIMIT_STEP = 50_000L
+const val LIMIT_STEP = 50_000L * com.cuppie.cupfin.domain.CENTS
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     val today: LocalDate = LocalDate.now()
@@ -343,7 +343,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun saveForm() {
         val f = form
-        val sum = f.amount.toLongOrNull() ?: 0L
+        val sum = com.cuppie.cupfin.domain.parseAmount(f.amount)
         val edited = f.editingTx
         val repeat = f.repeating
         val note = f.comment.text.toString().trim().take(com.cuppie.cupfin.data.COMMENT_MAX)

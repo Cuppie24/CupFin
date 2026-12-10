@@ -18,7 +18,7 @@ import com.cuppie.cupfin.data.Account
 import com.cuppie.cupfin.data.Transaction
 import com.cuppie.cupfin.domain.chargeName
 import com.cuppie.cupfin.domain.currencySign
-import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.money
 import com.cuppie.cupfin.domain.shortDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -76,7 +76,7 @@ object SubscriptionCharges {
             title = "Записали в расходы: «${chargeName(one.comment)}»"
             val day = if (one.date == today) "Сегодня день оплаты" else "День оплаты ${shortDate(one.date)}"
             val account = if (accounts.size > 1) accounts.firstOrNull { it.id == one.accountId }?.name else null
-            text = listOfNotNull(day, "${groupDigits(one.amount)} $currencySign", account).joinToString(" · ")
+            text = listOfNotNull(day, "${money(one.amount)} $currencySign", account).joinToString(" · ")
         } else {
             title = "Записали в расходы подписки: ${charged.size}"
             text = charged.map { chargeName(it.comment) }.distinct().joinToString(", ")

@@ -65,7 +65,7 @@ import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.data.QuickTiles as QuickTilesModel
 import com.cuppie.cupfin.ui.components.tint
 import com.cuppie.cupfin.ui.layer.SheetMotion
-import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.typedAmountLabel
 import com.cuppie.cupfin.ui.components.CategoryToggleTile
 import com.cuppie.cupfin.ui.components.SegmentedSwitch
 import com.cuppie.cupfin.ui.components.CircleButton
@@ -220,12 +220,13 @@ private fun AmountLine(amount: String, income: Boolean, modifier: Modifier = Mod
         in 0..6 -> 64f
         7 -> 56f
         8 -> 49f
-        else -> 43f
+        9, 10 -> 43f
+        else -> 37f
     }
     val size = remember { Animatable(target) }
     val fast = Springs.spatialFast<Float>()
     LaunchedEffect(target) { size.animateTo(target, fast) }
-    val text = (if (income) "+" else "") + if (amount.isEmpty()) "0" else groupDigits(amount.toLong())
+    val text = (if (income) "+" else "") + typedAmountLabel(amount)
 
     Row(
         modifier.height(72.dp).semantics(mergeDescendants = true) {},

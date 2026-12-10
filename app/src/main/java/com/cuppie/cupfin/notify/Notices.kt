@@ -19,7 +19,7 @@ import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.data.Limit
 import com.cuppie.cupfin.data.Transaction
 import com.cuppie.cupfin.domain.currencySign
-import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.money
 import com.cuppie.cupfin.domain.inMonthCaption
 import com.cuppie.cupfin.domain.visibleTransactions
 import kotlinx.coroutines.flow.first
@@ -120,7 +120,7 @@ object LimitWarnings {
             Notices.post(
                 app, "limits", "Лимиты", 1000 + Math.floorMod(cat.id.hashCode(), 1000),
                 "Лимит «${cat.name}» превышен",
-                "${inMonthCaption(today)} потрачено ${groupDigits(spent)} из ${groupDigits(limit.amount)} $currencySign",
+                "${inMonthCaption(today)} потрачено ${money(spent)} из ${money(limit.amount)} $currencySign",
                 Intent(),
             )
         }

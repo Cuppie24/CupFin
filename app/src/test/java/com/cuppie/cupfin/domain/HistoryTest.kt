@@ -42,7 +42,7 @@ class HistoryTest {
         assertEquals("Сегодня", dayHeader(today, today))
         assertEquals("Вчера", dayHeader(today.minusDays(1), today))
         assertEquals("3 декабря", dayHeader(LocalDate.of(2026, 12, 3), today))
-        assertEquals("${MINUS}30${NBSP}000", netLabel(-30_000))
+        assertEquals("${MINUS}30${NBSP}000", netLabel(-3_000_000))
         assertEquals("+0", netLabel(0))
     }
 

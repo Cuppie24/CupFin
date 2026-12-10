@@ -19,9 +19,11 @@ import com.cuppie.cupfin.data.QuickTiles
 import com.cuppie.cupfin.data.Subscription
 import com.cuppie.cupfin.data.Template
 import com.cuppie.cupfin.data.Transaction
+import com.cuppie.cupfin.domain.amountInput
+import com.cuppie.cupfin.domain.backspaceAmount
+import com.cuppie.cupfin.domain.typeAmount
 import java.time.LocalDate
 
-const val MAX_DIGITS = 9
 const val MAX_NAME = 28
 
 /** The comment of an operation made from a template. */
@@ -48,7 +50,7 @@ class AddFormState(
     var dir by mutableStateOf(Direction.Out)
         private set
 
-    /** Digits only, no leading zero, at most [MAX_DIGITS]. */
+    /** As typed: digits, then at most one "," and two digits ([typeAmount]). Hundredths: [parseAmount]. */
     var amount by mutableStateOf("")
         private set
     var date by mutableStateOf(today)
@@ -182,7 +184,7 @@ class AddFormState(
         selected[t.direction] = cat
         useCategory(t.direction, cat)
         date = t.date
-        amount = t.amount.toString().take(MAX_DIGITS)
+        amount = amountInput(t.amount)
         comment.setTextAndPlaceCursorAtEnd(t.comment)
         origin = from
         originDark = false // the pencil sits on the white sheet
@@ -198,7 +200,7 @@ class AddFormState(
         account = sub?.accountId?.takeIf { it != 0L } ?: mainAccount()
         subName.setTextAndPlaceCursorAtEnd(sub?.name ?: "")
         subDay = sub?.dayOfMonth ?: today.dayOfMonth
-        amount = sub?.amount?.toString()?.take(MAX_DIGITS) ?: ""
+        amount = amountInput(sub?.amount ?: 0L)
         val cat = sub?.categoryId?.let { Categories.pickable(it, Direction.Out) } ?: "fun"
         selected[Direction.Out] = cat
         useCategory(Direction.Out, cat)
@@ -217,7 +219,7 @@ class AddFormState(
         dir = d
         account = t?.accountId?.takeIf { it != 0L } ?: mainAccount()
         templateName.setTextAndPlaceCursorAtEnd(t?.name ?: "")
-        amount = t?.amount?.takeIf { it > 0 }?.toString()?.take(MAX_DIGITS) ?: ""
+        amount = amountInput(t?.amount ?: 0L)
         val cat = t?.categoryId?.let { Categories.pickable(it, d) } ?: selected.getValue(d)
         selected[d] = cat
         useCategory(d, cat)
@@ -241,7 +243,7 @@ class AddFormState(
         val cat = Categories.pickable(t.categoryId, t.direction)
         selected[t.direction] = cat
         useCategory(t.direction, cat)
-        amount = t.amount.takeIf { it > 0 }?.toString()?.take(MAX_DIGITS) ?: ""
+        amount = amountInput(t.amount)
         date = today
         // The operation says where it came from; templates have no comment of their own.
         comment.setTextAndPlaceCursorAtEnd(templateComment(t.name))
@@ -265,7 +267,7 @@ class AddFormState(
         val cat = Categories.pickable(t.categoryId, t.direction)
         selected[t.direction] = cat
         useCategory(t.direction, cat)
-        amount = t.amount.toString().take(MAX_DIGITS)
+        amount = amountInput(t.amount)
         date = today
         comment.setTextAndPlaceCursorAtEnd(t.comment)
         repeating = true
@@ -315,14 +317,13 @@ class AddFormState(
     }
 
     fun type(key: String) {
-        if (amount.isEmpty() && key.all { it == '0' }) return
-        amount = (amount + key).take(MAX_DIGITS)
+        amount = typeAmount(amount, key)
     }
 
     /** false when there was nothing left to delete. */
     fun backspace(): Boolean {
         if (amount.isEmpty()) return false
-        amount = amount.dropLast(1)
+        amount = backspaceAmount(amount)
         return true
     }
 

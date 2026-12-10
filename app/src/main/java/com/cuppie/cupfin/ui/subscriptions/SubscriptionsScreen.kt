@@ -44,7 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Subscription
 import com.cuppie.cupfin.domain.SubscriptionsSummary
-import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.money
 import com.cuppie.cupfin.domain.nextCharge
 import com.cuppie.cupfin.domain.shortDate
 import com.cuppie.cupfin.domain.subscriptionsSummary
@@ -131,7 +131,7 @@ private fun SummaryCard(s: SubscriptionsSummary, today: LocalDate) {
         Text("Списывается в месяц", style = cupText(14, 600), color = soft)
         Row {
             Text(
-                groupDigits(s.monthlyTotal),
+                money(s.monthlyTotal),
                 style = cupText(36, 800, lineHeight = 40, letterSpacingPx = -1f, tabular = true),
                 color = CupFinColors.OnAccent,
                 modifier = Modifier.alignByBaseline(),
@@ -187,7 +187,7 @@ private fun SubscriptionRow(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(s.name, style = cupText(16, 700), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    groupDigits(s.amount) + " · " + (if (s.active) "след. ${shortDate(nextCharge(s.dayOfMonth, today))}" else "на паузе") +
+                    money(s.amount) + " · " + (if (s.active) "след. ${shortDate(nextCharge(s.dayOfMonth, today))}" else "на паузе") +
                         (account?.let { " · $it" } ?: ""),
                     style = cupText(13, 600, tabular = true),
                     color = CupFinColors.TextSecondary,
