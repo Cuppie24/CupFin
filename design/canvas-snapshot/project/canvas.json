@@ -10,6 +10,13 @@
       "w": 390,
       "x": 470,
       "y": 964
+    },
+    "KeypadComma.dc.html": {
+      "x": 470,
+      "y": 1928,
+      "w": 2080,
+      "h": 740,
+      "title": "Запятая · варианты"
     }
   },
   "createdOnFiles": {
@@ -22,7 +29,8 @@
   },
   "notes": {},
   "order": [
-    "HomeHeroLive.dc.html"
+    "HomeHeroLive.dc.html",
+    "KeypadComma.dc.html"
   ],
   "pages": [],
   "title": "Трекер расходов — главный экран"
