@@ -3,10 +3,7 @@ package com.cuppie.cupfin.ui.add
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import kotlin.math.roundToInt
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -34,41 +34,63 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-private val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"))
+/** Grid cell of each key, in the order the keys are written: column, row, column span, row span. */
+private val cells = listOf(
+    Cell(0, 0), Cell(1, 0), Cell(2, 0), Cell(3, 0, rows = 2), // 1 2 3 Стереть
+    Cell(0, 1), Cell(1, 1), Cell(2, 1), //                       4 5 6
+    Cell(0, 2), Cell(1, 2), Cell(2, 2), Cell(3, 2), //           7 8 9 ,
+    Cell(0, 3, cols = 3), Cell(3, 3), //                         0 (wide) 000
+)
+
+private class Cell(val col: Int, val row: Int, val cols: Int = 1, val rows: Int = 1)
+
+private val GAP = 10.dp
 
 /**
- * Custom keypad: 1–9; then 000 and the "," separator sharing the first column, 0 and backspace.
- * Keys have no background; pressing shows a soft grey rounded square at once, which springs out to a pill while fading. Holding backspace
- * deletes on touch-down, then after 400 ms one digit every 90 ms.
+ * Custom keypad, four columns like a calculator: 1–9 on the left, a tall backspace on the right with
+ * "," under it, a wide 0 and 000 at the bottom. Keys have no background; pressing shows a soft grey
+ * rounded square at once, which springs out to a pill while fading. Holding backspace deletes on
+ * touch-down, then after 400 ms one digit every 90 ms.
  */
 @Composable
 fun Keypad(keyHeight: Dp, onKey: (String) -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        rows.forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { k -> DigitKey(k, keyHeight, onKey, Modifier.weight(1f)) }
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            // 000 and "," split the first column, so the 0 and backspace stay under 8 and 9.
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                DigitKey("000", keyHeight, onKey, Modifier.weight(1f), size = 22)
-                Key("Запятая", keyHeight, repeat = false, onFire = { onKey(",") }, modifier = Modifier.weight(1f)) {
-                    Text(",", style = cupText(28, 700, tabular = true))
-                }
-            }
-            DigitKey("0", keyHeight, onKey, Modifier.weight(1f))
-            Key("Стереть", keyHeight, repeat = true, onFire = onDelete, modifier = Modifier.weight(1f)) {
+    Layout(
+        content = {
+            for (k in listOf("1", "2", "3")) DigitKey(k, keyHeight, onKey, Modifier)
+            Key("Стереть", keyHeight * 2 + GAP, repeat = true, onFire = onDelete, modifier = Modifier) {
                 PathIcon(Glyphs.Backspace, size = 26.dp)
             }
+            for (k in listOf("4", "5", "6", "7", "8", "9")) DigitKey(k, keyHeight, onKey, Modifier)
+            Key("Запятая", keyHeight, repeat = false, onFire = { onKey(",") }, modifier = Modifier) {
+                Text(",", style = cupText(28, 700, tabular = true))
+            }
+            DigitKey("0", keyHeight, onKey, Modifier)
+            DigitKey("000", keyHeight, onKey, Modifier)
+        },
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val gap = GAP.roundToPx()
+        val h = keyHeight.roundToPx()
+        val width = constraints.maxWidth
+        val w = (width - 3 * gap) / 4f
+        fun x(col: Int) = (col * (w + gap)).roundToInt()
+        fun y(row: Int) = row * (h + gap)
+        val placeables = measurables.mapIndexed { i, m ->
+            val c = cells[i]
+            val cw = x(c.col + c.cols) - gap - x(c.col)
+            val ch = c.rows * h + (c.rows - 1) * gap
+            m.measure(Constraints.fixed(cw, ch))
+        }
+        layout(width, 4 * h + 3 * gap) {
+            placeables.forEachIndexed { i, p -> p.place(x(cells[i].col), y(cells[i].row)) }
         }
     }
 }
 
 @Composable
-private fun DigitKey(k: String, height: Dp, onKey: (String) -> Unit, modifier: Modifier, size: Int = 28) {
+private fun DigitKey(k: String, height: Dp, onKey: (String) -> Unit, modifier: Modifier) {
     Key(k, height, repeat = false, onFire = { onKey(k) }, modifier = modifier) {
-        Text(k, style = cupText(size, 700, tabular = true))
+        Text(k, style = cupText(28, 700, tabular = true))
     }
 }
 
