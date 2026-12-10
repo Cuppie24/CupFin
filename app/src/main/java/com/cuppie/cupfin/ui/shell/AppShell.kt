@@ -107,7 +107,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import android.os.SystemClock
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import android.util.Log
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -732,6 +734,28 @@ fun AddButton(
 
 /** How long "+" is held to open the templates fan, counted from the touch itself. */
 private const val TEMPLATE_HOLD_MS = 180L
+private const val HOLD_TAG = "CupFinHold"
+
+/** The release of pointer [id], or null (with [why] told the reason) if the touch was taken over or left the area. */
+private suspend fun AwaitPointerEventScope.awaitRelease(id: PointerId, why: (String) -> Unit): PointerInputChange? {
+    while (true) {
+        val e = awaitPointerEvent()
+        val c = e.changes.firstOrNull { it.id == id } ?: continue
+        if (!c.pressed) {
+            if (!c.isConsumed) return c
+            why("release taken by another handler")
+            return null
+        }
+        if (c.isConsumed) {
+            why("taken by another handler at ${c.position}")
+            return null
+        }
+        if (c.isOutOfBounds(size, extendedTouchPadding)) {
+            why("finger left the area at ${c.position}")
+            return null
+        }
+    }
+}
 
 @Composable
 private fun AddButtonBox(
@@ -774,15 +798,25 @@ private fun AddButtonBox(
                         // The hold counts from when the finger touched the glass (the event's own time),
                         // not from when the event reached the app: near the screen edge the system can
                         // hand a touch over late, and that delay used to be added to the hold.
-                        val left = (TEMPLATE_HOLD_MS - (SystemClock.uptimeMillis() - down.uptimeMillis)).coerceAtLeast(0L)
+                        val lag = SystemClock.uptimeMillis() - down.uptimeMillis
+                        val left = (TEMPLATE_HOLD_MS - lag).coerceAtLeast(0L)
+                        // One line per press in logcat (tag CupFinHold), to measure the hold on the phone.
+                        var why = ""
+                        Log.i(HOLD_TAG, "down at ${down.position} in $size, reached the app ${lag} ms after the touch")
                         var up: PointerInputChange? = null
                         val held = if (hold == null) {
-                            up = waitForUpOrCancellation()
+                            up = awaitRelease(down.id) { why = it }
                             false
                         } else {
-                            withTimeoutOrNull(left) { up = waitForUpOrCancellation() } == null
+                            withTimeoutOrNull(left) { up = awaitRelease(down.id) { why = it } } == null
                         }
                         val tap = up
+                        val since = SystemClock.uptimeMillis() - down.uptimeMillis
+                        Log.i(HOLD_TAG, when {
+                            held -> "hold fired ${since} ms after the touch"
+                            tap != null -> "tap after ${since} ms"
+                            else -> "cancelled after ${since} ms: $why"
+                        })
                         when {
                             held -> {
                                 source.tryEmit(PressInteraction.Release(press))
