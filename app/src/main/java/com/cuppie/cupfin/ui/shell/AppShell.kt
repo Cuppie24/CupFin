@@ -110,6 +110,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import android.util.Log
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.isOutOfBounds
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
