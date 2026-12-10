@@ -1093,11 +1093,11 @@ button{font-family:inherit;cursor:pointer}
         </button>
       </div>
 
-      <div style="position: absolute; left: 16px; top: {{fy410}}; width: 358px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
-        <sc-for list="{{keys}}" as="k" hint-placeholder-count="11">
-          <button onClick="{{ k.tap }}" onPointerDown="{{ k.down }}" onPointerUp="{{ k.up }}" onPointerLeave="{{ k.up }}" onPointerCancel="{{ k.up }}" style="height: {{keyH}}; border: 0; border-radius: {{k.r}}; background: {{k.bg}}; color: var(--ink); font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; touch-action: manipulation">{{k.label}}</button>
+      <div style="position: absolute; left: 16px; top: {{fy410}}; width: 358px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-auto-rows: {{keyH}}; gap: 10px">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="13">
+          <button onClick="{{ k.tap }}" onPointerDown="{{ k.down }}" onPointerUp="{{ k.up }}" onPointerLeave="{{ k.up }}" onPointerCancel="{{ k.up }}" aria-label="{{k.aria}}" style="grid-column: {{k.gc}}; grid-row: {{k.gr}}; height: {{keyH}}; border: 0; border-radius: {{k.r}}; background: {{k.bg}}; color: var(--ink); font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; touch-action: manipulation">{{k.label}}</button>
         </sc-for>
-        <button onClick="{{ delKey }}" onPointerDown="{{ delDown }}" onPointerUp="{{ delUp }}" onPointerLeave="{{ delUp }}" onPointerCancel="{{ delUp }}" aria-label="Стереть" style="height: {{keyH}}; border: 0; border-radius: {{delR}}; background: {{delBg}}; display: flex; align-items: center; justify-content: center; touch-action: manipulation">
+        <button onClick="{{ delKey }}" onPointerDown="{{ delDown }}" onPointerUp="{{ delUp }}" onPointerLeave="{{ delUp }}" onPointerCancel="{{ delUp }}" aria-label="Стереть" style="grid-column: 7 / span 2; grid-row: 2 / span 2; height: auto; border: 0; border-radius: {{delR}}; background: {{delBg}}; display: flex; align-items: center; justify-content: center; touch-action: manipulation">
           <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11v12H9l-5-6zM13 10l4 4M17 10l-4 4"></path></svg>
         </button>
       </div>
@@ -2436,16 +2436,26 @@ class Component extends DCLogic {
     const q = s.q.trim().toLowerCase();
     const allKeys = this.list().map((c) => c[0]).filter((k) => !q || this.cats[k].name.toLowerCase().indexOf(q) >= 0);
     const fullAllN = this.list().length;
+    /* «,» начинает дробную часть один раз («0,» с пустого), после неё не больше двух цифр */
     const type = (ch) => {
-      const cur = this.state.amt;
+      const cur = this.state.amt, sep = cur.indexOf(',');
+      if (ch === ',') { if (sep < 0) this.setAmt(cur === '' ? '0,' : cur + ','); return; }
+      if (sep >= 0) { this.setAmt(cur + ch.slice(0, 2 - (cur.length - sep - 1))); return; }
       if (cur === '' && (ch === '0' || ch === '000')) return;
       this.setAmt((cur + ch).slice(0, 9));
     };
     /* клавиши без фона: подложка появляется только на время нажатия */
     const keyR = (p) => px(Math.max(8, L(35, 16, p)));
     const keyBg = (p) => 'rgba(27,27,31,' + (0.12 * cl(p)).toFixed(3) + ')';
-    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0'].map((k) => ({
-      label: k, tap: () => type(k),
+    /* четыре колонки (сетка в 8 долей): справа C, высокая «Стереть» и «,»; 0 и 000 делят три колонки под 7 8 9 */
+    const KP = [['1', '1 / span 2', 1], ['2', '3 / span 2', 1], ['3', '5 / span 2', 1], ['C', '7 / span 2', 1],
+      ['4', '1 / span 2', 2], ['5', '3 / span 2', 2], ['6', '5 / span 2', 2],
+      ['7', '1 / span 2', 3], ['8', '3 / span 2', 3], ['9', '5 / span 2', 3],
+      ['0', '1 / span 3', 4], ['000', '4 / span 3', 4], [',', '7 / span 2', 4]];
+    const keys = KP.map(([k, gc, gr]) => ({
+      label: k, gc: gc, gr: String(gr),
+      aria: k === 'C' ? 'Очистить' : k === ',' ? 'Запятая' : k,
+      tap: () => (k === 'C' ? this.setAmt('') : type(k)),
       r: keyR(this.val('k_' + k, 0)),
       bg: keyBg(this.val('kf_' + k, 0)),
       down: () => this.press(k, true), up: () => this.press(k, false)
@@ -3402,15 +3412,15 @@ cmKey: (e) => { if (e.key === 'Enter') { this.setNote(false); try { e.currentTar
       btnRot: (45 * Math.max(f, cl(this.val('tmf', 0)))).toFixed(1) + 'deg',
       fabLabel: s.add ? (s.dateOpen ? 'Закрыть календарь' : s.all ? 'Закрыть список категорий' : 'Закрыть') : 'Добавить расход',
       toggleAdd: () => { if (this.fabHeld) { this.fabHeld = false; return; } if (this.state.tm) { this.setTm(false); return; } if (this.state.add && this.state.faOpen) this.setFa(false); else if (this.state.add && this.state.dateOpen) this.setDate(false); else if (this.state.add && this.state.all) this.setAll(false); else if (this.state.add) this.setAdd(false); else this.openForm('tx', null); },
-      amtText: (s.dir === 'in' ? '+' : '') + (s.amt === '' ? '0' : fmt(parseInt(s.amt, 10))),
+      amtText: (s.dir === 'in' ? '+' : '') + (s.amt === '' ? '0' : s.amt.indexOf(',') < 0 ? fmt(parseInt(s.amt, 10)) : fmt(parseInt(s.amt.slice(0, s.amt.indexOf(',')), 10)) + s.amt.slice(s.amt.indexOf(','))),
       amtColor: s.amt === '' ? 'var(--line)' : 'var(--ink)',
-      delKey: (e) => { if (e.detail === 0) this.setAmt(this.state.amt.slice(0, -1)); },
+      delKey: (e) => { if (e.detail === 0) { const v = this.state.amt.slice(0, -1); this.setAmt(v === '0' ? '' : v); } },
       amtF: px(Math.max(30, Math.min(70, this.val('amtF', 64)))),
       delR: keyR(this.val('k_del', 0)),
       delBg: keyBg(this.val('kf_del', 0)),
       delDown: () => {
         this.press('del', true);
-        const step = () => { if (this.state.amt !== '') this.setAmt(this.state.amt.slice(0, -1)); };
+        const step = () => { if (this.state.amt !== '') { const v = this.state.amt.slice(0, -1); this.setAmt(v === '0' ? '' : v); } };
         step();
         clearTimeout(this.delT); clearInterval(this.delI);
         /* удержание: после паузы стирает по цифре, пока палец не отпущен */
@@ -3418,7 +3428,7 @@ cmKey: (e) => { if (e.key === 'Enter') { this.setNote(false); try { e.currentTar
       },
       delUp: () => { clearTimeout(this.delT); clearInterval(this.delI); this.press('del', false); },
       save: () => {
-        const sum = parseInt(this.state.amt, 10) || 0, ed = this.editRef;
+        const sum = parseFloat(this.state.amt.replace(',', '.')) || 0, ed = this.editRef;
         this.setAdd(false);
         if (this.state.fm === 'tpl') {
           /* шаблон: название (или имя категории), тип, категория, сумма (можно без суммы), счёт, комментарий */
