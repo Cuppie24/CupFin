@@ -1,7 +1,7 @@
 package com.cuppie.cupfin.ui.components
 
 import com.cuppie.cupfin.data.Transfer
-import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.money
 import com.cuppie.cupfin.ui.theme.Glyphs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -72,6 +72,6 @@ fun TransferContent(t: Transfer, from: String, to: String, modifier: Modifier = 
             val sub = listOfNotNull(t.time.format(hhmm), "$from → $to", t.comment.takeIf { it.isNotEmpty() }).joinToString(" · ")
             Text(sub, style = cupText(13, 600, lineHeight = 18), color = CupFinColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Text(groupDigits(t.amount), style = cupText(16, 800, tabular = true), maxLines = 1)
+        Text(money(t.amount), style = cupText(16, 800, tabular = true), maxLines = 1)
     }
 }

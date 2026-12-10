@@ -55,6 +55,7 @@ import com.cuppie.cupfin.data.Account
 import com.cuppie.cupfin.data.AccountIcons
 import com.cuppie.cupfin.domain.currencySign
 import com.cuppie.cupfin.ui.components.AmountField
+import com.cuppie.cupfin.ui.components.setAmount
 import com.cuppie.cupfin.ui.components.CircleButton
 import com.cuppie.cupfin.ui.components.PillButton
 import com.cuppie.cupfin.ui.components.SheetLabel
@@ -135,7 +136,7 @@ class AccountDraft {
     fun startFix() {
         confirmFix = false
         fixing = true
-        balance.setTextAndPlaceCursorAtEnd(maxOf(0L, current).toString())
+        balance.setAmount(maxOf(0L, current))
         focusBalance++
     }
 

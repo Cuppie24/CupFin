@@ -51,7 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.domain.Ru
-import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.money
 import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.ui.LIMIT_STEP
 import com.cuppie.cupfin.ui.components.CategoryTile
@@ -97,7 +97,7 @@ fun LimitsScreen(vm: AppViewModel, onBack: () -> Unit, onNew: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text("Всего в месяц", style = cupText(14, 600), color = CupFinColors.OnAccent.copy(alpha = 0.7f))
-                Text("${groupDigits(limits.sumOf { it.amount })} $currencySign", style = cupText(26, 800, letterSpacingPx = -0.5f, tabular = true), color = CupFinColors.OnAccent)
+                Text("${money(limits.sumOf { it.amount })} $currencySign", style = cupText(26, 800, letterSpacingPx = -0.5f, tabular = true), color = CupFinColors.OnAccent)
             }
         }
         if (limits.isEmpty()) {
@@ -196,9 +196,9 @@ private fun LimitRow(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(name, style = cupText(16, 700), maxLines = 1)
                     if (over) {
-                        Text("Превышен на ${groupDigits(spent - limit)}", style = cupText(13, 800, tabular = true), color = CupFinColors.Accent, maxLines = 1)
+                        Text("Превышен на ${money(spent - limit)}", style = cupText(13, 800, tabular = true), color = CupFinColors.Accent, maxLines = 1)
                     } else {
-                        Text("${groupDigits(spent)} из ${groupDigits(limit)}", style = cupText(13, 600, tabular = true), color = CupFinColors.TextSecondary, maxLines = 1)
+                        Text("${money(spent)} из ${money(limit)}", style = cupText(13, 600, tabular = true), color = CupFinColors.TextSecondary, maxLines = 1)
                     }
                 }
                 Text("$percent%", style = cupText(15, 800, tabular = true), color = if (over) CupFinColors.Accent else CupFinColors.TextSecondary)
@@ -252,7 +252,7 @@ private fun LimitEditor(name: String, limit: Long, onChange: (Long) -> Unit, onD
             enabled = canLower,
         ) { onChange(-LIMIT_STEP) }
         Text(
-            groupDigits(limit),
+            money(limit),
             style = cupText(16, 800, tabular = true),
             textAlign = TextAlign.Center,
             maxLines = 1,

@@ -33,12 +33,12 @@ fun groupDigits(value: Long): String {
 
 /** `−124 000` for an expense, `+9 000 000` for income. */
 fun signedAmount(amount: Long, direction: Direction): String =
-    (if (direction == Direction.In) "+" else MINUS.toString()) + groupDigits(amount)
+    (if (direction == Direction.In) "+" else MINUS.toString()) + money(amount)
 
 /** A net result: "+7 769 000", "−436 000", or "0". */
 fun signedNet(net: Long): String = when {
-    net > 0 -> "+" + groupDigits(net)
-    net < 0 -> MINUS + groupDigits(-net)
+    net > 0 -> "+" + money(net)
+    net < 0 -> MINUS + money(-net)
     else -> "0"
 }
 
@@ -50,10 +50,12 @@ data class Headline(val number: String, val unit: String)
  * final [targetSum]: the unit must not flip while the number is still counting.
  */
 fun headline(valueSum: Double, targetSum: Long): Headline {
-    val v = valueSum.coerceAtLeast(0.0)
-    return if (targetSum >= 1_000_000) {
+    // Both in hundredths ([CENTS]); the headline counts whole sum.
+    val v = (valueSum / CENTS).coerceAtLeast(0.0)
+    val target = targetSum / CENTS
+    return if (target >= 1_000_000) {
         val millions = v / 1_000_000.0
-        val decimals = if (targetSum >= 100_000_000) 1 else 2
+        val decimals = if (target >= 100_000_000) 1 else 2
         Headline(String.format(Locale.ROOT, "%.${decimals}f", millions).replace('.', ','), "млн $currencySign")
     } else {
         Headline(groupDigits((v / 1000.0).roundToLong()), "тыс $currencySign")
@@ -99,9 +101,9 @@ fun plural(n: Int, one: String, few: String, many: String): String = when {
     else -> many
 }
 
-/** The labels under the money in / out bar: "1,23 млн", "12,5 млн", "450 тыс". */
+/** The labels under the money in / out bar: "1,23 млн", "12,5 млн", "450 тыс". [sum] in hundredths. */
 fun shortSum(sum: Long): String {
-    val k = sum / 1000.0
+    val k = sum / CENTS / 1000.0
     if (k < 1000) return "${k.roundToLong()} тыс"
     val decimals = if (k >= 100_000) 0 else if (k >= 10_000) 1 else 2
     var s = String.format(Locale.ROOT, "%.${decimals}f", k / 1000).replace('.', ',')

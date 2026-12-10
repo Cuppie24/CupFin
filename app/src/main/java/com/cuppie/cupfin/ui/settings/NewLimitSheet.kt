@@ -99,7 +99,7 @@ fun NewLimitSheet(draft: NewLimit, limits: List<Limit>, onAdd: (Limit) -> Unit) 
         }
     }
     val cat = draft.category?.takeIf { id -> free.any { it.id == id } }
-    val ready = cat != null && draft.value >= 1_000
+    val ready = cat != null && draft.value >= 1_000 * com.cuppie.cupfin.domain.CENTS
     fun add() {
         if (ready) onAdd(Limit(cat!!, draft.value))
     }

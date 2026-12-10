@@ -42,7 +42,7 @@ import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.data.Template
 import com.cuppie.cupfin.domain.currencySign
-import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.money
 import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.ui.components.RoundIconButton
 import com.cuppie.cupfin.ui.components.ShortcutLink
@@ -56,7 +56,7 @@ import com.cuppie.cupfin.ui.theme.PathIcon
 import com.cuppie.cupfin.ui.theme.cupText
 
 /** "45 000 сум" or "без суммы". */
-fun templateAmount(t: Template): String = if (t.amount > 0) "${groupDigits(t.amount)} $currencySign" else "без суммы"
+fun templateAmount(t: Template): String = if (t.amount > 0) "${money(t.amount)} $currencySign" else "без суммы"
 
 /**
  * "45 000 сум · кафе · Карта Humo"; income says so before the category, and the

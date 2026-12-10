@@ -41,7 +41,7 @@ import com.cuppie.cupfin.CupFinApp
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Direction
 import com.cuppie.cupfin.data.Template
-import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.money
 import com.cuppie.cupfin.ui.components.tint
 import com.cuppie.cupfin.ui.theme.Glyphs
 import com.cuppie.cupfin.ui.theme.Palette
@@ -126,7 +126,7 @@ private fun RowScope.TemplateCell(t: Template, p: Palette, compact: Boolean) {
     val iconDp = 20.dp
     val px = (iconDp.value * context.resources.displayMetrics.density).toInt()
     val icon = remember(c.icon, c.color, px) { WidgetArt.icon(context, c.icon, c.tint, px, 2.2f) }
-    val amount = t.amount.takeIf { it > 0 }?.let { (if (t.direction == Direction.In) "+" else "") + groupDigits(it) }
+    val amount = t.amount.takeIf { it > 0 }?.let { (if (t.direction == Direction.In) "+" else "") + money(it) }
     Row(
         GlanceModifier
             .defaultWeight()

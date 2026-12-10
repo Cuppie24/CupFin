@@ -134,11 +134,11 @@ object Categories {
      */
     val coreIds: List<String> = listOf("food", "taxi", "cafe", "home", "net", "other", "fun")
 
-    /** The limits of a fresh install, total 6 000 000 (Удалить все данные leaves none). */
+    /** The limits of a fresh install, total 6 000 000 sum, stored in hundredths (Удалить все данные leaves none). */
     val defaultLimits: List<Limit> = listOf(
         Limit("food", 2_000_000), Limit("taxi", 700_000), Limit("cafe", 800_000), Limit("home", 600_000),
         Limit("net", 350_000), Limit("other", 1_150_000), Limit("fun", 400_000),
-    )
+    ).map { it.copy(amount = it.amount * com.cuppie.cupfin.domain.CENTS) }
 
     /** Catalogue order of [id]; Без категории and unknown ids go last. */
     fun rank(id: String): Int = catalog.rank[id] ?: Int.MAX_VALUE

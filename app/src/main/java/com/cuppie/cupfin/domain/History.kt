@@ -78,7 +78,7 @@ fun dayHeader(date: LocalDate, today: LocalDate): String = when (date) {
 }
 
 /** A day's net always carries its sign: `−184 000`, `+9 000 000`. */
-fun netLabel(net: Long): String = (if (net < 0) MINUS else '+') + groupDigits(abs(net))
+fun netLabel(net: Long): String = (if (net < 0) MINUS else '+') + money(abs(net))
 
 /** Of the selected categories, only those of the current direction apply. */
 fun effectiveCategories(dir: DirFilter, categories: Set<String>): Set<String> = when (dir) {

@@ -34,7 +34,7 @@ import com.cuppie.cupfin.data.Transaction
 import com.cuppie.cupfin.data.Transfer
 import com.cuppie.cupfin.domain.MINUS
 import com.cuppie.cupfin.domain.dayHeader
-import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.money
 import com.cuppie.cupfin.ui.layer.BottomSheet
 import com.cuppie.cupfin.ui.layer.SheetMotion
 import com.cuppie.cupfin.ui.components.amountColor
@@ -95,7 +95,7 @@ fun TransactionSheet(
             val sign = if (t.direction == Direction.In) '+' else MINUS
             Text(
                 buildAnnotatedString {
-                    append(sign + groupDigits(t.amount))
+                    append(sign + money(t.amount))
                     withStyle(SpanStyle(fontSize = 20.sp, letterSpacing = 0.em)) { append(" $currencySign") }
                 },
                 style = cupText(44, 800, lineHeight = 52, tabular = true).copy(letterSpacing = (-0.04).em),
@@ -165,7 +165,7 @@ fun TransferDetailsSheet(
             }
             Text(
                 buildAnnotatedString {
-                    append(groupDigits(t.amount))
+                    append(money(t.amount))
                     withStyle(SpanStyle(fontSize = 20.sp, letterSpacing = 0.em)) { append(" $currencySign") }
                 },
                 style = cupText(44, 800, lineHeight = 52, tabular = true).copy(letterSpacing = (-0.04).em),

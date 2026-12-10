@@ -17,14 +17,14 @@ class FormatTest {
     }
 
     @Test fun signedAmountUsesTrueMinus() {
-        assertEquals(s("−124 000"), signedAmount(124_000, Direction.Out))
-        assertEquals(s("+9 000 000"), signedAmount(9_000_000, Direction.In))
+        assertEquals(s("−124 000"), signedAmount(12_400_000, Direction.Out))
+        assertEquals(s("+9 000 000"), signedAmount(900_000_000, Direction.In))
     }
 
     @Test fun headlineUnits() {
-        assertEquals(Headline("5,38", "млн сум"), headline(5_380_000.0, 5_380_000))
-        assertEquals(Headline("181,5", "млн сум"), headline(181_500_000.0, 181_500_000))
-        assertEquals(Headline("981", "тыс сум"), headline(981_000.0, 981_000))
+        assertEquals(Headline("5,38", "млн сум"), headline(5_380_000_00.0, 5_380_000_00))
+        assertEquals(Headline("181,5", "млн сум"), headline(181_500_000_00.0, 181_500_000_00))
+        assertEquals(Headline("981", "тыс сум"), headline(981_000_00.0, 981_000_00))
     }
 
     @Test fun rangeLabelRules() {
@@ -42,11 +42,11 @@ class FormatTest {
 
     @Test fun shortSums() {
         assertEquals("0 тыс", shortSum(0))
-        assertEquals("450 тыс", shortSum(450_000))
-        assertEquals("1,23 млн", shortSum(1_234_000))
-        assertEquals("9 млн", shortSum(9_000_000))
-        assertEquals("12,5 млн", shortSum(12_500_000))
-        assertEquals("150 млн", shortSum(150_400_000))
+        assertEquals("450 тыс", shortSum(450_000_00))
+        assertEquals("1,23 млн", shortSum(1_234_000_00))
+        assertEquals("9 млн", shortSum(9_000_000_00))
+        assertEquals("12,5 млн", shortSum(12_500_000_00))
+        assertEquals("150 млн", shortSum(150_400_000_00))
         assertEquals("В декабре", inMonthCaption(java.time.LocalDate.of(2026, 12, 8)))
         val today = java.time.LocalDate.of(2026, 12, 8)
         assertEquals("В декабре", periodCaption(Period.Month(java.time.YearMonth.of(2026, 12)), today))

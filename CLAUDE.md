@@ -93,7 +93,9 @@ Gradle needs a JDK: on Windows use Android Studio's, e.g.
 
 - `data/`: models, categories and default limits, `FinanceStore` (single source of truth; one write channel
   so writes reach the DB in order), Room database in `data/db/`, `SampleData` (demo history).
-- `domain/`: pure logic: period, home stats, history filters, subscriptions, number formatting. Unit tests
+- `domain/`: pure logic: period, home stats, history filters, subscriptions, number formatting. Amounts are
+  `Long` hundredths of a sum (`domain/Amount.kt`: `money()` shows `1 250,50`, decimals only when not zero; the
+  composer's "," key and the amount fields take "." or "," and two decimals; Room v6 multiplied old data by 100). Unit tests
   in `app/src/test`.
 - `ui/`: `shell/` (tab bar, shared header, tab transitions), `home/`, `history/`, `subscriptions/`, `add/`
   (container-transform form, keypad, calendar), `settings/` (settings and monthly limits pages),

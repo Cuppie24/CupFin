@@ -32,7 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.cuppie.cupfin.data.Categories
 import com.cuppie.cupfin.data.Template
-import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.money
 import com.cuppie.cupfin.ui.components.tint
 import com.cuppie.cupfin.ui.layer.BackGesture
 import com.cuppie.cupfin.ui.layer.Scrim
@@ -147,7 +147,7 @@ private fun FanPill(pick: FanPick, enabled: Boolean, onClick: () -> Unit, modifi
         }
         Text(name, style = cupText(16, 700), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         if (t != null && t.amount > 0) {
-            Text(groupDigits(t.amount), style = cupText(14, 700, tabular = true), color = CupFinColors.TextSecondary, maxLines = 1)
+            Text(money(t.amount), style = cupText(14, 700, tabular = true), color = CupFinColors.TextSecondary, maxLines = 1)
         }
     }
 }

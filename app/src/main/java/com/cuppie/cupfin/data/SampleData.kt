@@ -123,7 +123,15 @@ object SampleData {
             Template(6, "Зарплата", Direction.In, "salary", 9_000_000, CARD, "", 1),
             Template(7, "Кофе", Direction.Out, "cafe", 0, CASH, "", 4),
         )
-        return Demo(accounts, ops, subscriptions(), transfers, templates)
+        // Written in whole sum above; stored in hundredths.
+        val c = com.cuppie.cupfin.domain.CENTS
+        return Demo(
+            accounts.map { it.copy(start = it.start * c) },
+            ops.map { it.copy(amount = it.amount * c) },
+            subscriptions().map { it.copy(amount = it.amount * c) },
+            transfers.map { it.copy(amount = it.amount * c) },
+            templates.map { it.copy(amount = it.amount * c) },
+        )
     }
 
     private data class Quad(val day: Int, val time: LocalTime, val to: Long, val amount: Long)

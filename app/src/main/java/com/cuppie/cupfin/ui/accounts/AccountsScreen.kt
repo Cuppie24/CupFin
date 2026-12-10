@@ -33,7 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuppie.cupfin.data.Account
 import com.cuppie.cupfin.data.AccountIcons
 import com.cuppie.cupfin.domain.currencySign
-import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.money
 import com.cuppie.cupfin.domain.visibleBalance
 import com.cuppie.cupfin.ui.components.CircleButton
 import com.cuppie.cupfin.ui.AppViewModel
@@ -45,7 +45,7 @@ import com.cuppie.cupfin.ui.theme.Springs
 import com.cuppie.cupfin.ui.theme.cupText
 
 /** "1 240 000", or "−35 000" for a negative balance. */
-fun signedDigits(v: Long): String = if (v < 0) "−" + groupDigits(-v) else groupDigits(v)
+fun signedDigits(v: Long): String = money(v)
 
 /**
  * Счета: the total of the accounts that are not hidden, the accounts with their balances (tap one to

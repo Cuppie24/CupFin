@@ -38,7 +38,7 @@ import com.cuppie.cupfin.domain.DirFilter
 import com.cuppie.cupfin.domain.MINUS
 import com.cuppie.cupfin.domain.plural
 import com.cuppie.cupfin.domain.currencySign
-import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.money
 import com.cuppie.cupfin.domain.headline
 import com.cuppie.cupfin.domain.shortSum
 import com.cuppie.cupfin.ui.theme.CupFinColors
@@ -67,7 +67,7 @@ fun BalanceBlock(balance: Long, accounts: String, out: Long, inc: Long, caption:
         Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 28.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        val aria = "Баланс ${groupDigits(balance)} $currencySign, ${accounts.replace(" · ", ", ")}, открыть счета"
+        val aria = "Баланс ${money(balance)} $currencySign, ${accounts.replace(" · ", ", ")}, открыть счета"
         Column(
             Modifier
                 .clickable(interactionSource = null, indication = null, onClick = onOpenAccounts)

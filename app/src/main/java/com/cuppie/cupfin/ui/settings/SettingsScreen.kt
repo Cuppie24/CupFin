@@ -51,7 +51,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuppie.cupfin.data.Categories
-import com.cuppie.cupfin.domain.groupDigits
+import com.cuppie.cupfin.domain.money
 import com.cuppie.cupfin.ui.AppViewModel
 import com.cuppie.cupfin.ui.components.Toggle
 import com.cuppie.cupfin.ui.shell.pagePadding
@@ -89,14 +89,14 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
         item { Section("Бюджет") }
         item {
             val n = limits.size
-            NavRow("Месячные лимиты", if (n == 0) "Пока нет" else "$n ${plural(n, "лимит", "лимита", "лимитов")} · всего ${groupDigits(limits.sumOf { it.amount })}", onLimits)
+            NavRow("Месячные лимиты", if (n == 0) "Пока нет" else "$n ${plural(n, "лимит", "лимита", "лимитов")} · всего ${money(limits.sumOf { it.amount })}", onLimits)
         }
         item {
             // "<n> активных · <total> в месяц", or "Пока нет".
             val s = subscriptionsSummary(subs, vm.today)
             NavRow(
                 "Подписки",
-                if (s.activeCount == 0) "Пока нет" else "${s.activeCount} ${plural(s.activeCount, "активная", "активных", "активных")} · ${groupDigits(s.monthlyTotal)} в месяц",
+                if (s.activeCount == 0) "Пока нет" else "${s.activeCount} ${plural(s.activeCount, "активная", "активных", "активных")} · ${money(s.monthlyTotal)} в месяц",
                 onSubscriptions,
                 Modifier.padding(top = 8.dp),
             )
