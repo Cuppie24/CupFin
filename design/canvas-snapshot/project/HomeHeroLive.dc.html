@@ -2444,9 +2444,9 @@ class Component extends DCLogic {
       if (cur === '' && (ch === '0' || ch === '000')) return;
       this.setAmt((cur + ch).slice(0, 9));
     };
-    /* клавиши без фона: подложка появляется только на время нажатия */
-    const keyR = (p) => px(Math.max(8, L(35, 16, p)));
-    const keyBg = (p) => 'rgba(27,27,31,' + (0.12 * cl(p)).toFixed(3) + ')';
+        /* клавиши на светло-серой подложке со скруглением 16; нажатие затемняет её */
+    const keyR = (p) => '16px';
+    const keyBg = (p) => { const c = 'rgba(27,27,31,' + (0.12 * cl(p)).toFixed(3) + ')'; return 'linear-gradient(' + c + ', ' + c + '), var(--ece)'; };
     /* четыре колонки (сетка в 8 долей): справа C, высокая «Стереть» и «,»; 0 и 000 делят три колонки под 7 8 9 */
     const KP = [['1', '1 / span 2', 1], ['2', '3 / span 2', 1], ['3', '5 / span 2', 1], ['C', '7 / span 2', 1],
       ['4', '1 / span 2', 2], ['5', '3 / span 2', 2], ['6', '5 / span 2', 2],

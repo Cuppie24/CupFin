@@ -48,8 +48,8 @@ private val GAP = 10.dp
 
 /**
  * Custom keypad, four columns like a calculator: 1–9 on the left with 0 and 000 sharing the row
- * under them; on the right C (clears the whole amount), a tall backspace and ",". Keys have no
- * background; pressing shows a soft grey rounded square at once, which springs out to a pill while fading. Holding backspace deletes on
+ * under them; on the right C (clears the whole amount), a tall backspace and ",". Keys sit on a light
+ * grey rounded square; pressing darkens it at once, which springs out to a pill while fading. Holding backspace deletes on
  * touch-down, then after 400 ms one digit every 90 ms.
  */
 @Composable
@@ -116,6 +116,8 @@ private fun Key(
         modifier
             .height(height)
             .drawBehind {
+                // At rest: a light grey key with 16 dp corners.
+                drawRoundRect(CupFinColors.Track, cornerRadius = CornerRadius(16.dp.toPx()))
                 // Pressed: 16 dp corners at 12 % black; released: out to a 35 dp pill, fading.
                 val r = maxOf(8f, 35f + (16f - 35f) * shape.value)
                 drawRoundRect(
