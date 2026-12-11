@@ -47,10 +47,15 @@ fun TodayCard(items: List<Transaction>, net: Long, justSaved: Long?, onPopped: (
 private fun TodayRow(t: Transaction, justSaved: Long?, onPopped: () -> Unit, onClick: () -> Unit) {
     val pop = remember { Animatable(1f) }
     val fast = Springs.spatialFast<Float>()
+    // Cleared only after the pop ends: clearing [justSaved] first changed this effect's key, which
+    // cancelled the pop right after the snap and left the row at 90 %. If anything else cancels it,
+    // the next run springs the row back to full size.
     LaunchedEffect(t.id, justSaved) {
         if (justSaved != null && t.id == justSaved) {
-            onPopped()
             pop.snapTo(0.9f)
+            pop.animateTo(1f, fast)
+            onPopped()
+        } else if (pop.value != 1f) {
             pop.animateTo(1f, fast)
         }
     }
