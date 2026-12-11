@@ -174,6 +174,11 @@ fun AppShell(vm: AppViewModel) {
     val scope = rememberCoroutineScope()
     var periodOpen by rememberSaveable { mutableStateOf(false) }
     val filter = remember { FilterDraft() }
+    // However the filter sheet closes, what it shows is what the list filters by.
+    val closeFilter = {
+        if (filter.open) vm.applyHistoryFilter(filter.dir, filter.cats)
+        filter.close()
+    }
     val detailsMotion = remember { SheetMotion() }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     var limitsOpen by rememberSaveable { mutableStateOf(false) }
@@ -467,7 +472,7 @@ fun AppShell(vm: AppViewModel) {
             selected = tab,
             onSelect = {
                 periodOpen = false
-                filter.close()
+                closeFilter()
                 settingsOpen = false
                 limitsOpen = false
                 subsOpen = false
@@ -507,7 +512,7 @@ fun AppShell(vm: AppViewModel) {
                     form.back()
                 } else {
                     periodOpen = false
-                    filter.close()
+                    closeFilter()
                     // "+" always adds a transaction.
                     form.showTransaction()
                 }
@@ -515,7 +520,7 @@ fun AppShell(vm: AppViewModel) {
             onLongClick = if (form.open || fanOpen) null else {
                 {
                     periodOpen = false
-                    filter.close()
+                    closeFilter()
                     fanOpen = true
                 }
             },
@@ -651,10 +656,7 @@ fun AppShell(vm: AppViewModel) {
             // Not drawn while the templates page covers it.
             modifier = Modifier.drawWithContent { if (!(templatesCover && returnTo == ReturnTo.TemplatesSheet)) drawContent() },
         )
-        HistoryFilterSheet(filter, filterIds, onApply = {
-            vm.applyHistoryFilter(filter.dir, filter.cats)
-            filter.close()
-        })
+        HistoryFilterSheet(filter, filterIds, onClose = closeFilter)
 
         // Under the form: the pencil and "Повторить" grow the form over it, and it is still there when the form closes.
         TransactionSheet(

@@ -58,7 +58,8 @@ import kotlinx.coroutines.launch
 
 /**
  * The filter sheet's draft: it edits a copy of the applied direction and categories,
- * which reaches the list only on "Готово"; a swipe down or a tap outside throws it away.
+ * which reaches the list when the sheet closes, whether by "Готово", a swipe down, back or a tap outside.
+ * The list never filters live while the sheet is open.
  */
 @Stable
 class FilterDraft {
@@ -87,7 +88,7 @@ private val ChipText = cupText(13, 700, lineHeight = 16)
  * The chip area keeps one height (that of the "Все" view, at most 488 dp) so the sheet never jumps.
  */
 @Composable
-fun HistoryFilterSheet(draft: FilterDraft, categoryIds: List<String>, onApply: () -> Unit) {
+fun HistoryFilterSheet(draft: FilterDraft, categoryIds: List<String>, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     val slide = remember { Animatable(0f) }
     val fade = remember { Animatable(1f) }
@@ -97,7 +98,7 @@ fun HistoryFilterSheet(draft: FilterDraft, categoryIds: List<String>, onApply: (
     val out = remember(categoryIds) { categoryIds.filter { Categories[it].direction == Direction.Out } }
     val inc = remember(categoryIds) { categoryIds.filter { Categories[it].direction == Direction.In } }
 
-    BottomSheet(open = draft.open, onDismiss = draft::close) {
+    BottomSheet(open = draft.open, onDismiss = onClose) {
         Column(Modifier.padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 24.dp)) {
             Text("Фильтр", style = cupText(20, 800, lineHeight = 28, letterSpacingPx = -0.3f), modifier = Modifier.padding(horizontal = 4.dp))
             SegmentedSwitch(
@@ -170,7 +171,7 @@ fun HistoryFilterSheet(draft: FilterDraft, categoryIds: List<String>, onApply: (
                 }
             }
             val n = draft.effective.size
-            PillButton(if (n == 0) "Готово" else "Готово · выбрано $n", onApply, Modifier.padding(top = 8.dp).fillMaxWidth())
+            PillButton(if (n == 0) "Готово" else "Готово · выбрано $n", onClose, Modifier.padding(top = 8.dp).fillMaxWidth())
         }
     }
 }
