@@ -149,6 +149,12 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
                     if (files.exportError == null) vm.toasts.show("Файл сохранён")
                 }
             }
+            val saveCsv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(FileBackup.CSV_MIME)) { uri ->
+                if (uri != null) scope.launch {
+                    files.exportCsv(uri)
+                    if (files.csvError == null) vm.toasts.show("Файл сохранён")
+                }
+            }
             val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
                 if (uri != null) scope.launch { files.open(uri) }
             }
@@ -158,6 +164,12 @@ fun SettingsScreen(vm: AppViewModel, list: LazyListState, onLimits: () -> Unit, 
                     files.exportError ?: if (files.lastExport > 0) "Последний: ${driveTime(files.lastExport, vm.today)}" else "Все данные одним файлом",
                     { if (!files.busy) save.launch(files.suggestedName(vm.today)) },
                     statusColor = if (files.exportError != null) CupFinColors.Destructive else CupFinColors.TextSecondary,
+                )
+                DataRow(
+                    Glyphs.Note, "Экспорт в CSV",
+                    files.csvError ?: "Операции таблицей, для чтения и Excel",
+                    { if (!files.busy) saveCsv.launch(files.suggestedCsvName(vm.today)) },
+                    statusColor = if (files.csvError != null) CupFinColors.Destructive else CupFinColors.TextSecondary,
                 )
                 DataRow(
                     Glyphs.Import, "Импорт из файла",
