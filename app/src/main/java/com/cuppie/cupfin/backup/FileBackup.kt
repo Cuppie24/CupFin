@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import com.cuppie.cupfin.CupFinApp
+import com.cuppie.cupfin.domain.currencySign
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -49,6 +50,10 @@ class FileBackup(private val app: CupFinApp) {
 
     class Pending(val name: String, internal val bytes: ByteArray)
 
+    /** Why the last CSV export failed, for its row; null when it did not. */
+    var csvError by mutableStateOf<String?>(null)
+        private set
+
     /** The name the file picker suggests: "CupFin 2026-12-09.cupfin". */
     fun suggestedName(today: LocalDate): String = "CupFin $today.$EXTENSION"
 
@@ -70,6 +75,28 @@ class FileBackup(private val app: CupFinApp) {
             exportError = e.message ?: "Не удалось сохранить файл"
         } catch (e: Exception) {
             exportError = "Не удалось сохранить файл"
+        } finally {
+            busy = false
+        }
+    }
+
+    /** The name the CSV picker suggests: "CupFin 2026-12-09.csv". */
+    fun suggestedCsvName(today: LocalDate): String = "CupFin $today.csv"
+
+    /** Writes every operation to [uri] as a table ([CsvExport]); for reading, not for import. */
+    suspend fun exportCsv(uri: Uri) {
+        if (busy) return
+        busy = true
+        csvError = null
+        try {
+            val s = app.store
+            val text = CsvExport.build(s.transactionsNow, s.transfers.value, s.accounts.value, currencySign)
+            withContext(Dispatchers.IO) {
+                val out = app.contentResolver.openOutputStream(uri, "wt") ?: throw java.io.IOException("no stream")
+                out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+            }
+        } catch (e: Exception) {
+            csvError = "Не удалось сохранить файл"
         } finally {
             busy = false
         }
@@ -125,6 +152,7 @@ class FileBackup(private val app: CupFinApp) {
     companion object {
         const val EXTENSION = "cupfin"
         const val MIME = "application/octet-stream"
+        const val CSV_MIME = "text/csv"
         private const val KEY_LAST = "last_export"
         private const val MAX_BYTES = 200L * 1024 * 1024
     }
